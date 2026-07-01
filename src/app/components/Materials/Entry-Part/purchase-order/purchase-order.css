@@ -1,0 +1,149 @@
+/* Sticky Column System - Professional Grade */
+.sticky-col {
+    position: sticky;
+    z-index: 10;
+
+    /* Shadow for visual separation */
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 1px;
+        box-shadow: 2px 0 4px rgba(0, 0, 0, 0.1);
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s;
+    }
+}
+
+/* Show shadow on scroll */
+.overflow-x-auto:not(.scrolled-to-start) .sticky-col::after {
+    opacity: 1;
+}
+
+/* Individual sticky column positions - calculated dynamically */
+.sticky-col-1 {
+    left: 0;
+}
+
+.sticky-col-2 {
+    left: 60px;
+    /* Width of col-1 */
+}
+
+.sticky-col-3 {
+    left: 130px;
+    /* Width of col-1 + col-2 */
+}
+
+.sticky-col-4 {
+    left: 330px;
+    /* Width of col-1 + col-2 + col-3 */
+}
+
+.sticky-col-5 {
+    left: 510px;
+    /* Width of col-1 + col-2 + col-3 + col-4 */
+}
+
+.sticky-col-6 {
+    left: 610px;
+    /* Width of col-1 + col-2 + col-3 + col-4 + col-5 */
+}
+
+/* Total row sticky positioning */
+.sticky-col-total {
+    left: 0;
+    z-index: 11;
+}
+
+/* Header specific styles */
+thead .sticky-col {
+    z-index: 20;
+    /* Headers above body cells */
+}
+
+/* Hover effect for sticky rows */
+tr:hover .sticky-col {
+    background-color: rgb(249, 250, 251) !important;
+}
+
+/* Total row hover */
+tr.bg-gray-100:hover .sticky-col {
+    background-color: rgb(229, 231, 235) !important;
+}
+
+/* Responsive adjustments for mobile */
+@media (max-width: 768px) {
+    .sticky-col-1 {
+        left: 0;
+    }
+
+    .sticky-col-2 {
+        left: 50px;
+    }
+
+    .sticky-col-3 {
+        left: 110px;
+    }
+
+    .sticky-col-4 {
+        left: 280px;
+    }
+
+    .sticky-col-5 {
+        left: 430px;
+    }
+
+    .sticky-col-6 {
+        left: 510px;
+    }
+
+    /* Reduce column widths on mobile */
+    .sticky-col {
+        min-width: auto !important;
+    }
+}
+
+/* Smooth scrolling */
+.overflow-x-auto {
+    scroll-behavior: smooth;
+
+    /* Custom scrollbar */
+    &::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 4px;
+
+        &:hover {
+            background: #555;
+        }
+    }
+}
+
+/* Prevent text selection during scroll */
+.overflow-x-auto.scrolling {
+    user-select: none;
+}
+
+/* Ensure borders are visible */
+.sticky-col {
+    border-right: 1px solid #e5e7eb;
+}
+
+/* Fix for textarea and input in sticky columns */
+.sticky-col textarea,
+.sticky-col input {
+    position: relative;
+    z-index: 1;
+}

@@ -1,0 +1,327 @@
+<app-smart-container [config]="containerConfig">
+  <ng-container *ngIf="!isMobileSession">
+    <!-- Loading -->
+    <div
+      *ngIf="loading"
+      class="d-flex justify-content-center align-items-center"
+      style="min-height: 400px"
+    >
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!loading && error" class="alert alert-danger">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ error }}
+    </div>
+
+    <app-data-table
+      *ngIf="!loading && !error"
+      [columns]="columns"
+      [data]="verificationData"
+
+      [showFilterRow]="false"
+      [showViewButton]="false"
+      [showEditButton]="false"
+      [showDeleteButton]="false"
+      [showPagination]="true"
+      [pageSize]="10"
+      [visibleActions]="visibleActions"
+      [customActions]="verificationCustomActions"
+      (customAction)="onCustomAction($event)"
+      (cellValueChange)="onCellValueChange($event)"
+      [externalModalControl]="true"
+    ></app-data-table>
+
+    <!-- Verify Confirmation Modal -->
+    <app-confirm-modal
+      [isOpen]="verifyConfirmOpen"
+      type="confirm"
+      title="Approve Quote"
+      [message]="
+        'Are you sure you want to approve the quote for ' +
+        (pendingVerifyRow?.reqOrdNo ?? '') +
+        '? This action cannot be undone.'
+      "
+      confirmLabel="Yes, Approve"
+      cancelLabel="Cancel"
+      [actionStatus]="verifyActionStatus"
+      [successMessage]="verifySuccessMessage"
+      [errorMessage]="verifyErrorMessage"
+      (confirmed)="onVerifyConfirmed()"
+      (cancelled)="onVerifyCancelled()"
+    ></app-confirm-modal>
+
+    <!-- Revert Confirmation Modal -->
+    <app-revert-modal
+      [isOpen]="showRevertModal"
+      [itemDetails]="revertDetails"
+      [status]="revertActionStatus"
+      [responseMessage]="revertMessage"
+      (confirm)="onRevertConfirmed()"
+      (cancel)="closeRevertModal()"
+    ></app-revert-modal>
+  </ng-container>
+
+  <!-- Mobile: no list, just PDF generation status -->
+  <ng-container *ngIf="isMobileSession">
+    <div class="flex flex-col items-center justify-center py-20 gap-3">
+      <ng-container *ngIf="isGeneratingComparison">
+        <i class="fa-solid fa-spinner fa-spin text-blue-500 text-2xl"></i>
+        <span class="text-gray-500 text-sm">Generating PDF, please wait...</span>
+      </ng-container>
+      <ng-container *ngIf="!isGeneratingComparison">
+        <i class="fa-solid fa-circle-check text-green-500 text-2xl"></i>
+        <span class="text-gray-500 text-sm">Report generated. You may close this tab.</span>
+      </ng-container>
+    </div>
+  </ng-container>
+</app-smart-container>
+
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [type]="alertType"
+  [message]="alertMessage"
+  (close)="closeAlertModal()"
+></app-alert-modal>
+
+<!-- Supplier Quote Approval Modal (desktop only, already hidden via isMobileSession) -->
+<div
+  *ngIf="showSupplierApprovalModal && !isMobileSession"
+  class="fixed inset-0 overflow-y-auto z-[99999] bg-black bg-opacity-50 backdrop-blur-sm"
+  (click)="closeSupplierApprovalModal()"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:p-0">
+    <div
+      class="inline-block w-full max-w-3xl text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl sm:my-8 sm:align-middle"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Header -->
+      <div class="px-6 py-3 bg-blue-600 text-white flex justify-between items-center rounded-t-lg">
+        <span class="text-xl font-semibold">Select Supplier to Approve</span>
+        <button
+          type="button"
+          (click)="closeSupplierApprovalModal()"
+          class="text-white hover:text-gray-200 focus:outline-none"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Company Dropdown (outside overflow container to prevent clipping) -->
+      <div
+        *ngIf="showCompanyDropdown && !supplierApprovalLoading && makePOStatus !== 'success'"
+        class="px-6 pt-4 w-1/2"
+      >
+        <app-form-input
+          label="Company"
+          type="dropdown"
+          placeholder="--Select Company--"
+          [required]="true"
+          [options]="companyOptions"
+          [searchable]="true"
+          (valueChange)="onModalCompanyChange($event)"
+        ></app-form-input>
+      </div>
+
+      <!-- Body -->
+      <div class="px-6 py-4 max-h-[70vh] overflow-y-auto">
+        <!-- Loading -->
+        <div *ngIf="supplierApprovalLoading" class="flex justify-center items-center py-12">
+          <div class="text-center">
+            <div
+              class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"
+            ></div>
+            <p class="mt-4 text-gray-600">Loading supplier quotes...</p>
+          </div>
+        </div>
+
+        <!-- Table (hidden on success) -->
+        <div
+          *ngIf="
+            !supplierApprovalLoading &&
+            supplierApprovalData.length > 0 &&
+            makePOStatus !== 'success'
+          "
+          class="overflow-x-auto"
+        >
+          <table class="w-full border-collapse border border-gray-300 text-sm">
+            <thead>
+              <tr class="bg-blue-600 text-white">
+                <th class="border border-gray-300 px-3 py-2 text-left text-xs font-medium w-16">
+                  S.NO
+                </th>
+                <th class="border border-gray-300 px-3 py-2 text-left text-xs font-medium">
+                  SUPPLIER NAME
+                </th>
+                <th class="border border-gray-300 px-3 py-2 text-right text-xs font-medium">
+                  AMOUNT
+                </th>
+                <th class="border border-gray-300 px-3 py-2 text-center text-xs font-medium w-16">
+                  SELECT
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let item of supplierApprovalData; let i = index"
+                class="hover:bg-blue-50 cursor-pointer transition-colors"
+                [class.bg-blue-50]="selectedQuoteMasId === item.id"
+                [class.font-medium]="selectedQuoteMasId === item.id"
+                (click)="selectSupplierRow(item)"
+              >
+                <td class="border border-gray-300 px-3 py-2 text-xs text-center">{{ i + 1 }}</td>
+                <td class="border border-gray-300 px-3 py-2 text-xs">{{ item.supplierName }}</td>
+                <td class="border border-gray-300 px-3 py-2 text-xs text-right">
+                  {{ formatIndianCurrency(item.netAmount) }}
+                </td>
+                <td class="border border-gray-300 px-3 py-2 text-center">
+                  <input
+                    type="checkbox"
+                    class="rounded cursor-pointer"
+                    [checked]="selectedQuoteMasId === item.id"
+                    (change)="selectSupplierRow(item)"
+                    (click)="$event.stopPropagation()"
+                  />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Empty -->
+        <div
+          *ngIf="
+            !supplierApprovalLoading &&
+            supplierApprovalData.length === 0 &&
+            makePOStatus !== 'success'
+          "
+          class="text-center text-gray-500 py-10"
+        >
+          No supplier quote data available.
+        </div>
+
+        <!-- SUCCESS STATE -->
+        <div *ngIf="makePOStatus === 'success'" class="py-6 px-5 animate-fadeIn">
+          <div class="flex flex-col items-center justify-center" style="min-height: 280px">
+            <div class="relative mb-5">
+              <div
+                class="w-20 h-20 bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center shadow-xl shadow-green-200 animate-scaleIn"
+                style="border-radius: 50%"
+              >
+                <svg
+                  class="w-10 h-10 text-white animate-checkmark"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="3"
+                    d="M5 13l4 4L19 7"
+                  />
+                </svg>
+              </div>
+              <div
+                class="absolute inset-0 bg-green-400 animate-ping opacity-20"
+                style="border-radius: 50%"
+              ></div>
+            </div>
+            <h2 class="text-xl font-bold text-gray-900 mb-1 animate-fadeInUp">
+              PO Created Successfully!
+            </h2>
+            <p class="text-xs text-gray-600 text-center animate-fadeInUp animation-delay-100">
+              {{ makePOMessage || 'The purchase order has been created.' }}
+            </p>
+          </div>
+        </div>
+
+        <!-- ERROR STATE -->
+        <div
+          *ngIf="makePOStatus === 'error'"
+          class="mt-4 bg-red-50 border-l-4 border-red-500 p-4 rounded"
+        >
+          <div class="flex items-center gap-2">
+            <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                clip-rule="evenodd"
+              />
+            </svg>
+            <p class="text-sm text-red-700">{{ makePOMessage }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer (hidden on success) -->
+      <div
+        *ngIf="makePOStatus !== 'success'"
+        class="px-6 py-4 bg-gray-50 flex justify-end gap-3 border-t rounded-b-lg"
+      >
+        <button
+          type="button"
+          (click)="closeSupplierApprovalModal()"
+          [disabled]="makePOStatus === 'processing'"
+          class="px-4 py-2 bg-white text-gray-700 border border-gray-300 rounded hover:bg-gray-100 flex items-center gap-2 text-sm transition"
+        >
+          Close
+        </button>
+        <button
+          type="button"
+          (click)="onMakePO()"
+          [disabled]="!selectedQuoteMasId || !selectedCompanyId || makePOStatus === 'processing'"
+          [class.opacity-50]="
+            !selectedQuoteMasId || !selectedCompanyId || makePOStatus === 'processing'
+          "
+          [class.cursor-not-allowed]="
+            !selectedQuoteMasId || !selectedCompanyId || makePOStatus === 'processing'
+          "
+          class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 flex items-center gap-2 text-sm transition"
+        >
+          <svg
+            *ngIf="makePOStatus !== 'processing'"
+            class="w-4 h-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+            />
+          </svg>
+          <svg
+            *ngIf="makePOStatus === 'processing'"
+            class="animate-spin w-4 h-4"
+            fill="none"
+            viewBox="0 0 24 24"
+          >
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            />
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+          </svg>
+          <span>{{ makePOStatus === 'processing' ? 'Processing...' : 'Make PO' }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

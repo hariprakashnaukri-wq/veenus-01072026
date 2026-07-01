@@ -1,0 +1,14 @@
+{
+  "isProduction": false,
+  "baseHref": "/",
+  "production": {
+    "serverUrl": "",
+    "serverPort": "",
+    "apiBaseUrl": "/cms_dev_api"
+  },
+  "local": {
+    "serverUrl": "http://192.168.0.250",
+    "serverPort": "8080",
+    "apiBaseUrl": "/cms_dev_api"
+  }
+}

@@ -1,0 +1,2035 @@
+<app-alert-modal [isOpen]="showAlertModal" [message]="alertModalMessage" [type]="'error'" (close)="hideAlert()"></app-alert-modal>
+<app-smart-container
+  [config]="containerConfig"
+  [form]="companyStaffForm"
+  [isEditMode]="isEditMode"
+  (onSave)="onSave()"
+  (onClear)="onClearClick()"
+>
+  <form
+    [formGroup]="staffForm"
+    (ngSubmit)="onSave()"
+    class="bg-white rounded-lg shadow-sm border flex flex-col h-full"
+  >
+    <!-- Modern Tab Navigation with Error Badges -->
+    <div
+      class="border-b border-gray-200 overflow-x-auto overflow-y-hidden lg:overflow-x-hidden mb-1"
+    >
+      <nav class="flex -mb-px min-w-0 w-full border-b border-gray-200">
+        <!-- TAB 1: Basic Information -->
+        <button
+          type="button"
+          (click)="switchToTab('personal')"
+          class="group relative flex-1 py-3 md:py-4 px-3 sm:px-4 md:px-6 text-center font-medium text-xs sm:text-sm! transition-all whitespace-nowrap border-b-2"
+          [ngClass]="{
+            'border-blue-600 text-blue-600 font-semibold': activeTab === 'personal',
+            'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+              activeTab !== 'personal',
+          }"
+        >
+          <span class="flex items-center justify-center gap-1 sm:gap-2">
+            <svg
+              class="w-4 h-4 sm:w-5 sm:h-5 transition-colors"
+              [ngClass]="{
+                'text-blue-600': activeTab === 'personal',
+                'text-gray-500 group-hover:text-gray-700': activeTab !== 'personal',
+              }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              />
+            </svg>
+            Basic Information
+          </span>
+          <!-- Error Badge -->
+          <span
+            *ngIf="tabErrorCounts['personal'] > 0"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full animate-pulse"
+            [title]="tabErrorCounts['personal'] + ' error(s)'"
+          >
+            {{ tabErrorCounts['personal'] }}
+          </span>
+          <!-- Success Checkmark -->
+          <span
+            *ngIf="isTabValid('personal')"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-white bg-emerald-600 rounded-full"
+            title="Completed"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </span>
+        </button>
+
+        <!-- TAB 2: Employment Details -->
+        <button
+          type="button"
+          (click)="switchToTab('employment')"
+          class="group relative flex-1 py-3 md:py-4 px-3 sm:px-4 md:px-6 text-center font-medium text-xs sm:text-sm! transition-all whitespace-nowrap border-b-2"
+          [ngClass]="{
+            'border-blue-600 text-blue-600 font-semibold': activeTab === 'employment',
+            'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+              activeTab !== 'employment',
+          }"
+        >
+          <span class="flex items-center justify-center gap-1 sm:gap-2">
+            <svg
+              class="w-4 h-4 sm:w-5 sm:h-5 transition-colors"
+              [ngClass]="{
+                'text-blue-600': activeTab === 'employment',
+                'text-gray-500 group-hover:text-gray-700': activeTab !== 'employment',
+              }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
+            Employment
+          </span>
+          <!-- Error Badge -->
+          <span
+            *ngIf="tabErrorCounts['employment'] > 0"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full animate-pulse"
+            [title]="tabErrorCounts['employment'] + ' error(s)'"
+          >
+            {{ tabErrorCounts['employment'] }}
+          </span>
+          <!-- Success Checkmark -->
+          <span
+            *ngIf="isTabValid('employment')"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-white bg-emerald-600 rounded-full"
+            title="Completed"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </span>
+        </button>
+
+        <!-- TAB 3: Salary Details -->
+        <button
+          type="button"
+          (click)="switchToTab('salary')"
+          class="group relative flex-1 py-3 md:py-4 px-3 sm:px-4 md:px-6 text-center font-medium text-xs sm:text-sm! transition-all whitespace-nowrap border-b-2"
+          [ngClass]="{
+            'border-blue-600 text-blue-600 font-semibold': activeTab === 'salary',
+            'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+              activeTab !== 'salary',
+          }"
+        >
+          <span class="flex items-center justify-center gap-1 sm:gap-2">
+            <svg
+              class="w-4 h-4 sm:w-5 sm:h-5 transition-colors"
+              [ngClass]="{
+                'text-blue-600': activeTab === 'salary',
+                'text-gray-500 group-hover:text-gray-700': activeTab !== 'salary',
+              }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+              />
+            </svg>
+            Salary Details
+          </span>
+          <!-- Error Badge -->
+          <span
+            *ngIf="tabErrorCounts['salary'] > 0"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full animate-pulse"
+            [title]="tabErrorCounts['salary'] + ' error(s)'"
+          >
+            {{ tabErrorCounts['salary'] }}
+          </span>
+          <!-- Success Checkmark -->
+          <span
+            *ngIf="isTabValid('salary')"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-white bg-emerald-600 rounded-full"
+            title="Completed"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </span>
+        </button>
+
+        <!-- TAB 4: Bank Details -->
+        <button
+          type="button"
+          (click)="switchToTab('bank')"
+          class="group relative flex-1 py-3 md:py-4 px-3 sm:px-4 md:px-6 text-center font-medium text-xs sm:text-sm! transition-all whitespace-nowrap border-b-2"
+          [ngClass]="{
+            'border-blue-600 text-blue-600 font-semibold': activeTab === 'bank',
+            'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+              activeTab !== 'bank',
+          }"
+        >
+          <span class="flex items-center justify-center gap-1 sm:gap-2">
+            <svg
+              class="w-4 h-4 sm:w-5 sm:h-5 transition-colors"
+              [ngClass]="{
+                'text-blue-600': activeTab === 'bank',
+                'text-gray-500 group-hover:text-gray-700': activeTab !== 'bank',
+              }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z"
+              />
+            </svg>
+            Bank Details
+          </span>
+          <!-- Error Badge -->
+          <span
+            *ngIf="tabErrorCounts['bank'] > 0"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full animate-pulse"
+            [title]="tabErrorCounts['bank'] + ' error(s)'"
+          >
+            {{ tabErrorCounts['bank'] }}
+          </span>
+          <!-- Success Checkmark -->
+          <span
+            *ngIf="isTabValid('bank')"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-white bg-emerald-600 rounded-full"
+            title="Completed"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="flex-1 p-3 sm:p-6 md:p-8 min-w-0">
+      <!-- TAB 1: Basic Information Content -->
+      <div *ngIf="activeTab === 'personal'" class="space-y-4 sm:space-y-6">
+        <!-- Top Row: Photo + Key Info (12 cols) -->
+        <div
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 sm:gap-6 mb-4 items-start"
+        >
+          <!-- Col 1: Staff Photo (Compact - 3/12) -->
+          <div class="lg:col-span-3 flex-col hidden">
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Staff Photo</label>
+
+            <!-- Upload Button (shown when no photo) -->
+            <div *ngIf="!hasUploadedPhoto" class="w-full">
+              <input
+                type="file"
+                id="staffPhotoInput"
+                class="hidden"
+                accept="image/jpeg,image/jpg,image/png,image/webp,image/avif"
+                (change)="onPhotoChange($event)"
+              />
+
+              <label
+                for="staffPhotoInput"
+                title="Staff Photo"
+                class="cursor-pointer px-3 py-2 border border-[#4318FF] rounded-md hover:bg-gray-50 transition-all duration-200 text-sm w-full h-[38px]"
+                style="display: flex; align-items: center; justify-content: center; gap: 8px"
+              >
+                <i class="fa-solid fa-cloud-arrow-up text-[#155DFC] text-base"></i>
+                <span class="text-[#155DFC] font-medium whitespace-nowrap"> Upload Photo </span>
+              </label>
+            </div>
+
+            <!-- Image Preview -->
+            <div
+              *ngIf="hasUploadedPhoto"
+              class="flex items-center gap-2 border border-green-200 rounded-md bg-green-10 px-2 h-[38px] w-full shadow-sm"
+            >
+              <div
+                class="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center shrink-0"
+              >
+                <i class="fa-solid fa-check text-white text-[8px]"></i>
+              </div>
+
+              <!-- Filename with custom tooltip -->
+              <span
+                class="text-xs font-medium text-blue-700 flex-1 min-w-0 truncate relative group cursor-default"
+                [title]="uploadedPhotoName"
+              >
+                {{ uploadedPhotoName }}
+                <span
+                  class="absolute -top-8 left-1/2 -translate-x-1/2 z-50 px-2.5 py-1 rounded-md bg-gray-800 text-white text-[10px] font-medium whitespace-nowrap shadow-lg opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 pointer-events-none"
+                >
+                  {{ uploadedPhotoName }}
+                  <span
+                    class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"
+                  ></span>
+                </span>
+              </span>
+
+              <div class="w-px h-9 bg-green-200 shrink-0"></div>
+
+              <button
+                type="button"
+                (click)="viewStaffPhoto()"
+                title="View"
+                class="w-[24px] h-[24px] flex items-center justify-center rounded bg-white border border-blue-200 text-blue-600 hover:bg-blue-50 transition-all duration-200"
+              >
+                <i class="fa-solid fa-eye text-[10px]"></i>
+              </button>
+              <button
+                type="button"
+                (click)="removePhoto()"
+                title="Remove"
+                class="w-[24px] h-[24px] flex items-center justify-center rounded bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-all duration-200"
+              >
+                <i class="fa-solid fa-trash-can text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Col 2: Company Name (3/12) -->
+          <div class="lg:col-span-3">
+            <app-form-input
+              label="Company Name"
+              type="dropdown"
+              formControlName="companyId"
+              [lettersOnly]="true"
+              [uppercase]="true"
+              [required]="true"
+              [searchable]="true"
+              [options]="companyOptions"
+              [showRequired]="fieldValidationErrors['companyId']"
+              [validation]="!!validationErrors['companyId']"
+              [validationError]="validationErrors['companyId']"
+              (valueChange)="clearFieldError('companyId')"
+            ></app-form-input>
+          </div>
+
+          <!-- Col 3: Employee No (3/12) -->
+          <div class="lg:col-span-3">
+            <app-form-input
+              label="Employee No"
+              formControlName="employeeNo"
+              [required]="true"
+              [readonly]="true"
+              [placeholder]="'Select Company Name'"
+              [showRequired]="fieldValidationErrors['employeeNo']"
+              [validation]="!!validationErrors['employeeNo']"
+              [validationError]="validationErrors['employeeNo']"
+              (valueChange)="clearFieldError('employeeNo')"
+            ></app-form-input>
+          </div>
+
+          <!-- Col 4: Employee Code (3/12) -->
+          <div class="lg:col-span-3">
+            <app-form-input
+              label="Employee Code"
+              formControlName="employeeCode"
+              [required]="true"
+              [placeholder]="'Enter employee code'"
+              [showRequired]="fieldValidationErrors['employeeCode']"
+              [validation]="!!validationErrors['employeeCode']"
+              [validationError]="validationErrors['employeeCode']"
+              (valueChange)="clearFieldError('employeeCode')"
+            ></app-form-input>
+          </div>
+
+          <div class="lg:col-span-3">
+            <app-form-input
+              label="Employee Name"
+              formControlName="staffName"
+              [titleCase]="true"
+              [required]="true"
+              [placeholder]="'Enter staff name'"
+              [showRequired]="fieldValidationErrors['staffName']"
+              [validation]="!!validationErrors['staffName']"
+              [validationError]="validationErrors['staffName']"
+              (valueChange)="clearFieldError('staffName')"
+            ></app-form-input>
+          </div>
+        </div>
+
+        <!-- Remaining Fields Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <app-form-input
+            label="Date Of Birth"
+             [max]="maxDate"
+            type="date"
+            formControlName="dateOfBirth"
+            [required]="true"
+            [placeholder]="'MM/DD/YYYY'"
+            [showRequired]="fieldValidationErrors['dateOfBirth']"
+            [validation]="!!validationErrors['dateOfBirth']"
+            [validationError]="validationErrors['dateOfBirth']"
+            (valueChange)="clearFieldError('dateOfBirth')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Gender"
+            type="dropdown"
+            formControlName="gender"
+            [searchable]="false"
+            [options]="[
+              { value: 'M', label: 'Male' },
+              { value: 'F', label: 'Female' },
+            ]"
+            [showRequired]="fieldValidationErrors['gender']"
+            [validation]="!!validationErrors['gender']"
+            [validationError]="validationErrors['gender']"
+            (valueChange)="clearFieldError('gender')"
+          ></app-form-input>
+
+          <!-- Marital Status + Date Of Marriage -->
+          <div class="flex flex-col">
+            <!-- Labels -->
+            <div class="flex justify-between items-start mb-1.5">
+              <div class="flex flex-1">
+                <span class="text-sm font-medium text-gray-700" [class.flex-1]="isMarried">
+                  Marital Status<span class="text-red-500">*</span>
+                </span>
+
+                <span *ngIf="isMarried" class="text-sm font-medium text-gray-700 flex-1 pl-3">
+                  DOM<span class="text-red-500">*</span>
+                </span>
+              </div>
+
+              <!-- Validation -->
+              <div class="flex flex-col items-end ml-2">
+                <span *ngIf="validationErrors['maritalStatus']" class="text-xs text-red-500">
+                  {{ validationErrors['maritalStatus'] }}
+                </span>
+
+                <span
+                  *ngIf="isMarried && validationErrors['dateOfMarriage']"
+                  class="text-xs text-red-500"
+                >
+                  {{ validationErrors['dateOfMarriage'] }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Combined Input -->
+            <div
+              class="relative flex items-center border rounded-lg bg-white transition-all duration-200"
+              [ngClass]="{
+                'border-red-500 ring-1 ring-red-500':
+                  isFieldInvalid('maritalStatus') ||
+                  fieldValidationErrors['maritalStatus'] ||
+                  (isMarried &&
+                    (isFieldInvalid('dateOfMarriage') || fieldValidationErrors['dateOfMarriage'])),
+                'border-gray-300 hover:border-gray-400':
+                  !isFieldInvalid('maritalStatus') &&
+                  !fieldValidationErrors['maritalStatus'] &&
+                  !(
+                    isMarried &&
+                    (isFieldInvalid('dateOfMarriage') || fieldValidationErrors['dateOfMarriage'])
+                  ),
+              }"
+            >
+              <!-- Marital Dropdown -->
+              <div class="flex-1 relative" #maritalDropdownContainer>
+                <button
+                  type="button"
+                  (click)="toggleMaritalDropdown($event)"
+                  class="w-full flex items-center justify-between px-3 py-2 text-sm bg-transparent focus:outline-none h-[38px]"
+                >
+                  <span
+                    class="truncate"
+                    [ngClass]="{
+                      'text-gray-400': !staffForm.get('maritalStatus')?.value,
+                      'text-gray-900': staffForm.get('maritalStatus')?.value,
+                    }"
+                  >
+                    {{ getMaritalLabel() }}
+                  </span>
+
+                  <svg
+                    class="w-4 h-4 ml-2 text-gray-400 transition-transform"
+                    [ngClass]="{ 'rotate-180': maritalDropdownOpen }"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    ></path>
+                  </svg>
+                </button>
+
+                <!-- Dropdown -->
+                <div
+                  *ngIf="maritalDropdownOpen"
+                  class="absolute left-0 top-full mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-xl z-50"
+                  (click)="$event.stopPropagation()"
+                  (mousedown)="$event.stopPropagation()"
+                >
+                  <div class="max-h-60 overflow-y-auto text-sm py-1">
+                    <button
+                      type="button"
+                      class="w-full text-left px-3 py-1.5 text-xs text-gray-400 hover:bg-blue-50"
+                      (mousedown)="selectMaritalOption(''); $event.preventDefault()"
+                    >
+                      --Select--
+                    </button>
+
+                    <button
+                      *ngFor="let opt of maritalStatusOptions"
+                      type="button"
+                      class="w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50"
+                      [ngClass]="{
+                        'bg-blue-50 text-blue-700 font-medium':
+                          staffForm.get('maritalStatus')?.value === opt.value,
+                        'text-gray-700': staffForm.get('maritalStatus')?.value !== opt.value,
+                      }"
+                      (mousedown)="selectMaritalOption(opt.value); $event.preventDefault()"
+                    >
+                      {{ opt.label | titlecase }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Divider -->
+              <div
+                *ngIf="isMarried"
+                class="w-px self-stretch"
+                [ngClass]="{
+                  'bg-red-300':
+                    fieldValidationErrors['dateOfMarriage'] || validationErrors['dateOfMarriage'],
+                  'bg-gray-300': !(
+                    fieldValidationErrors['dateOfMarriage'] || validationErrors['dateOfMarriage']
+                  ),
+                }"
+              ></div>
+
+              <!-- Date -->
+              <div *ngIf="isMarried" class="flex-1">
+                <input
+                  type="date"
+                  formControlName="dateOfMarriage"
+                    [max]="maxDate"
+                  class="w-full px-3 py-2 h-[38px] text-sm bg-transparent border-0 focus:outline-none focus:ring-0"
+                  (change)="clearFieldError('dateOfMarriage')"
+                  (blur)="clearFieldError('dateOfMarriage')"
+                />
+              </div>
+            </div>
+          </div>
+
+          <app-form-input
+            label="Emergency Contact Number"
+            type="tel"
+            formControlName="emergencyContact"
+            [required]="true"
+            [phoneOnly]="true"
+            [placeholder]="'Enter emergency contact'"
+            [showRequired]="fieldValidationErrors['emergencyContact']"
+            [validation]="!!validationErrors['emergencyContact']"
+            [validationError]="validationErrors['emergencyContact']"
+            (valueChange)="clearFieldError('emergencyContact')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Personal Number"
+            type="tel"
+            formControlName="personalNumber"
+            [required]="true"
+            [phoneOnly]="true"
+            [placeholder]="'Enter personal number'"
+            [showRequired]="fieldValidationErrors['personalNumber']"
+            [validation]="!!validationErrors['personalNumber']"
+            [validationError]="validationErrors['personalNumber']"
+            (valueChange)="clearFieldError('personalNumber')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Official Number"
+            type="tel"
+            formControlName="officialNumber"
+            [required]="true"
+            [phoneOnly]="true"
+            [placeholder]="'Enter official number'"
+            [showRequired]="fieldValidationErrors['officialNumber']"
+            [validation]="!!validationErrors['officialNumber']"
+            [validationError]="validationErrors['officialNumber']"
+            (valueChange)="clearFieldError('officialNumber')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Medical History"
+            formControlName="medicalHistory"
+            [required]="true"
+            [titleCase]="true"
+            [placeholder]="'Enter medical history'"
+            [showRequired]="fieldValidationErrors['medicalHistory']"
+            [validation]="!!validationErrors['medicalHistory']"
+            [validationError]="validationErrors['medicalHistory']"
+            (valueChange)="clearFieldError('medicalHistory')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Email"
+            labelHelper="(example@gmail.com)"
+            type="email"
+            formControlName="email"
+            [required]="true"
+            [placeholder]="'Enter email address'"
+            [showRequired]="fieldValidationErrors['email']"
+            [lowercase]="true"
+            [validation]="!!validationErrors['email']"
+            [validationError]="validationErrors['email']"
+            (valueChange)="clearFieldError('email')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Blood Group"
+            formControlName="bloodGroup"
+            [required]="true"
+            [titleCase]="true"
+            [placeholder]="'Enter blood group'"
+            [showRequired]="fieldValidationErrors['bloodGroup']"
+            [validation]="!!validationErrors['bloodGroup']"
+            [validationError]="validationErrors['bloodGroup']"
+            (valueChange)="clearFieldError('bloodGroup')"
+          ></app-form-input>
+
+          <!-- PAN No with Icons -->
+          <div class="flex flex-col">
+            <div class="flex flex-row items-center justify-between">
+              <label
+                class="block text-sm font-medium mb-1.5 transition-colors duration-200 text-gray-700"
+              >
+                PAN No<span class="text-red-500 ml-0.5">*</span
+                ><span class="text-gray-400 text-xs ml-1">(ABCDE1234F)</span>
+              </label>
+              <span
+                *ngIf="validationErrors['panNo']"
+                class="text-red-500 text-xs whitespace-nowrap"
+              >
+                {{ validationErrors['panNo'] }}
+              </span>
+            </div>
+            <div
+              class="flex items-stretch rounded-md overflow-hidden transition-all duration-200 border"
+              [ngClass]="{
+                '!border-red-500 ring-red-500 shadow-md':
+                  fieldValidationErrors['panNo'] || validationErrors['panNo'],
+                'border-gray-300': !fieldValidationErrors['panNo'] && !validationErrors['panNo'],
+              }"
+            >
+              <!-- Input Section -->
+              <div class="flex-1">
+                <input
+                  type="text"
+                  formControlName="panNo"
+                  maxlength="10"
+                  placeholder="Enter PAN number"
+                  class="w-full px-3 py-2 border-0 focus:outline-none focus:ring-0 placeholder-gray-400 text-xs"
+                  (input)="onPanInput($event); clearFieldError('panNo')"
+                  (blur)="validateField('panNo')"
+                />
+              </div>
+
+              <!-- Divider Line -->
+              <div
+                class="w-px"
+                [ngClass]="{
+                  'bg-red-300': fieldValidationErrors['panNo'] || validationErrors['panNo'],
+                  'bg-gray-300': !fieldValidationErrors['panNo'] && !validationErrors['panNo'],
+                }"
+              ></div>
+
+              <!-- Icons Section -->
+              <div
+                class="flex items-center justify-center px-2 min-w-[60px]"
+                [ngClass]="{
+                  'bg-red-50': fieldValidationErrors['panNo'] || validationErrors['panNo'],
+                  'bg-purple-50': !fieldValidationErrors['panNo'] && !validationErrors['panNo'],
+                }"
+              >
+                <!-- Upload Icon (shown when no document) -->
+                <div *ngIf="!hasUploadedPanDoc">
+                  <input
+                    type="file"
+                    id="panUploadInput"
+                    class="hidden"
+                    accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,application/pdf"
+                    (change)="onPanUpload($event)"
+                    #panUploadInput
+                  />
+                  <label
+                    for="panUploadInput"
+                    class="cursor-pointer text-purple-600 hover:text-purple-700 transition-colors"
+                    title="Upload PAN Document"
+                  >
+                    <i class="fa-solid fa-upload text-base"></i>
+                  </label>
+                </div>
+
+                <!-- View and Delete Icons (shown when document uploaded) -->
+                <div *ngIf="hasUploadedPanDoc" class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    class="text-purple-600 hover:text-purple-700 transition-colors"
+                    (click)="viewPanDoc()"
+                    title="View PAN Document"
+                  >
+                    <i class="fa-solid fa-eye text-base"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="text-red-600 hover:text-red-700 transition-colors"
+                    (click)="removePanDoc()"
+                    title="Remove PAN Document"
+                  >
+                    <i class="fa-solid fa-trash-can text-base"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Aadhar No with Icons -->
+          <div class="flex flex-col">
+            <div class="flex flex-row items-center justify-between">
+              <label
+                class="block text-sm font-medium mb-1.5 transition-colors duration-200 text-gray-700"
+              >
+                Aadhar No<span class="text-red-500 ml-0.5">*</span
+                ><span class="text-gray-400 text-xs ml-1">(1234 5678 9123)</span>
+              </label>
+              <span
+                *ngIf="validationErrors['aadharNo']"
+                class="text-red-500 text-xs whitespace-nowrap"
+              >
+                {{ validationErrors['aadharNo'] }}
+              </span>
+            </div>
+            <div
+              class="flex items-stretch rounded-md overflow-hidden transition-all duration-200 border"
+              [ngClass]="{
+                '!border-red-500 ring-red-500 shadow-md':
+                  fieldValidationErrors['aadharNo'] || validationErrors['aadharNo'],
+                'border-gray-300':
+                  !fieldValidationErrors['aadharNo'] && !validationErrors['aadharNo'],
+              }"
+            >
+              <!-- Input Section -->
+              <div class="flex-1">
+                <input
+                  type="text"
+                  formControlName="aadharNo"
+                  maxlength="14"
+                  placeholder="Enter Aadhar number"
+                  class="w-full px-3 py-2 border-0 focus:outline-none focus:ring-0 placeholder-gray-400 text-sm"
+                  (input)="formatAadhar($event)"
+                  (blur)="validateField('aadharNo')"
+                />
+              </div>
+
+              <!-- Divider Line -->
+              <div
+                class="w-px"
+                [ngClass]="{
+                  'bg-red-300': fieldValidationErrors['aadharNo'] || validationErrors['aadharNo'],
+                  'bg-gray-300':
+                    !fieldValidationErrors['aadharNo'] && !validationErrors['aadharNo'],
+                }"
+              ></div>
+
+              <!-- Icons Section -->
+              <div
+                class="flex items-center justify-center px-2 min-w-[60px]"
+                [ngClass]="{
+                  'bg-red-50': fieldValidationErrors['aadharNo'] || validationErrors['aadharNo'],
+                  'bg-indigo-50':
+                    !fieldValidationErrors['aadharNo'] && !validationErrors['aadharNo'],
+                }"
+              >
+                <!-- Upload Icon (shown when no document) -->
+                <div *ngIf="!hasUploadedAadharDoc">
+                  <input
+                    type="file"
+                    id="aadharUploadInput"
+                    class="hidden"
+                    accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,application/pdf"
+                    (change)="onAadharUpload($event)"
+                    #aadharUploadInput
+                  />
+                  <label
+                    for="aadharUploadInput"
+                    class="cursor-pointer text-indigo-600 hover:text-indigo-700 transition-colors"
+                    title="Upload Aadhar Document"
+                  >
+                    <i class="fa-solid fa-upload text-base"></i>
+                  </label>
+                </div>
+
+                <!-- View and Delete Icons (shown when document uploaded) -->
+                <div *ngIf="hasUploadedAadharDoc" class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    class="text-indigo-600 hover:text-indigo-700 transition-colors"
+                    (click)="viewAadharDoc()"
+                    title="View Aadhar Document"
+                  >
+                    <i class="fa-solid fa-eye text-base"></i>
+                  </button>
+                  <button
+                    type="button"
+                    class="text-red-600 hover:text-red-700 transition-colors"
+                    (click)="removeAadharDoc()"
+                    title="Remove Aadhar Document"
+                  >
+                    <i class="fa-solid fa-trash-can text-base"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <app-form-input
+            label="City"
+            type="dropdown"
+            formControlName="cityId"
+            [required]="true"
+            [searchable]="true"
+            [options]="cityOptions"
+            [showRequired]="fieldValidationErrors['cityId']"
+            [validation]="!!validationErrors['cityId']"
+            [validationError]="validationErrors['cityId']"
+            (valueChange)="clearFieldError('cityId')"
+          ></app-form-input>
+          <app-form-input
+            label="Address"
+            type="textarea"
+            formControlName="address"
+            [required]="true"
+            [titleCase]="true"
+            [rows]="3"
+            [placeholder]="'Enter full address'"
+            [showRequired]="fieldValidationErrors['address']"
+            [validation]="!!validationErrors['address']"
+            [validationError]="validationErrors['address']"
+            (valueChange)="clearFieldError('address')"
+          ></app-form-input>
+        </div>
+      </div>
+
+      <!-- TAB 2: Employment Details Content -->
+      <div *ngIf="activeTab === 'employment'" class="space-y-4 sm:space-y-6">
+        <!-- <h3 class="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4">
+              Employment Details
+            </h3> -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <app-form-input
+            label="Designation"
+            type="dropdown"
+            formControlName="designationId"
+            [required]="true"
+            [searchable]="true"
+            [options]="designationOptions"
+            [showRequired]="fieldValidationErrors['designationId']"
+            [validation]="!!validationErrors['designationId']"
+            [validationError]="validationErrors['designationId']"
+            (valueChange)="clearFieldError('designationId')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Department"
+            type="dropdown"
+            formControlName="departmentId"
+            [required]="true"
+            [searchable]="true"
+            [options]="departmentOptions"
+            [showRequired]="fieldValidationErrors['departmentId']"
+            [validation]="!!validationErrors['departmentId']"
+            [validationError]="validationErrors['departmentId']"
+            (valueChange)="clearFieldError('departmentId')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Project"
+            type="dropdown"
+            formControlName="projectId"
+            [searchable]="true"
+            [options]="projectOptions"
+            (valueChange)="clearFieldError('projectId')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Date Of Joining"
+            type="date"
+            formControlName="dateOfJoining"
+              [max]="maxDate"
+            [required]="true"
+            [placeholder]="'MM/DD/YYYY'"
+            [showRequired]="fieldValidationErrors['dateOfJoining']"
+            [validation]="!!validationErrors['dateOfJoining']"
+            [validationError]="validationErrors['dateOfJoining']"
+            (valueChange)="clearFieldError('dateOfJoining')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Category"
+            type="dropdown"
+            formControlName="category"
+            [searchable]="false"
+            [options]="categoryOptions"
+            [showRequired]="fieldValidationErrors['category']"
+            [validation]="!!validationErrors['category']"
+            [validationError]="validationErrors['category']"
+            (valueChange)="clearFieldError('category')"
+          ></app-form-input>
+
+          <!-- Working Status + Resigned Date -->
+          <div class="flex flex-col">
+            <!-- Labels -->
+            <div class="flex justify-between items-start mb-1.5">
+              <div class="flex flex-1">
+                <span class="text-sm font-medium text-gray-700" [class.flex-1]="isResigned">
+                  Working Status<span class="text-red-500">*</span>
+                </span>
+
+                <span *ngIf="isResigned" class="text-sm font-medium text-gray-700 flex-1 pl-3">
+                  Resigned Date<span class="text-red-500">*</span>
+                </span>
+              </div>
+
+              <!-- Validation -->
+              <div class="flex flex-col items-end ml-2">
+                <span *ngIf="validationErrors['workingStatus']" class="text-xs text-red-500">
+                  {{ validationErrors['workingStatus'] }}
+                </span>
+
+                <span
+                  *ngIf="isResigned && validationErrors['resignDate']"
+                  class="text-xs text-red-500"
+                >
+                  {{ validationErrors['resignDate'] }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Combined Input -->
+            <div
+              class="relative flex items-center border rounded-lg bg-white transition-all duration-200"
+              [ngClass]="{
+                'border-red-500 ring-1 ring-red-500':
+                  isFieldInvalid('workingStatus') ||
+                  fieldValidationErrors['workingStatus'] ||
+                  (isResigned &&
+                    (isFieldInvalid('resignDate') || fieldValidationErrors['resignDate'])),
+                'border-gray-300 hover:border-gray-400':
+                  !isFieldInvalid('workingStatus') &&
+                  !fieldValidationErrors['workingStatus'] &&
+                  !(
+                    isResigned &&
+                    (isFieldInvalid('resignDate') || fieldValidationErrors['resignDate'])
+                  ),
+              }"
+            >
+              <!-- Working Status Dropdown -->
+              <div class="flex-1 relative" #workingDropdownContainer>
+                <button
+                  type="button"
+                  (click)="toggleWorkingDropdown($event)"
+                  class="w-full flex items-center justify-between px-3 py-2 text-sm bg-transparent focus:outline-none h-[38px]"
+                >
+                  <span
+                    class="truncate"
+                    [ngClass]="{
+                      'text-gray-400': !staffForm.get('workingStatus')?.value,
+                      'text-gray-900': staffForm.get('workingStatus')?.value,
+                    }"
+                  >
+                    {{ getWorkingLabel() }}
+                  </span>
+
+                  <svg
+                    class="w-4 h-4 ml-2 text-gray-400 transition-transform"
+                    [ngClass]="{ 'rotate-180': workingDropdownOpen }"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    ></path>
+                  </svg>
+                </button>
+
+                <!-- Dropdown -->
+                <div
+                  *ngIf="workingDropdownOpen"
+                  class="absolute left-0 top-full mt-1 w-full bg-white border border-gray-200 rounded-lg shadow-xl z-50"
+                  (click)="$event.stopPropagation()"
+                  (mousedown)="$event.stopPropagation()"
+                >
+                  <div class="max-h-60 overflow-y-auto text-sm py-1">
+                    <button
+                      *ngFor="let opt of workingStatusOptions"
+                      type="button"
+                      class="w-full text-left px-3 py-1.5 text-xs hover:bg-blue-50"
+                      [ngClass]="{
+                        'bg-blue-50 text-blue-700 font-medium':
+                          staffForm.get('workingStatus')?.value === opt.value,
+                        'text-gray-700': staffForm.get('workingStatus')?.value !== opt.value,
+                      }"
+                      (mousedown)="selectWorkingOption(opt.value); $event.preventDefault()"
+                    >
+                      {{ opt.label | titlecase }}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Divider -->
+              <div
+                *ngIf="isResigned"
+                class="w-px self-stretch"
+                [ngClass]="{
+                  'bg-red-300':
+                    fieldValidationErrors['resignDate'] || validationErrors['resignDate'],
+                  'bg-gray-300': !(
+                    fieldValidationErrors['resignDate'] || validationErrors['resignDate']
+                  ),
+                }"
+              ></div>
+
+              <!-- Resigned Date -->
+              <div *ngIf="isResigned" class="flex-1">
+                <input
+                  type="date"
+                  formControlName="resignDate"
+                  class="w-full px-3 py-2 h-[38px] text-sm bg-transparent border-0 focus:outline-none focus:ring-0"
+                  (change)="clearFieldError('resignDate')"
+                  (blur)="clearFieldError('resignDate')"
+                />
+              </div>
+            </div>
+          </div>
+
+          <app-form-input
+            label="Referred By"
+            formControlName="referedBy"
+            [required]="true"
+            [titleCase]="true"
+            [placeholder]="'Enter referrer name'"
+            [showRequired]="fieldValidationErrors['referedBy']"
+            [validation]="!!validationErrors['referedBy']"
+            [validationError]="validationErrors['referedBy']"
+            (valueChange)="clearFieldError('referedBy')"
+          ></app-form-input>
+
+          <app-form-input
+            label="EPF UAN No"
+            formControlName="epfUanNo"
+            [required]="true"
+            [placeholder]="'Enter EPF UAN number'"
+            [showRequired]="fieldValidationErrors['epfUanNo']"
+            [validation]="!!validationErrors['epfUanNo']"
+            [validationError]="validationErrors['epfUanNo']"
+            (valueChange)="clearFieldError('epfUanNo')"
+          ></app-form-input>
+
+          <app-form-input
+            label="ESI No"
+            formControlName="esiNo"
+            [required]="true"
+            [placeholder]="'Enter ESI number'"
+            [showRequired]="fieldValidationErrors['esiNo']"
+            [validation]="!!validationErrors['esiNo']"
+            [validationError]="validationErrors['esiNo']"
+            (valueChange)="clearFieldError('esiNo')"
+          ></app-form-input>
+        </div>
+      </div>
+
+      <!-- TAB 3: Salary Details Content -->
+      <div *ngIf="activeTab === 'salary'" class="space-y-4 sm:space-y-6">
+        <!-- <h3 class="text-base sm:text-lg font-semibold text-gray-800 mb-3 sm:mb-4">
+              Salary Details
+            </h3> -->
+        <!-- First Row: 3 columns -->
+        <!-- Salary Details Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-6">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Gross Salary <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              #grossSalaryInput
+              formControlName="grossSalary"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('grossSalary')"
+              (input)="onDecimalFieldInput($event, 'grossSalary')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['grossSalary']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['grossSalary']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['grossSalary'] }}
+            </p>
+          </div>
+          <!-- Salary Adv O/P -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Salary Adv O/P <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="salaryAdvOp"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('salaryAdvOp')"
+              (input)="onDecimalFieldInput($event, 'salaryAdvOp')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['salaryAdvOp']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['salaryAdvOp']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['salaryAdvOp'] }}
+            </p>
+          </div>
+
+          <!-- Salary Adv Mode -->
+          <app-form-input
+            label="Mode"
+            type="dropdown"
+            formControlName="salaryAdvMode"
+            [required]="true"
+            [searchable]="false"
+            [options]="salaryModeOptions"
+            [showRequired]="fieldValidationErrors['salaryAdvMode']"
+            [validation]="!!validationErrors['salaryAdvMode']"
+            [validationError]="validationErrors['salaryAdvMode']"
+            (valueChange)="clearFieldError('salaryAdvMode')"
+          ></app-form-input>
+
+          <!-- Suspense Adv O/P -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Suspense Adv O/P <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="suspenseAdvOp"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('suspenseAdvOp')"
+              (input)="onDecimalFieldInput($event, 'suspenseAdvOp')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['suspenseAdvOp']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['suspenseAdvOp']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['suspenseAdvOp'] }}
+            </p>
+          </div>
+
+          <!-- Suspense Adv Mode -->
+          <app-form-input
+            label="Mode"
+            type="dropdown"
+            formControlName="suspenseAdvMode"
+            [required]="true"
+            [searchable]="false"
+            [options]="salaryModeOptions"
+            [showRequired]="fieldValidationErrors['suspenseAdvMode']"
+            [validation]="!!validationErrors['suspenseAdvMode']"
+            [validationError]="validationErrors['suspenseAdvMode']"
+            (valueChange)="clearFieldError('suspenseAdvMode')"
+          ></app-form-input>
+
+          <!-- Gross Salary -->
+
+          <!-- Salary SplitUp (enabled only after Gross Salary is filled) -->
+          <app-form-input
+            label="Salary SplitUp"
+            type="dropdown"
+            formControlName="splitupType"
+            [required]="true"
+            [searchable]="false"
+            [options]="splitupOptions"
+            [disabled]="staffForm.get('splitupType')?.disabled ?? true"
+            [showRequired]="fieldValidationErrors['splitupType']"
+            [validation]="!!validationErrors['splitupType']"
+            [validationError]="validationErrors['splitupType']"
+            (valueChange)="clearFieldError('splitupType')"
+          ></app-form-input>
+
+          <!-- Basic Pay (readonly when Automatic) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Basic Pay <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="basicPay"
+              [readonly]="staffForm.get('splitupType')?.value === 'A'"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('basicPay')"
+              (input)="onDecimalFieldInput($event, 'basicPay')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['basicPay']"
+              [class.bg-gray-50]="staffForm.get('splitupType')?.value === 'A'"
+              [class.cursor-not-allowed]="staffForm.get('splitupType')?.value === 'A'"
+              [class.focus:ring-0]="staffForm.get('splitupType')?.value === 'A'"
+              [class.focus:ring-2]="staffForm.get('splitupType')?.value !== 'A'"
+              [class.focus:ring-blue-500]="staffForm.get('splitupType')?.value !== 'A'"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['basicPay']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['basicPay'] }}
+            </p>
+          </div>
+
+          <!-- HRA (readonly when Automatic) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              HRA <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="hra"
+              [readonly]="staffForm.get('splitupType')?.value === 'A'"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('hra')"
+              (input)="onDecimalFieldInput($event, 'hra')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['hra']"
+              [class.bg-gray-50]="staffForm.get('splitupType')?.value === 'A'"
+              [class.cursor-not-allowed]="staffForm.get('splitupType')?.value === 'A'"
+              [class.focus:ring-0]="staffForm.get('splitupType')?.value === 'A'"
+              [class.focus:ring-2]="staffForm.get('splitupType')?.value !== 'A'"
+              [class.focus:ring-blue-500]="staffForm.get('splitupType')?.value !== 'A'"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['hra']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['hra'] }}
+            </p>
+          </div>
+
+          <!-- DA (readonly when Automatic) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              DA (Dearness Allowance) <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="da"
+              [readonly]="staffForm.get('splitupType')?.value === 'A'"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('da')"
+              (input)="onDecimalFieldInput($event, 'da')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['da']"
+              [class.bg-gray-50]="staffForm.get('splitupType')?.value === 'A'"
+              [class.cursor-not-allowed]="staffForm.get('splitupType')?.value === 'A'"
+              [class.focus:ring-0]="staffForm.get('splitupType')?.value === 'A'"
+              [class.focus:ring-2]="staffForm.get('splitupType')?.value !== 'A'"
+              [class.focus:ring-blue-500]="staffForm.get('splitupType')?.value !== 'A'"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['da']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['da'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Project Allowance <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="projectAllowance"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('projectAllowance')"
+              (input)="onDecimalFieldInput($event, 'projectAllowance')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['projectAllowance']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['projectAllowance']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['projectAllowance'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Phone Allowance <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="phoneAllowance"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('phoneAllowance')"
+              (input)="onDecimalFieldInput($event, 'phoneAllowance')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['phoneAllowance']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['phoneAllowance']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['phoneAllowance'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Mobile Allowance <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="mobileAllowances"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('mobileAllowances')"
+              (input)="onDecimalFieldInput($event, 'mobileAllowances')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['mobileAllowances']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['mobileAllowances']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['mobileAllowances'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Medical Allowance <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="medicalAllowance"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('medicalAllowance')"
+              (input)="onDecimalFieldInput($event, 'medicalAllowance')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['medicalAllowance']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['medicalAllowance']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['medicalAllowance'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Education Allowance <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="eduAllowance"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onSalaryFieldBlur('eduAllowance')"
+              (input)="onDecimalFieldInput($event, 'eduAllowance')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['eduAllowance']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['eduAllowance']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['eduAllowance'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              PF % <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="pfPercentage"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onNumericFieldBlur('pfPercentage')"
+              (input)="onDecimalFieldInput($event, 'pfPercentage')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['pfPercentage']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['pfPercentage']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['pfPercentage'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              ESI % <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              formControlName="esiPercentage"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onNumericFieldBlur('esiPercentage')"
+              (input)="onDecimalFieldInput($event, 'esiPercentage')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['esiPercentage']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['esiPercentage']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['esiPercentage'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Casual Leave <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0"
+              formControlName="casualLeave"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onNumericFieldBlur('casualLeave')"
+              (input)="onDecimalFieldInput($event, 'casualLeave')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['casualLeave']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['casualLeave']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['casualLeave'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Sick Leave <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0"
+              formControlName="sickLeave"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onNumericFieldBlur('sickLeave')"
+              (input)="onDecimalFieldInput($event, 'sickLeave')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['sickLeave']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['sickLeave']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['sickLeave'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Earned Leave <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0"
+              formControlName="earnedLeave"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onNumericFieldBlur('earnedLeave')"
+              (input)="onDecimalFieldInput($event, 'earnedLeave')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['earnedLeave']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['earnedLeave']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['earnedLeave'] }}
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              OP Leave Balance <span class="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0"
+              formControlName="opLeaveBalance"
+              (focus)="onSalaryZeroClearFocus($event)"
+              (blur)="onNumericFieldBlur('opLeaveBalance')"
+              (input)="onDecimalFieldInput($event, 'opLeaveBalance')"
+              (keydown)="blockNonNumeric($event)"
+              [class.border-red-500]="fieldValidationErrors['opLeaveBalance']"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+            <p *ngIf="validationErrors['opLeaveBalance']" class="text-xs text-red-500 mt-1">
+              {{ validationErrors['opLeaveBalance'] }}
+            </p>
+          </div>
+
+          <!-- PaySlip Active Toggle -->
+          <div class="flex flex-col">
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >PaySlip Active <span class="text-red-500">*</span></label
+            >
+            <div class="toggle-container flex flex-col justify-start">
+              <button
+                type="button"
+                (click)="togglePaySlipActive()"
+                [class.bg-green-500]="paySlipActive"
+                [class.bg-red-500]="!paySlipActive"
+                class="toggle-switch relative inline-flex items-center h-[38px] rounded-full w-[87px] transition-colors duration-300"
+              >
+                <span class="sr-only">Toggle payslip active status</span>
+                <span
+                  [class.translate-x-[52px]]="paySlipActive"
+                  [class.translate-x-1]="!paySlipActive"
+                  class="inline-block h-8 w-8 transform rounded-full bg-white shadow-lg transition-transform duration-300"
+                ></span>
+                <span
+                  class="absolute left-2 text-[10px] font-semibold text-white transition-opacity duration-300"
+                  [class.opacity-100]="paySlipActive"
+                  [class.opacity-0]="!paySlipActive"
+                >
+                  Active
+                </span>
+                <span
+                  class="absolute right-2 text-[10px] font-semibold text-white transition-opacity duration-300"
+                  [class.opacity-100]="!paySlipActive"
+                  [class.opacity-0]="paySlipActive"
+                >
+                  Inactive
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Bank Details Content -->
+      <div *ngIf="activeTab === 'bank'" class="space-y-4 sm:space-y-6">
+        <div
+          class="flex flex-col sm:flex-row items-start sm:items-center justify-end gap-3 mb-3 sm:mb-4"
+        >
+          <!-- <div class="mb-0 pl-3 border-l-4 border-blue-600">
+                <h3 class="text-[9px] font-bold text-gray-800 uppercase tracking-wide">
+                  Bank Details <span class="text-red-500">*</span>
+                </h3>
+              </div> -->
+
+          <button
+            type="button"
+            (click)="addRow()"
+            class="w-auto px-3 py-2.5 text-sm! bg-blue-600 text-white hover:bg-blue-700 transition font-medium border-five"
+          >
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+        <div class="border border-gray-200 overflow-hidden mb-6">
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse min-w-[1200px]">
+              <thead>
+                <tr class="bg-blue-600 text-white">
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 w-16"
+                  >
+                    S.NO
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 min-w-[200px]"
+                  >
+                    BANK NAME
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 min-w-[200px]"
+                  >
+                    ACCOUNT HOLDER NAME
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 min-w-[180px]"
+                  >
+                    ACCOUNT NUMBER
+                  </th>
+
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 min-w-[150px]"
+                  >
+                    BRANCH NAME
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 min-w-[120px]"
+                  >
+                    IFSC CODE
+                  </th>
+                  <th
+                    class="px-1 py-2.5 text-left text-xs font-semibold border-r border-blue-500 w-32"
+                  >
+                    PASSBOOK IMAGE
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-center text-xs font-semibold border-r border-blue-500 w-24"
+                  >
+                    ACTIVE
+                  </th>
+                  <th class="px-3 py-2.5 text-center text-xs font-semibold w-20">ACTION</th>
+                </tr>
+              </thead>
+
+              <tbody formArrayName="bankRows" class="bg-white">
+                <tr
+                  *ngFor="let row of bankRows.controls; let i = index"
+                  [formGroupName]="i"
+                  class="border-b border-gray-200 hover:bg-gray-50"
+                >
+                  <td class="px-3 py-2 text-sm text-gray-700 border-r border-gray-200 text-center">
+                    {{ i + 1 }}
+                  </td>
+
+                  <!-- Bank Name -->
+                  <td class="px-2 py-2 border-r border-gray-200 relative z-10">
+                    <select
+                      formControlName="bankId"
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
+                      (change)="onBankSelected(row)"
+                    >
+                      <option [ngValue]="''">--Select--</option>
+                      <option *ngFor="let bank of bankOptions" [value]="bank.value">
+                        {{ bank.label }}
+                      </option>
+                    </select>
+                  </td>
+
+                  <!-- Account Name -->
+                  <td class="px-2 py-2 border-r border-gray-200">
+                    <input
+                      type="text"
+                      formControlName="accountName"
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder:text-gray-400"
+                      (input)="applyTitleCaseToBank($event, bankRows.at(i).get('accountName'))"
+                      placeholder="Enter account name"
+                    />
+                  </td>
+
+                  <!-- Account Number -->
+                  <td class="px-2 py-2 border-r border-gray-200">
+                    <input
+                      type="text"
+                      formControlName="accountNumber"
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder:text-gray-400"
+                      placeholder="Enter account number"
+                    />
+                  </td>
+
+                  <!-- Branch -->
+                  <td class="px-2 py-2 border-r border-gray-200">
+                    <input
+                      type="text"
+                      formControlName="branch"
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder:text-gray-400"
+                      (input)="applyTitleCaseToBank($event, bankRows.at(i).get('branch'))"
+                      placeholder="Enter branch"
+                    />
+                  </td>
+
+                  <!-- IFSC -->
+                  <td class="px-2 py-2 border-r border-gray-200">
+                    <input
+                      type="text"
+                      formControlName="ifsc"
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder:text-gray-400"
+                      placeholder="Enter IFSC"
+                      maxlength="11"
+                    />
+                  </td>
+
+                  <!-- Passbook Image Upload -->
+                  <td class="px-2 py-2 border-r border-gray-200">
+                    <!-- Upload Button -->
+                    <div *ngIf="!row.get('passbookImageName')?.value" class="w-full">
+                      <input
+                        type="file"
+                        [id]="'passbookInput-' + i"
+                        class="hidden"
+                        accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,application/pdf"
+                        (change)="onPassbookImageSelect($event, i)"
+                      />
+                      <label
+                        [for]="'passbookInput-' + i"
+                        class="cursor-pointer px-2 py-2 border border-[#4318FF] rounded-md hover:bg-gray-50 transition-all duration-200 flex items-center justify-center text-xs w-full h-[36px]"
+                      >
+                        <div class="flex items-center justify-center gap-1.5">
+                          <i class="fa-solid fa-cloud-arrow-up text-[#155DFC] text-sm mr-1.5"></i>
+                          <span class="text-[#155DFC] font-medium whitespace-nowrap">Upload</span>
+                        </div>
+                      </label>
+                    </div>
+
+                    <!-- Passbook Preview -->
+                    <div
+                      *ngIf="row.get('passbookImageName')?.value"
+                      class="flex items-center gap-2 border border-green-200 rounded-md bg-green-10 px-2 h-[38px] w-fit shadow-sm"
+                    >
+                      <div
+                        class="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center shrink-0"
+                      >
+                        <i class="fa-solid fa-check text-white text-[8px]"></i>
+                      </div>
+
+                      <!-- Filename with custom tooltip -->
+                      <span
+                        class="text-xs font-medium text-blue-700 max-w-[90px] truncate relative group cursor-default"
+                        [title]="row.get('passbookImageName')?.value"
+                      >
+                        {{ row.get('passbookImageName')?.value }}
+                        <span
+                          class="absolute -top-8 left-1/2 -translate-x-1/2 z-50 px-2.5 py-1 rounded-md bg-gray-800 text-white text-[10px] font-medium whitespace-nowrap shadow-lg opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 pointer-events-none"
+                        >
+                          {{ row.get('passbookImageName')?.value }}
+                          <span
+                            class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"
+                          ></span>
+                        </span>
+                      </span>
+
+                      <div class="w-px h-9 bg-green-200"></div>
+
+                      <button
+                        type="button"
+                        (click)="viewPassbookImage(i)"
+                        title="View"
+                        class="w-[24px] h-[24px] flex items-center justify-center rounded bg-white border border-blue-200 text-blue-600 hover:bg-blue-50 transition-all duration-200"
+                      >
+                        <i class="fa-solid fa-eye text-[10px]"></i>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="removePassbookImage(i)"
+                        title="Remove"
+                        class="w-[24px] h-[24px] flex items-center justify-center rounded bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-all duration-200"
+                      >
+                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                      </button>
+                    </div>
+                  </td>
+
+                  <!-- Active Checkbox -->
+                  <td class="px-2 py-2 text-center border-r border-gray-200">
+                    <input
+                      type="checkbox"
+                      formControlName="active"
+                      (change)="setActive(i)"
+                      class="w-4 h-4 cursor-pointer"
+                      [attr.disabled]="isViewMode ? true : null"
+                    />
+                  </td>
+
+                  <!-- Delete Button -->
+                  <td class="px-2 py-2 text-center">
+                    <button
+                      type="button"
+                      (click)="removeRow(i)"
+                      [disabled]="bankRows.length === 1"
+                      class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:text-red-500 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                      [title]="bankRows.length <= 1 ? 'Cannot delete last row' : 'Delete row'"
+                    >
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-8 0h8" />
+                        <path d="M5 6h14l-1.5 14.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 6z" />
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-gray-500 mt-3">Only one bank can be marked as active.</p>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div
+      class="flex items-center justify-between mt-6 pt-4 border-t bg-gray-50 px-6 py-4 rounded-b-lg"
+    >
+      <!-- Left Side: Previous Button -->
+      <div>
+        <button
+          type="button"
+          *ngIf="activeTab !== 'personal'"
+          (click)="previousTab()"
+          class="px-4 py-2 border border-full border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          Previous
+        </button>
+      </div>
+
+      <!-- Right Side: Next / Save / Clear Buttons -->
+      <div class="flex items-center gap-3">
+        <!-- Next Button -->
+        <button
+          type="button"
+          *ngIf="activeTab !== 'bank' && canProceedToNext()"
+          (click)="nextTab()"
+          class="save-btn px-4 py-2 border-full bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2"
+        >
+          Next
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <!-- Clear/Back Button -->
+        <button
+          *ngIf="activeTab === 'bank'"
+          type="button"
+          (click)="isEditMode ? handleRedirect() : onClearClick()"
+          class="px-4 py-2 border border-full border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+        >
+          <i class="fa-solid" [ngClass]="isEditMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+          {{ isEditMode ? 'Back' : 'Clear' }}
+        </button>
+
+        <!-- Save/Update Button -->
+        <button
+          *ngIf="activeTab === 'bank' && !isViewMode"
+          type="submit"
+          [disabled]="isLoading"
+          class="save-btn px-4 py-2 border-full bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2"
+        >
+          <i
+            *ngIf="!isLoading"
+            class="fa-solid"
+            [ngClass]="isEditMode ? 'fa-rotate' : 'fa-floppy-disk'"
+          ></i>
+          <span>{{ isLoading ? 'Saving...' : isEditMode ? 'Update' : 'Save' }}</span>
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Document Viewer Modal -->
+<div
+  class="fixed inset-0 bg-black/80 flex items-center justify-center z-[9999] backdrop-blur-sm px-4"
+  *ngIf="showDocumentViewer"
+  (click)="closeDocumentViewer()"
+>
+  <div
+    class="bg-white rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden relative"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Modal Header -->
+    <div class="flex items-center justify-between p-4 border-b border-gray-200 bg-gray-50">
+      <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+        <svg
+          *ngIf="documentViewerType !== 'passbook'"
+          class="w-5 h-5"
+          [class.text-purple-600]="documentViewerType === 'pan'"
+          [class.text-indigo-600]="documentViewerType === 'aadhar'"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+          />
+        </svg>
+        <i
+          *ngIf="documentViewerType === 'passbook'"
+          class="fa-solid fa-book text-blue-600 text-xl"
+        ></i>
+        {{
+          documentViewerType === 'pan'
+            ? 'PAN Document'
+            : documentViewerType === 'aadhar'
+              ? 'Aadhar Document'
+              : 'BankPassbook'
+        }}
+      </h3>
+      <button
+        class="text-gray-500 hover:text-gray-700 hover:bg-gray-200 p-2 rounded-full transition-colors"
+        (click)="closeDocumentViewer()"
+        type="button"
+        title="Close"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Modal Content -->
+    <div class="p-4 overflow-auto max-h-[calc(90vh-80px)]">
+      <!-- File Name Display -->
+      <div class="mb-3 p-2 bg-gray-50 rounded border border-gray-200">
+        <p class="text-sm text-gray-600 truncate">
+          <span class="font-medium">File:</span> {{ documentViewerFileName }}
+        </p>
+      </div>
+
+      <!-- Document Display -->
+      <div class="flex items-center justify-center bg-gray-100 rounded min-h-[400px]">
+        <!-- Image Display -->
+        <img
+          *ngIf="isDocumentImage()"
+          [src]="documentViewerUrl"
+          [alt]="documentViewerType === 'pan' ? 'PAN Document' : 'Aadhar Document'"
+          class="max-w-full max-h-[70vh] object-contain rounded shadow-lg"
+        />
+
+        <!-- PDF Display -->
+        <iframe
+          *ngIf="isDocumentPDF()"
+          [src]="getSafeUrl(documentViewerUrl)"
+          class="w-full h-[70vh] border-0 rounded shadow-lg"
+          title="Document Preview"
+        ></iframe>
+
+        <!-- Unsupported File Type -->
+        <div *ngIf="!isDocumentImage() && !isDocumentPDF()" class="text-center p-8">
+          <svg
+            class="w-16 h-16 mx-auto text-gray-400 mb-4"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
+          <p class="text-gray-600 font-medium">Preview not available</p>
+          <p class="text-sm text-gray-500 mt-2">This file type cannot be previewed</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="flex items-center justify-end gap-3 p-4 border-t border-gray-200 bg-gray-50">
+      <button
+        type="button"
+        class="px-4 py-2 text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors font-medium text-sm"
+        (click)="closeDocumentViewer()"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Staff Photo Viewer Modal -->
+<app-image-modal
+  [isOpen]="showPhotoViewer"
+  [imageUrl]="photoUrl"
+  [heading]="'Staff Photo'"
+  [fileName]="uploadedPhotoName"
+  [headingIcon]="'fa-solid fa-user-circle'"
+  (close)="closePhotoViewer()"
+></app-image-modal>
+
+<!-- Passbook Viewer Modal -->
+<app-image-modal
+  [isOpen]="showPassbookViewer"
+  [imageUrl]="passbookViewerUrl"
+  [heading]="'Bank Passbook'"
+  [fileName]="passbookViewerFileName"
+  [headingIcon]="'fa-solid fa-book'"
+  (close)="closePassbookViewer()"
+></app-image-modal>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

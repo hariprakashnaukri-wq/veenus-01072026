@@ -1,0 +1,427 @@
+<!-- Big Search Modal Overlay -->
+<div
+  *ngIf="isBigSearchOpen"
+  #bigSearchModalOverlay
+  class="fixed inset-0 bg-white/50 backdrop-blur-lg z-[999] flex items-center justify-center transition-opacity duration-300"
+  (click)="closeBigSearch()"
+  style="opacity: 0"
+></div>
+
+<!-- Big Search Modal -->
+<div
+  *ngIf="isBigSearchOpen"
+  #bigSearchModal
+  class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[90vw] md:w-[70vw] lg:w-[70vw] h-[80vh] md:h-[70vh] rounded-2xl border border-gray-200 z-[1000] bg-white shadow-2xl flex flex-col overflow-hidden"
+  style="opacity: 0"
+  (click)="$event.stopPropagation()"
+>
+  <!-- Modal Header -->
+  <div
+    class="flex items-center justify-between px-6 py-3 border-b border-gray-200 bg-linear-to-r from-blue-50 to-indigo-50"
+  >
+    <h6 class="text-lg font-bold text-gray-800">Search Everything</h6>
+    <button
+      (click)="closeBigSearch()"
+      class="w-8 h-8 flex items-center justify-center border-full hover:bg-white hover:shadow-md transition-all group"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-gray-500 group-hover:text-gray-800 transition-colors"
+      >
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Search Input -->
+  <div class="px-6 py-3 border-b border-gray-200">
+    <div
+      class="flex items-center gap-3 border-2 border-gray-300 rounded-xl px-4 py-2 bg-gray-50 focus-within:border-blue-500 focus-within:bg-white transition-all"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-gray-400 shrink-0"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.35-4.35"></path>
+      </svg>
+      <!-- [(ngModel)]="searchQuery" -->
+      <input
+        type="search"
+        placeholder="Type to search..."
+        #bigSearchInput
+        class="border-none bg-transparent outline-none w-full text-lg text-gray-700 placeholder-gray-400"
+      />
+      <kbd
+        class="hidden md:inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-gray-500 bg-gray-200 border border-gray-300 rounded"
+      >
+        ESC
+      </kbd>
+    </div>
+  </div>
+
+  <!-- Search Results -->
+  <div class="flex-1 overflow-y-auto px-6 py-2">
+    <div class="space-y-2">
+      <div
+        *ngFor="let result of searchResults"
+        (click)="selectSearchResult(result)"
+        class="flex items-center gap-4 px-4 py-2 rounded-xl hover:bg-blue-50 cursor-pointer transition-all border border-transparent hover:border-blue-200 group"
+      >
+        <div
+          class="w-10 h-10 rounded-lg bg-linear-to-br from-blue-100 to-indigo-100 flex items-center justify-center group-hover:scale-110 transition-transform"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="text-blue-600"
+          >
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </div>
+        <div class="flex-1">
+          <p
+            class="text-base font-semibold text-gray-800 group-hover:text-blue-600 transition-colors"
+          >
+            {{ result }}
+          </p>
+          <p class="text-sm text-gray-500">Click to navigate</p>
+        </div>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all"
+        >
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </div>
+    </div>
+
+    <!-- No Results -->
+    <div *ngIf="searchQuery && searchResults.length === 0" class="text-center py-12">
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="64"
+        height="64"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-gray-300 mx-auto mb-4"
+      >
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.35-4.35"></path>
+      </svg>
+      <p class="text-gray-500 text-lg font-medium">No results found</p>
+      <p class="text-gray-400 text-sm mt-2">Try adjusting your search</p>
+    </div>
+  </div>
+
+  <!-- Modal Footer -->
+  <div class="px-6 py-3 border-t border-gray-200 bg-gray-50">
+    <div class="flex items-center justify-between text-xs text-gray-500">
+      <div class="flex items-center gap-4">
+        <span class="flex items-center gap-1">
+          <kbd class="px-2 py-1 bg-white border border-gray-300 rounded text-black">↑</kbd>
+          <kbd class="px-2 py-1 bg-white border border-gray-300 rounded text-black">↓</kbd>
+          <span>Navigate</span>
+        </span>
+        <span class="flex items-center gap-1">
+          <kbd class="px-2 py-1 bg-white border border-gray-300 rounded text-black">Enter</kbd>
+          <span>Select</span>
+        </span>
+      </div>
+      <span>{{ searchResults.length }} results</span>
+    </div>
+  </div>
+</div>
+
+<div
+  class="hidden md:flex flex-row justify-end items-center h-[60px] 2xl:px-7 lg:px-4 px-5 relative border-b border-gray-200 bg-white"
+>
+  <div class="hidden md:flex flex-row items-center gap-8 shrink-0">
+    <!-- Search Bar -->
+    <!-- <div class="hidden md:flex relative" #searchBarContainer>
+      <div
+        class="border border-gray-300 rounded-full px-4 py-2 bg-white items-center gap-2 hover:border-blue-400 transition-all focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100 lg:min-w-[300px] flex"
+        #searchBar
+      >
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M10.7702 18.3C9.28094 18.3 7.8251 17.8584 6.58679 17.031C5.34849 16.2036 4.38335 15.0275 3.81342 13.6516C3.2435 12.2757 3.09438 10.7616 3.38492 9.30096C3.67547 7.84029 4.39263 6.49857 5.44572 5.44548C6.49881 4.39239 7.84053 3.67523 9.30121 3.38468C10.7619 3.09413 12.2759 3.24325 13.6518 3.81318C15.0278 4.38311 16.2038 5.34825 17.0312 6.58655C17.8586 7.82485 18.3002 9.2807 18.3002 10.77C18.3002 11.7588 18.1055 12.738 17.727 13.6516C17.3486 14.5652 16.794 15.3953 16.0948 16.0945C15.3955 16.7937 14.5654 17.3484 13.6518 17.7268C12.7383 18.1052 11.7591 18.3 10.7702 18.3ZM10.7702 4.74999C9.58355 4.74999 8.42351 5.10189 7.43682 5.76118C6.45012 6.42046 5.68109 7.35754 5.22696 8.45389C4.77283 9.55025 4.65401 10.7566 4.88553 11.9205C5.11704 13.0844 5.68848 14.1535 6.5276 14.9926C7.36671 15.8317 8.43581 16.4032 9.5997 16.6347C10.7636 16.8662 11.97 16.7474 13.0663 16.2933C14.1627 15.8391 15.0998 15.0701 15.7591 14.0834C16.4183 13.0967 16.7702 11.9367 16.7702 10.75C16.7702 9.15869 16.1381 7.63257 15.0129 6.50735C13.8877 5.38213 12.3615 4.74999 10.7702 4.74999Z"
+            fill="#141414"
+            fill-opacity="0.2"
+          />
+          <path
+            d="M20 20.75C19.9014 20.7505 19.8038 20.7312 19.7128 20.6935C19.6218 20.6557 19.5392 20.6001 19.47 20.53L15.34 16.4C15.2075 16.2578 15.1354 16.0698 15.1388 15.8755C15.1422 15.6812 15.2209 15.4958 15.3583 15.3584C15.4958 15.221 15.6811 15.1422 15.8754 15.1388C16.0697 15.1354 16.2578 15.2075 16.4 15.34L20.53 19.47C20.6704 19.6106 20.7493 19.8012 20.7493 20C20.7493 20.1987 20.6704 20.3894 20.53 20.53C20.4607 20.6001 20.3782 20.6557 20.2872 20.6935C20.1961 20.7312 20.0985 20.7505 20 20.75Z"
+            fill="#141414"
+            fill-opacity="0.2"
+          />
+        </svg>
+
+        <input
+          type="search"
+          placeholder="Search..."
+          (input)="onSearchInput($event)"
+          (focus)="onSearchFocus()"
+          [value]="searchQuery"
+          #searchInput
+          class="border-none outline-none w-full focus:outline-none text-[#141414] placeholder-[#141414] text-xs"
+        />
+      </div>
+
+      <div
+        *ngIf="isSmallSearchOpen"
+        #smallSearchModal
+        class="absolute top-full mt-2 w-[320px] h-[400px] max-h-[350px] bg-white border border-gray-200 rounded-xl shadow-2xl z-1000 overflow-hidden"
+        style="opacity: 0; left: 50%; transform: translateX(-50%)"
+      >
+        <div class="text-sm w-full flex-1 overflow-y-auto h-[85%]">
+          <div
+            *ngFor="let result of searchResults"
+            class="search-result-item px-4 py-3 hover:bg-blue-50 cursor-pointer transition-all border-b border-gray-100 last:border-b-0 group"
+          >
+            <p class="text-black group-hover:text-blue-600 font-medium transition-colors">
+              {{ result }}
+            </p>
+          </div>
+        </div>
+        <button
+          (click)="openBigSearch()"
+          class="text-blue-600 font-normal text-center px-4 py-3 w-full border-t border-gray-200 hover:bg-blue-50 transition-all"
+        >
+          See all items
+        </button>
+      </div>
+    </div> -->
+
+    <!-- Dark Mode Toggle -->
+    <div
+      class="relative cursor-pointer group flex items-center justify-center"
+      (click)="toggleDarkMode()"
+    >
+      <fa-icon
+        [icon]="isDark ? faSun : faMoon"
+        class="text-xl"
+        [class.text-amber-400]="isDark"
+        [class.text-gray-600]="!isDark"
+      ></fa-icon>
+      <div
+        class="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none"
+      >
+        {{ isDark ? 'Light Mode' : 'Dark Mode' }}
+      </div>
+    </div>
+
+    <!-- Fullscreen Icon -->
+    <div class="relative cursor-pointer group" #fullscreenIcon (click)="toggleFullscreen()">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M7.5 7.5V3H9V9H3V7.5H7.5ZM3 16.5V15H9V21H7.5V16.5H3ZM15 21V15H21V16.5H16.5V21H15ZM16.5 7.5H21V9H15V3H16.5V7.5Z"
+          fill="black"
+        />
+      </svg>
+
+      <div
+        class="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none"
+      >
+        Fullscreen
+      </div>
+    </div>
+
+    <!-- Notification Icon with Count -->
+    <div class="relative cursor-pointer group" (click)="handleNotificationClick()">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M6.44794 7.97001C6.59941 6.60343 7.24957 5.34072 8.27396 4.4236C9.29835 3.50649 10.625 2.99939 11.9999 2.99939C13.3749 2.99939 14.7015 3.50649 15.7259 4.4236C16.7503 5.34072 17.4005 6.60343 17.5519 7.97001L17.8039 10.236L17.8099 10.293C17.939 11.417 18.3051 12.5009 18.8839 13.473L18.9139 13.523L19.4909 14.486C20.0159 15.36 20.2779 15.797 20.2209 16.156C20.1833 16.3943 20.0608 16.6109 19.8759 16.766C19.5969 17 19.0869 17 18.0679 17H5.93194C4.91194 17 4.40194 17 4.12394 16.767C3.93855 16.6119 3.81563 16.3948 3.77794 16.156C3.72194 15.797 3.98394 15.36 4.50794 14.486L5.08694 13.522L5.11694 13.472C5.6953 12.5001 6.06101 11.4166 6.18994 10.293L6.19594 10.236L6.44794 7.97001Z"
+          stroke="#141414"
+          stroke-width="2"
+        />
+        <path
+          d="M8 17C8 18.0609 8.42143 19.0783 9.17157 19.8284C9.92172 20.5786 10.9391 21 12 21C13.0609 21 14.0783 20.5786 14.8284 19.8284C15.5786 19.0783 16 18.0609 16 17"
+          stroke="#141414"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </svg>
+
+      <!-- Dynamic Notification Count Badge -->
+      <span
+        *ngIf="notificationCount > 0"
+        class="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full min-w-[16px] h-4 flex items-center justify-center font-semibold px-1"
+      >
+        {{ notificationCount > 99 ? '99+' : notificationCount }}
+      </span>
+
+      <div
+        class="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none"
+      >
+        Notifications
+      </div>
+    </div>
+
+    <!-- Message Icon -->
+    <div class="relative cursor-pointer group" #messageIcon (click)="handleMessageClick()">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M8 9H16M8 13H14M18 4C18.7956 4 19.5587 4.31607 20.1213 4.87868C20.6839 5.44129 21 6.20435 21 7V15C21 15.7956 20.6839 16.5587 20.1213 17.1213C19.5587 17.6839 18.7956 18 18 18H13L8 21V18H6C5.20435 18 4.44129 17.6839 3.87868 17.1213C3.31607 16.5587 3 15.7956 3 15V7C3 6.20435 3.31607 5.44129 3.87868 4.87868C4.44129 4.31607 5.20435 4 6 4H18Z"
+          stroke="#141414"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+
+      <span
+        class="absolute -top-1 -right-1 bg-blue-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-semibold"
+      >
+        5
+      </span>
+      <div
+        class="absolute -bottom-8 left-1/2 -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none"
+      >
+        Messages
+      </div>
+    </div>
+
+    <!-- User Avatar and Dropdown -->
+    <div class="relative" #avatarContainer>
+      <!-- Trigger -->
+      <div
+        class="flex items-center gap-2 cursor-pointer px-2 py-1 rounded-lg hover:bg-gray-50 transition-colors max-w-[180px]"
+        (click)="toggleDropdown()"
+      >
+        <div
+          class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold text-xs shrink-0"
+        >
+          {{ profileInitials }}
+        </div>
+        <span class="text-sm font-semibold text-gray-800 truncate min-w-0 flex-1">
+          {{ profileDisplayName }}
+        </span>
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          class="text-gray-400 transition-transform duration-200 shrink-0"
+          [class.rotate-180]="isDropdownOpen"
+        >
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </div>
+
+      <!-- Dropdown -->
+      <div
+        *ngIf="isDropdownOpen"
+        #dropdown
+        class="absolute right-0 top-full mt-2 w-56 bg-white rounded-xl border border-gray-200 shadow-lg z-50 overflow-hidden"
+        style="opacity: 0"
+      >
+        <!-- User Info -->
+        <div class="flex items-center gap-1 px-4 py-3 border-b border-gray-100">
+          <div
+            class="w-9 h-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm shrink-0"
+          >
+            {{ profileInitials }}
+          </div>
+          <div class="flex flex-col items-start px-2 min-w-0 flex-1 overflow-hidden">
+            <span class="text-sm font-semibold text-gray-900 truncate w-full">
+              {{ profileEmployeeName }}
+            </span>
+            <span class="text-xs text-gray-400 truncate w-full"> &#64;{{ profileUserName }} </span>
+          </div>
+        </div>
+
+        <!-- Sign Out -->
+        <div class="p-1.5">
+          <button
+            (click)="handleLogout()"
+            class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-red-500 hover:bg-red-50 transition-colors"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            Sign out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

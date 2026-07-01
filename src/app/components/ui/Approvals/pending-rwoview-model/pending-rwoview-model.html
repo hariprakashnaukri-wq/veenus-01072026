@@ -1,0 +1,333 @@
+<!-- pending-poview-model.html -->
+<div
+  *ngIf="isOpen"
+  class="fixed inset-0 overflow-y-auto modal-backdrop-custom z-99999 bg-black bg-opacity-50 backdrop-blur-sm transition-opacity"
+  (click)="onBackdropClick($event)"
+>
+  <div
+    class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0"
+  >
+    <!-- Modal panel -->
+    <div
+      class="inline-block w-full max-w-7xl z-9999 overflow-hidden text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl sm:my-8 sm:align-middle"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Modal Header -->
+      <div class="px-6 py-3 bg-blue-600 text-white flex justify-between items-center">
+        <span class="text-2xl font-semibold">Rental Work Order Details</span>
+        <button
+          type="button"
+          (click)="onClose()"
+          class="text-white hover:text-gray-200 focus:outline-none"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="px-6 py-4 max-h-[80vh] overflow-y-auto">
+        <!-- Loading State -->
+        <div *ngIf="loading" class="flex justify-center items-center py-12">
+          <div class="text-center">
+            <div
+              class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"
+            ></div>
+            <p class="mt-4 text-gray-600">Loading purchase order...</p>
+          </div>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error && !loading" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+          <div class="flex items-start">
+            <div class="shrink-0">
+              <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path
+                  fill-rule="evenodd"
+                  d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                  clip-rule="evenodd"
+                />
+              </svg>
+            </div>
+            <div class="ml-3 flex-1">
+              <p class="text-sm text-red-700">{{ error }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div *ngIf="!loading && !error">
+          <!-- Header Fields -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+            <!-- Request No -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Request No</label>
+              <input
+                type="text"
+                [value]="poFormData.reqOrdNo"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-sm! outline-none"
+                readonly
+              />
+            </div>
+
+            <!-- Request Date -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Request Date</label>
+              <input
+                type="text"
+                [value]="poFormData.reqOrdDate"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-sm! outline-none"
+                readonly
+              />
+            </div>
+
+            <!-- Due Date -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Due Date</label>
+              <input
+                type="text"
+                [value]="poFormData.reqDueDate"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-sm! outline-none"
+                readonly
+              />
+            </div>
+
+            <!-- Project Name -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Project Name <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                [value]="poFormData.projectName"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-sm! outline-none"
+                readonly
+              />
+            </div>
+
+            <!-- Site Name -->
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Site Name <span class="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                [value]="poFormData.siteName"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-sm! outline-none"
+                readonly
+              />
+            </div>
+          </div>
+
+          <!-- Materials Table -->
+          <div class="overflow-x-auto mb-6">
+            <table class="w-full border-collapse border border-gray-300 text-sm">
+              <thead>
+                <tr class="bg-blue-600 text-white">
+                  <th class="border border-gray-300 px-2 py-2 text-left text-xs font-medium w-16">
+                    <div class="flex items-center gap-1">
+                      <span>S.NO</span>
+                    </div>
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-left text-xs font-medium">
+                    MATERIAL NAME
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-left text-xs font-medium">
+                    DESCRIPTION
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-left text-xs font-medium">
+                    UNIT
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-right text-xs font-medium">
+                    WO QTY
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-right text-xs font-medium">
+                    REQ QTY
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-right text-xs font-medium">
+                    APP QTY
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-right text-xs font-medium">
+                    BAL APP QTY
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-left text-xs font-medium">
+                    REMARKS
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-left text-xs font-medium">
+                    LAST SUPPLIER
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-right text-xs font-medium">
+                    LAST RATE
+                  </th>
+                  <th class="border border-gray-300 px-2 py-2 text-center text-xs font-medium w-12">
+                    <input
+                      type="checkbox"
+                      [checked]="isAllSelected()"
+                      (change)="toggleSelectAll()"
+                      class="rounded cursor-pointer"
+                    />
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+  <tr *ngFor="let material of materials; let i = index" class="hover:bg-gray-50">
+    <td class="border border-gray-300 px-2 py-2 text-xs">
+      <div class="flex items-center gap-1">
+        <span>{{ i + 1 }}</span>
+      </div>
+    </td>
+    <td class="border border-gray-300 px-2 py-2 text-xs">
+      {{ material.materialName || '-' }}
+    </td>
+    <td class="border border-gray-300 px-2 py-2 text-xs">
+      {{ material.reqDescription || '-' }}
+    </td>
+    <td class="border border-gray-300 px-2 py-2 text-xs">
+      {{ material.unitName || material.scaleName || '-' }}
+    </td>
+
+    <!-- PO QTY → should show WOQty (already ordered in work order) -->
+    <td class="border border-gray-300 px-2 py-2 text-xs text-right font-medium">
+      {{ material.woQty | number:'1.2-2' }}
+    </td>
+
+    <!-- REQ QTY → original requested -->
+    <td class="border border-gray-300 px-2 py-2 text-xs text-right">
+      {{ material.reqQty | number:'1.2-2' }}
+    </td>
+
+    <!-- APP QTY → same as WOQty (approved/issued) -->
+    <td class="border border-gray-300 px-2 py-2 text-xs text-right font-medium">
+      {{ material.woQty | number:'1.2-2' }}
+    </td>
+
+    <!-- BAL APP QTY → pending balance from API -->
+    <td class="border border-gray-300 px-2 py-2 text-xs text-right font-medium ">
+      {{ material.balQty | number:'1.2-2' }}
+    </td>
+
+    <td class="border border-gray-300 px-2 py-2 text-xs">
+      {{ material.remarks || '-' }}
+    </td>
+    <td class="border border-gray-300 px-2 py-2 text-xs">
+      {{ material.lastSupplier || '-' }}
+    </td>
+    <td class="border border-gray-300 px-2 py-2 text-xs text-right">
+      {{ material.lastRate ? (material.lastRate | number:'1.2-2') : '-' }}
+    </td>
+    <td class="border border-gray-300 px-2 py-2 text-center">
+      <input
+        type="checkbox"
+        [(ngModel)]="material.selected"
+        (change)="onSelectionChange()"
+        class="rounded cursor-pointer"
+      />
+    </td>
+  </tr>
+
+  <tr *ngIf="materials.length === 0">
+    <td colspan="12" class="border border-gray-300 px-2 py-8 text-center text-gray-500 text-sm">
+      No materials found
+    </td>
+  </tr>
+</tbody>
+            </table>
+          </div>
+
+          <!-- Remarks Section -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Request Remarks</label>
+              <textarea
+                [value]="poFormData.reqRemarks"
+                rows="3"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-sm"
+                readonly
+              ></textarea>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Approval Remarks</label>
+              <textarea
+                [value]="poFormData.approveRemarks"
+                rows="3"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-sm"
+                readonly
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-gray-50 flex justify-end gap-3 flex-wrap border-t">
+        <button
+          type="button"
+          (click)="onPrint()"
+          class="px-4 py-2 bg-blue-600 text-white border-five hover:bg-blue-700 flex items-center gap-2 text-sm transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"
+            />
+          </svg>
+          <span>Print</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="onPOGenerate()"
+          [disabled]="getSelectedCount() === 0"
+          [class.opacity-50]="getSelectedCount() === 0"
+          [class.cursor-not-allowed]="getSelectedCount() === 0"
+          class="px-4 py-2 bg-blue-600 text-white border-five hover:bg-blue-700 flex items-center gap-2 text-sm transition"
+        >
+          <span>Select Item & PO Generate</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="onMRNAmendment()"
+          [disabled]="getSelectedCount() === 0"
+          [class.opacity-50]="getSelectedCount() === 0"
+          [class.cursor-not-allowed]="getSelectedCount() === 0"
+          class="px-4 py-2 bg-blue-600 text-white border-five hover:bg-blue-700 flex items-center gap-2 text-sm transition"
+        >
+          <span>Select Item & MRN Amendment</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="onModification()"
+          [disabled]="getSelectedCount() === 0"
+          [class.opacity-50]="getSelectedCount() === 0"
+          [class.cursor-not-allowed]="getSelectedCount() === 0"
+          class="px-4 py-2 bg-blue-600 text-white border-five hover:bg-blue-700 flex items-center gap-2 text-sm transition"
+        >
+          <span>Select Item & Modification</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MRN Amendment Confirmation Modal -->
+<app-mrn-amendment-modal
+  [isOpen]="showAmendmentModal"
+  [selectedCount]="selectedAmendmentCount"
+  [currentStatus]="amendmentStatus"
+  [errorMessage]="amendmentErrorMessage"
+  (confirm)="confirmAmendment()"
+  (cancel)="cancelAmendment()"
+  (close)="closeAmendmentModal()"
+></app-mrn-amendment-modal>

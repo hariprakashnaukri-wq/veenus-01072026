@@ -1,0 +1,206 @@
+<!-- View Modal -->
+<div
+  *ngIf="showViewModal"
+  class="fixed inset-0 overflow-y-auto modal-backdrop-custom z-[99999] bg-black bg-opacity-50 backdrop-blur-sm transition-opacity"
+  (click)="onBackdropClick($event)"
+>
+  <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+
+    <!-- Modal Panel -->
+    <div
+      class="inline-block w-full max-w-7xl z-[9999] overflow-hidden text-left align-bottom transition-all transform bg-white rounded-lg shadow-xl sm:my-8 sm:align-middle"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Modal Header -->
+      <div class="px-6 py-3 bg-blue-600 text-white flex justify-between items-center">
+        <span class="text-2xl font-semibold">Approved Details</span>
+        <button type="button" (click)="closeViewModal()" class="text-white hover:text-gray-200 focus:outline-none">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="px-6 py-4 max-h-[80vh] overflow-y-auto">
+
+        <!-- Loading State -->
+        <div *ngIf="viewModalLoading" class="flex justify-center items-center py-12">
+          <div class="text-center">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+            <p class="mt-4 text-gray-600">Loading details...</p>
+          </div>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="viewModalError && !viewModalLoading" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+          <div class="flex items-start">
+            <div class="shrink-0">
+              <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+              </svg>
+            </div>
+            <div class="ml-3 flex-1">
+              <p class="text-sm text-red-700">{{ viewModalError }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Main Content -->
+        <div *ngIf="!viewModalLoading && !viewModalError && viewModalData">
+
+          <!-- Header Field: Revised No -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Revised No</label>
+              <input
+                type="text"
+                [value]="viewModalData.reviseNo"
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-sm outline-none"
+                readonly
+              />
+            </div>
+          </div>
+
+          <!-- Items Table -->
+          <div class="overflow-x-auto mb-6">
+            <table class="w-full border-collapse border border-gray-300 text-sm">
+              <thead>
+                <tr class="bg-blue-600 text-white">
+                  <th class="border border-gray-300 px-2 py-2 text-left text-xs font-medium w-24">BOQ CODE</th>
+                  <th class="border border-gray-300 px-2 py-2 text-left text-xs font-medium">ITEM DESCRIPTIONS</th>
+                  <th class="border border-gray-300 px-2 py-2 text-left text-xs font-medium w-20">UNIT</th>
+                  <th class="border border-gray-300 px-2 py-2 text-right text-xs font-medium w-28">BOQ QTY</th>
+                  <th class="border border-gray-300 px-2 py-2 text-right text-xs font-medium w-28">APPROVED QTY</th>
+                  <th class="border border-gray-300 px-2 py-2 text-left text-xs font-medium w-36">REMARK</th>
+                  <th class="border border-gray-300 px-2 py-2 text-center text-xs font-medium w-16">ACTION</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of viewModalRows" class="hover:bg-gray-50" [class.bg-blue-50]="row.selected">
+                  <td class="border border-gray-300 px-2 py-2 text-xs">{{ row.boqCode }}</td>
+                  <td class="border border-gray-300 px-2 py-2 text-xs">{{ row.itemDescription }}</td>
+                  <td class="border border-gray-300 px-2 py-2 text-xs">{{ row.scaleName }}</td>
+                  <td class="border border-gray-300 px-2 py-2 text-xs text-right">{{ (row.boqQty || 0) | number:'1.3-3' }}</td>
+                  <td class="border border-gray-300 px-2 py-2 text-xs text-right">{{ (row.approvedQty || 0) | number:'1.3-3' }}</td>
+                  <td class="border border-gray-300 px-2 py-2 text-xs">{{ row.remarks || '' }}</td>
+                  <td class="border border-gray-300 px-2 py-2 text-center">
+                    <input
+                      type="checkbox"
+                      [(ngModel)]="row.selected"
+                      (change)="onSelectionChange()"
+                      class="rounded cursor-pointer"
+                    />
+                  </td>
+                </tr>
+                <tr *ngIf="viewModalRows.length === 0">
+                  <td colspan="7" class="border border-gray-300 px-2 py-8 text-center text-gray-500 text-sm">
+                    No items found.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-gray-50 flex justify-end gap-3 flex-wrap border-t" *ngIf="!viewModalLoading && viewModalData">
+        <button
+          type="button"
+          (click)="onRevertSelected()"
+          class="px-4 py-2 bg-blue-600 text-white border-five hover:bg-blue-700 flex items-center gap-2 text-sm transition"
+        >
+          <span>Select Item &amp; Revert</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="onDeleteSelected()"
+          class="px-4 py-2 bg-blue-600 text-white border-five hover:bg-blue-700 flex items-center gap-2 text-sm transition"
+        >
+          <span>Select Item &amp; Delete</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="closeViewModal()"
+          class="px-4 py-2 bg-blue-600 text-white border-five hover:bg-blue-700 flex items-center gap-2 text-sm transition"
+        >
+          <span>Close</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<app-smart-container [config]="containerConfig">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-4 text-gray-600 text-sm">Loading approved list...</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !loading" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+    <p class="text-sm text-red-700">{{ error }}</p>
+  </div>
+
+  <!-- Table -->
+  <app-data-table
+    *ngIf="!loading && !error"
+    [columns]="columns"
+    [showFilterRow]="false"
+    [data]="listData"
+    [showViewButton]="true"
+    [showEditButton]="false"
+    [showDeleteButton]="true"
+    [showPagination]="true"
+    [pageSize]="10"
+    [filterableColumns]="['reviseNo', 'projectName', 'siteName', 'preparedBy']"
+    [externalModalControl]="true"
+    (view)="handleView($event)"
+    (delete)="onDeleteConfirm($event)"
+  ></app-data-table>
+
+</app-smart-container>
+
+<!-- Revert Confirm Modal -->
+<app-mrn-amendment-modal
+  [isOpen]="showRevertModal"
+  [currentStatus]="revertModalStatus"
+  [errorMessage]="revertModalError"
+  title="Confirm Revert"
+  confirmButtonText="Revert"
+  confirmBodyText="Are you sure you want to revert the selected item(s)?"
+  processingBodyText="Reverting selected items. Please wait..."
+  successHeadText="Reverted Successfully!"
+  successBodyText="Selected items have been reverted."
+  (confirm)="confirmRevert()"
+  (cancel)="cancelRevert()"
+  (close)="closeRevertModal()"
+></app-mrn-amendment-modal>
+
+<!-- Delete Confirm Modal -->
+<app-mrn-amendment-modal
+  [isOpen]="showDeleteModal"
+  [currentStatus]="deleteModalStatus"
+  [errorMessage]="deleteModalError"
+  title="Confirm Delete"
+  confirmButtonText="Delete"
+  confirmBodyText="Are you sure you want to delete the selected item(s)?"
+  processingBodyText="Deleting selected items. Please wait..."
+  successHeadText="Deleted Successfully!"
+  successBodyText="Selected items have been deleted."
+  (confirm)="confirmDeleteSelected()"
+  (cancel)="cancelDeleteSelected()"
+  (close)="closeDeleteModal()"
+></app-mrn-amendment-modal>
+
+<!-- Alert Modal -->
+<app-alert-modal [isOpen]="showAlertModal" [message]="alertModalMessage" [type]="'error'" (close)="hideAlert()"></app-alert-modal>

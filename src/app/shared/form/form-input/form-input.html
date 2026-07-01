@@ -1,0 +1,300 @@
+<div
+  [ngClass]="{
+    'flex-row': labelAlign === 'horizontal',
+    'flex-col': labelAlign === 'vertical',
+  }"
+>
+  <!-- Label -->
+  <div class="flex flex-row items-center justify-between border-five">
+    <label
+      *ngIf="label"
+      [for]="id"
+      class="block font-medium mb-1.5 transition-colors duration-200 text-sm"
+      [ngClass]="{
+        'text-gray-700': !error,
+        'text-red-600': error,
+      }"
+    >
+      {{ label }}
+      <span *ngIf="required" class="text-red-500 ml-0.5">*</span>
+      <span *ngIf="labelHelper" class="text-gray-400 text-xs ml-1">{{ labelHelper }}</span>
+      <span *ngIf="optional" class="text-gray-400 text-xs ml-1">(optional)</span>
+    </label>
+
+    <div>
+      <i
+        *ngIf="labelRightIcom && labelRightIcom.length > 0"
+        (click)="handleLabelRightIcon()"
+        [class]="labelRightIcom"
+        class="text-sm! cursor-pointer transition-transform duration-150 ease-out active:scale-90 hover:scale-110"
+      ></i>
+
+      <span *ngIf="validation" class="text-red-500 text-xs whitespace-nowrap">
+        {{ validationError }}
+      </span>
+    </div>
+  </div>
+
+  <!-- Input Container -->
+  <div class="relative flex flex-row items-center gap-3 border-five">
+    <!-- <app-date-picker
+      *ngIf="type === 'date'"
+      [ngModel]="value"
+      (valueChange)="onValueChange($event)"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [readonly]="readonly"
+      [required]="required"
+      [min]="min !== undefined ? min.toString() : undefined"
+      [max]="max !== undefined ? max.toString() : undefined"
+      [showRequired]="showRequired"
+      [error]="error"
+      size="lg"
+      class="w-full"
+    ></app-date-picker> -->
+
+    <app-date-picker
+  *ngIf="type === 'date'"
+  [ngModel]="value"
+  (valueChange)="onValueChange($event)"
+  [placeholder]="placeholder"
+  [disabled]="disabled"
+  [readonly]="readonly"
+  [required]="required"
+  [min]="min !== undefined ? min.toString() : undefined"
+  [max]="max !== undefined ? max.toString() : undefined"
+  [showRequired]="showRequired"
+  [error]="error"
+  size="lg"
+  class="w-full"
+  style="position: static;"
+></app-date-picker>
+
+    <!-- Standard Input Types -->
+    <input
+      *ngIf="type !== 'textarea' && type !== 'select' && type !== 'dropdown' && type !== 'date'"
+      [id]="id"
+      (paste)="onPaste($event)"
+      [type]="inputType"
+      [name]="name"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [readonly]="readonly"
+      [required]="required"
+      [min]="min"
+      [max]="max"
+      [step]="step"
+      [attr.maxlength]="maxlength ? maxlength : null"
+      [autocomplete]="autocomplete"
+      [value]="value"
+      (input)="onInputEvent($event)"
+      (blur)="onTouched(); onBlurEvent($event)"
+      (focus)="onFocusEvent($event)"
+      (keydown)="onKeydownEvent($event)"
+      [ngClass]="getInputClasses()"
+      [class.shadow-md]="showRequired"
+      class="w-full transition-all duration-200 border-five text-sm!"
+      [class.border-red-500]="showRequired"
+      [class.border-five]="showRequired"
+    />
+
+    <!-- Password Visibility Toggle -->
+    <button
+      *ngIf="type === 'password'"
+      type="button"
+      (click)="togglePasswordVisibility()"
+      class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 focus:outline-none z-10 cursor-pointer"
+      tabindex="-1"
+    >
+      <svg
+        *ngIf="!showPassword"
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-5 w-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+        />
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+        />
+      </svg>
+      <svg
+        *ngIf="showPassword"
+        xmlns="http://www.w3.org/2000/svg"
+        class="h-5 w-5"
+        fill="none"
+        viewBox="0 0 24 24"
+        stroke="currentColor"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"
+        />
+      </svg>
+    </button>
+
+    <!-- Textarea -->
+    <textarea
+      *ngIf="type === 'textarea'"
+      [id]="id"
+      [name]="name"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [readonly]="readonly"
+      (paste)="onPaste($event)"
+      (keydown)="onKeydownEvent($event)"
+      [required]="required"
+      [rows]="rows"
+      [attr.maxlength]="maxlength ? maxlength : null"
+      [value]="value"
+      (input)="onInputEvent($event)"
+      (blur)="onTouched(); onBlurEvent($event)"
+      (focus)="onFocusEvent($event)"
+      [ngClass]="getInputClasses()"
+      [class.shadow-md]="showRequired"
+      class="w-full transition-all duration-200 focus:outline-none resize-none text-sm! border-five"
+      [class.border-red-500]="showRequired"
+      [class.border-five]="showRequired"
+    ></textarea>
+
+    <!-- Native Select -->
+    <select
+      *ngIf="type === 'select'"
+      [id]="id"
+      [name]="name"
+      [disabled]="disabled"
+      [required]="required"
+      [value]="value"
+      (input)="onInputEvent($event)"
+      (blur)="onTouched(); onBlurEvent($event)"
+      (focus)="onFocusEvent($event)"
+      (keydown)="onSelectKeydown($event)"
+      [ngClass]="getInputClasses()"
+      [class.border-red-500]="showRequired"
+      [class.border-five]="showRequired"
+      [class.shadow-md]="showRequired"
+      class="w-full transition-all duration-200 focus:outline-none border-five appearance-none cursor-pointer bg-white text-gray-900 pr-10 text-sm!"
+      style="
+        background-image: url('data:image/svg+xml;charset=UTF-8,%3csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%239CA3AF%27 stroke-width=%272%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3e%3cpolyline points=%276 9 12 15 18 9%27%3e%3c/polyline%3e%3c/svg%3e');
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 1.25rem;
+      "
+    >
+      <option value="" disabled [selected]="!value">{{ placeholder || '--Select--' }}</option>
+      <option *ngFor="let opt of options" [value]="opt.value" [disabled]="opt.disabled">
+        {{ getDisplayLabel(opt.label) }}
+      </option>
+    </select>
+
+    <!-- Custom Dropdown -->
+    <div
+      *ngIf="type === 'dropdown'"
+      class="w-full"
+      [class.shadow-md]="showRequired"
+      [class.dropdown-open]="dropdownOpen"
+      #dropdownContainer
+    >
+      <button
+        type="button"
+        [id]="id"
+        [disabled]="disabled"
+        (click)="toggleDropdown($event)"
+        (keydown)="handleDropdownKeydown($event)"
+        [ngClass]="getInputClasses()"
+        [class.border-red-500]="showRequired"
+        [class.border-five]="showRequired"
+        class="w-full min-w-0 max-w-full text-left flex items-center justify-between cursor-pointer text-sm! border-five overflow-hidden"
+      >
+        <span
+          class="block overflow-hidden text-ellipsis whitespace-nowrap flex-1 min-w-0"
+          [class]="selectedLabelClass"
+          [title]="getSelectedLabel()"
+        >
+          {{
+            getSelectedLabel().length > 30
+              ? (getSelectedLabel() | slice: 0 : 30) + '...'
+              : getSelectedLabel()
+          }}
+        </span>
+
+        <svg
+          *ngIf="!prefixIcon && !suffixIcon"
+          class="w-4 h-4 text-gray-400 transition-transform duration-200 shrink-0 ml-2"
+          [ngClass]="{ 'rotate-180': dropdownOpen }"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M19 9l-7 7-7-7"
+          ></path>
+        </svg>
+      </button>
+
+      <div
+        *ngIf="dropdownOpen"
+        class="absolute left-0 top-full mt-1 overflow-hidden w-full z-9999 bg-white rounded-lg border border-gray-200 shadow-2xl"
+        (click)="$event.stopPropagation()"
+        (mousedown)="$event.stopPropagation()"
+      >
+        <!-- Search -->
+        <div *ngIf="searchable" class="sticky top-0 bg-white p-2 border-b border-gray-100 z-10">
+          <input
+            #searchInput
+            type="text"
+            [(ngModel)]="searchText"
+            (click)="$event.stopPropagation()"
+            (keydown)="handleDropdownKeydown($event)"
+            placeholder="Search..."
+            class="w-full px-2 py-1.5 border border-gray-300 placeholder:text-gray-400! rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm!"
+          />
+        </div>
+
+        <!-- Options -->
+        <div
+          class="max-h-60 overflow-y-auto py-1 text-sm!"
+          (keydown)="handleDropdownKeydown($event)"
+        >
+          <button
+            type="button"
+            *ngFor="let opt of getFilteredOptionsWithSelect(); let i = index"
+            (mousedown)="selectOption(opt); $event.preventDefault(); $event.stopPropagation()"
+            [disabled]="opt.disabled"
+            class="w-full px-3 py-1.5 text-left text-xs hover:bg-blue-50 hover:text-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            [ngClass]="{
+              'bg-blue-100 text-blue-700 font-semibold': focusedOptionIndex === i,
+              'bg-blue-50 text-blue-700 font-medium':
+                value === opt.value && focusedOptionIndex !== i,
+              'text-gray-400': opt.value === '' && !opt.disabled && focusedOptionIndex !== i,
+              'text-gray-700': value !== opt.value && opt.value !== '' && focusedOptionIndex !== i,
+            }"
+          >
+            {{ getDisplayLabel(opt.label) }}
+          </button>
+
+          <div
+            *ngIf="getFilteredOptionsWithSelect().length === 0"
+            class="px-4 py-3 text-sm text-gray-400 text-center"
+          >
+            No options found
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

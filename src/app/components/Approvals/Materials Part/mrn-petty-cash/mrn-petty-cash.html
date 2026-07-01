@@ -1,0 +1,40 @@
+<app-smart-container [config]="containerConfig">
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-4 text-gray-600">Loading...</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!loading && error" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+    <p class="text-sm text-red-700">{{ error }}</p>
+  </div>
+
+  <!-- Data Table -->
+  <app-data-table
+    *ngIf="!loading && !error"
+    [columns]="columns"
+    [data]="pendingPOData"
+    [showFilterRow]="false"
+    [showViewButton]="true"
+    [showEditButton]="false"
+    [showDeleteButton]="false"
+    [showPagination]="true"
+    [pageSize]="10"
+    [externalModalControl]="true"
+    (view)="handleView($event)"
+  ></app-data-table>
+
+</app-smart-container>
+
+<!-- PO View Modal Component -->
+<app-pending-poview-model
+  [isOpen]="poViewModalOpen"
+  [reqMasId]="selectedReqMasId"
+  [allItems]="allItems"
+  (closeModal)="closePOViewModal()"
+></app-pending-poview-model>
+

@@ -1,0 +1,158 @@
+<!-- Alert Modal -->
+<div
+  class="fixed inset-0 bg-black/20 bg-opacity-50 flex items-center justify-center z-9999 backdrop-blur-md"
+  *ngIf="showAlertModal"
+  (click)="hideAlert()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-xl p-8 w-[90%] max-w-[380px] text-center relative"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Close Button -->
+    <button
+      class="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl font-bold leading-none"
+      (click)="hideAlert()"
+      type="button"
+    >
+      <svg
+        class="w-6 h-6 text-gray-500 group-hover:text-gray-700"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        />
+      </svg>
+    </button>
+
+    <!-- Lottie Animation -->
+    <div class="flex justify-center mb-4">
+      <lottie-player
+        src="./assets/Common/error.json"
+        background="transparent"
+        speed="1"
+        style="width: 140px; height: 140px"
+        autoplay
+        loop
+      ></lottie-player>
+    </div>
+
+    <!-- Message -->
+    <p class="text-gray-700 text-base mt-2 mb-6">
+      {{ alertModalMessage }}
+    </p>
+
+    <!-- CTA -->
+    <button
+      type="button"
+      class="mt-2 bg-red-600 text-white px-8 py-2.5 border-full hover:bg-red-700 transition font-medium"
+      (click)="hideAlert()"
+    >
+      Close
+    </button>
+  </div>
+</div>
+
+<app-smart-container [config]="containerConfig">
+
+
+    <div class="mb-2 p-2 pb-3 bg-white rounded-lg border border-gray-200">
+    <div
+      class="grid grid-cols-1 lg:grid-cols-[1fr_1fr_0.35fr] gap-4 md:w-[95%] xl:w-[70%] mx-auto min-w-0"
+    >
+      <app-form-input
+        type="dropdown"
+        label="Company"
+        placeholder="--ALL--"
+        [options]="companyOptions"
+        [(ngModel)]="filterCompanyId"
+        [searchable]="true"
+        rounded="md"
+      ></app-form-input>
+
+      <app-form-input
+        type="dropdown"
+        label="Status"
+        placeholder="--ALL--"
+        [options]="projectStatuses"
+        [(ngModel)]="filterStatus"
+        rounded="md"
+      ></app-form-input>
+
+      <div class="flex items-end">
+        <button
+          type="button"
+          class="w-full px-3 py-2 bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-center gap-2 border-full"
+          (click)="applyFilter()"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z"
+            />
+          </svg>
+          <span>Search</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Error state -->
+  <div *ngIf="error && !loading" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+    <div class="flex items-start">
+      <div class="shrink-0">
+        <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </div>
+      <div class="ml-3 flex-1">
+        <p class="text-sm text-red-700">{{ error }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data table -->
+  <app-data-table
+    *ngIf="!loading && !error"
+    [showViewButton]="true"
+    [showEditButton]="true"
+    [showDeleteButton]="true"
+    [showPagination]="true"
+    [showFilterableColumns]="false"
+    [columns]="columns"
+    [showFilterRow]="false"
+    [data]="projectData"
+    [pageSize]="10"
+    [customFilterColumn]="'projectName'"
+    [customFilterColumnType]="'select'"
+    [filterableColumns]="['startingDate']"
+    [externalModalControl]="true"
+    (export)="handleExport($event)"
+    (searchChanged)="handleSearch($event)"
+    (entriesChanged)="handleEntriesChange($event)"
+    (view)="handleView($event)"
+    (edit)="handleEdit($event)"
+    (delete)="handleDelete($event)"
+  ></app-data-table>
+</app-smart-container>
+
+<!-- View Details Modal - Reusable Component -->
+<app-view-modal
+  [isOpen]="showViewModal"
+  [rowData]="selectedProject"
+  [viewModalHeaderFields]="viewModalHeaderFields"
+  [modalTitle]="'Project Details'"
+  [modalSubtitle]="'View complete project information'"
+  [isLoading]="loadingViewData"
+  (close)="closeViewModal()"
+></app-view-modal>

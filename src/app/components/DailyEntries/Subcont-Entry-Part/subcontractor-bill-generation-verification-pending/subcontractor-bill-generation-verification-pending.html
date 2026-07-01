@@ -1,0 +1,56 @@
+<app-smart-container [config]="containerConfig">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-4 text-gray-600 text-sm">Loading...</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="!loading && error" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+    <p class="text-sm text-red-700">{{ error }}</p>
+  </div>
+
+  <!-- Table -->
+  <app-data-table
+    *ngIf="!loading && !error"
+    [columns]="columns"
+    [data]="listData"
+    [showFilterRow]="false"
+    [showViewButton]="false"
+    [showEditButton]="false"
+    [showDeleteButton]="false"
+    [showPagination]="true"
+    [pageSize]="10"
+    [visibleActions]="visibleActions"
+    [customActions]="customActions"
+    [externalModalControl]="true"
+    (customAction)="onCustomAction($event)"
+  ></app-data-table>
+
+  <!-- Verify Confirmation Modal -->
+  <app-confirm-modal
+    [isOpen]="verifyConfirmOpen"
+    type="confirm"
+    title="Verify Bill"
+    [message]="'Are you sure you want to verify the bill ' + (pendingVerifyRow?.workNo ?? '') + '?'"
+    confirmLabel="Yes, Verify"
+    cancelLabel="Cancel"
+    [actionStatus]="verifyActionStatus"
+    [successMessage]="verifySuccessMessage"
+    [errorMessage]="verifyErrorMessage"
+    (confirmed)="onVerifyConfirmed()"
+    (cancelled)="onVerifyCancelled()"
+  ></app-confirm-modal>
+
+</app-smart-container>
+
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [type]="'error'"
+  [message]="alertMessage"
+  (close)="closeAlertModal()"
+></app-alert-modal>

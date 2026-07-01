@@ -1,0 +1,92 @@
+<!-- Alert Modal -->
+<div
+  class="fixed inset-0 bg-black/20 bg-opacity-50 flex items-center justify-center z-9999 backdrop-blur-md"
+  *ngIf="showAlertModal"
+  (click)="hideAlert()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-xl p-8 w-[90%] max-w-[380px] text-center relative"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Close Button -->
+    <button
+      class="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl font-bold leading-none"
+      (click)="hideAlert()"
+      type="button"
+    >
+      <svg
+        class="w-6 h-6 text-gray-500 group-hover:text-gray-700"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        />
+      </svg>
+    </button>
+
+    <!-- Lottie Animation -->
+    <div class="flex justify-center mb-4">
+      <lottie-player
+        src="./assets/Common/error.json"
+        background="transparent"
+        speed="1"
+        style="width: 140px; height: 140px"
+        autoplay
+        loop
+      ></lottie-player>
+    </div>
+
+    <!-- Message -->
+    <p class="text-gray-700 text-base mt-2 mb-6">
+      {{ alertModalMessage }}
+    </p>
+
+    <!-- CTA -->
+    <button
+      type="button"
+      class="mt-2 bg-red-600 text-white px-8 py-2.5 border-full hover:bg-red-700 transition font-medium"
+      (click)="hideAlert()"
+    >
+      Close
+    </button>
+  </div>
+</div>
+
+<app-smart-container [config]="containerConfig">
+  <!-- Error state -->
+  <div *ngIf="error && !loading" class="text-red-600 py-4">
+    {{ error }}
+  </div>
+
+  <!-- Data table -->
+  <app-data-table
+    [columns]="columns"
+    [data]="mailSetupData"
+    [showViewButton]="true"
+    [showEditButton]="true"
+    [showDeleteButton]="true"
+    [showPagination]="true"
+    [pageSize]="10"
+    [filterableColumns]="[]"
+    [showFilterRow]="false"
+    (view)="(false)"
+    (edit)="handleEdit($event)"
+    (delete)="handleDelete($event)"
+  ></app-data-table>
+</app-smart-container>
+
+<!-- View Details Modal - Reusable Component -->
+<app-view-modal
+  [isOpen]="showViewModal"
+  [rowData]="selectedMailSetup"
+  [viewModalHeaderFields]="viewModalHeaderFields"
+  [modalTitle]="'Mail Setup Details'"
+  [modalSubtitle]="'View complete mail setup information'"
+  [isLoading]="loadingViewData"
+  (close)="closeViewModal()"
+></app-view-modal>

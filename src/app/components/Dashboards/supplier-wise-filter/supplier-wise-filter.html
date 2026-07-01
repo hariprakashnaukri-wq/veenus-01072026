@@ -1,0 +1,605 @@
+<!-- ══════════════════════════════════════════════════════════
+     DATE FILTER BAR
+     ══════════════════════════════════════════════════════════ -->
+<div
+  class="flex items-center justify-between gap-3 px-3 py-2 bg-white border border-gray-200 rounded-xl mb-4 flex-wrap"
+>
+  <!-- Duration tabs -->
+  <div class="flex items-center gap-1 flex-wrap">
+    <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mr-2"
+      >Duration</span
+    >
+    <button
+      *ngFor="let tab of filterTabs"
+      type="button"
+      (click)="selectFilterTab(tab.key)"
+      class="text-sm! px-2.5 py-1 border-full font-medium transition-all duration-200"
+      [ngClass]="
+        activeFilterTab === tab.key
+          ? 'bg-blue-600 text-white shadow-sm scale-[1.03]'
+          : 'text-gray-500 hover:bg-blue-50 hover:text-blue-500'
+      "
+    >
+      {{ tab.label }}
+    </button>
+  </div>
+
+  <!-- Custom range -->
+  <div class="flex items-center gap-2 flex-wrap">
+    <span class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider"
+      >Custom Range</span
+    >
+    <input
+      type="date"
+      [value]="filterFromDate"
+      (change)="onFromDateChange($event)"
+      class="text-sm! px-2 py-0.5 border border-gray-300 rounded-md bg-white text-gray-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100 transition-all"
+    />
+    <span class="text-gray-300 text-xs">→</span>
+    <input
+      type="date"
+      [value]="filterToDate"
+      (change)="onToDateChange($event)"
+      class="text-sm! px-2 py-0.5 border border-gray-300 rounded-md bg-white text-gray-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-100 transition-all"
+    />
+    <div
+      class="flex items-center gap-1 text-[11px] px-2 py-0.5 bg-blue-50 text-blue-600 border border-blue-100 rounded-md font-medium whitespace-nowrap"
+    >
+      <svg
+        class="w-2.5 h-2.5 shrink-0"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 16 16"
+        stroke-width="1.8"
+      >
+        <rect x="2" y="3" width="12" height="11" rx="2" />
+        <path d="M5 1v3M11 1v3M2 7h12" />
+      </svg>
+      {{ filterRangeLabel }}
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN WRAPPER
+     ══════════════════════════════════════════════════════════ -->
+<div class="min-h-screen bg-white text-gray-800 font-sans p-6 space-y-5">
+  <!-- PAGE HEADER -->
+  <div class="flex items-center justify-between -mb-1!">
+    <div>
+      <h3 class="text-xl font-bold text-gray-900 tracking-tight">Supplier Billing Dashboard</h3>
+      <p class="text-gray-400 text-xs mt-0.5">PO vs Billing Overview · By Supplier</p>
+    </div>
+    <button
+      (click)="fetchDashboard()"
+      class="flex items-center gap-2 text-xs text-blue-600 bg-blue-50 border border-blue-200 px-3 py-1.5 hover:bg-blue-100 transition-all duration-200 font-medium rounded-lg"
+    >
+      <svg
+        class="w-3.5 h-3.5"
+        [class.animate-spin]="isLoading"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11
+             11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+        />
+      </svg>
+      Refresh
+    </button>
+  </div>
+
+  <!-- LOADING -->
+  <div *ngIf="isLoading" class="flex flex-col items-center justify-center h-72 gap-3">
+    <div
+      class="w-10 h-10 border-4 border-blue-100 border-t-blue-500 rounded-full animate-spin"
+    ></div>
+    <p class="text-gray-400 text-sm">Fetching dashboard data…</p>
+  </div>
+
+  <!-- ERROR -->
+  <div
+    *ngIf="hasError && !isLoading"
+    class="flex flex-col items-center justify-center h-72 gap-3 text-center"
+  >
+    <svg class="w-10 h-10 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667
+           1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34
+           16c-.77 1.333.192 3 1.732 3z"
+      />
+    </svg>
+    <p class="text-red-500 font-medium">Failed to load dashboard</p>
+    <p class="text-gray-400 text-xs">Could not reach the API. Check network or server status.</p>
+    <button
+      (click)="fetchDashboard()"
+      class="mt-1 text-xs text-blue-500 underline underline-offset-2"
+    >
+      Try again
+    </button>
+  </div>
+
+  <!-- ════════════════════════════════════════════════════════
+       MAIN CONTENT
+       ════════════════════════════════════════════════════════ -->
+  <ng-container *ngIf="!isLoading && !hasError && dashboardData">
+    <!-- ──────────────────────────────────────────────────────
+         ROW 1 · 6 Summary Cards  (result)
+         ────────────────────────────────────────────────────── -->
+    <div
+      class="border px-6 py-6 rounded-3xl bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 text-white shadow-sm"
+    >
+      <!-- Good Morning Header -->
+      <div class="flex flex-col items-start gap-1 mb-4">
+        <div class="flex items-center gap-3">
+          <span class="text-2xl font-semibold tracking-tight">
+            {{ getGreeting() }}, {{ authService.getEmployeeName() }}
+          </span>
+        </div>
+        <span class="text-blue-100 text-sm font-medium tracking-wide">
+          Here's what's happening with your suppliers today
+        </span>
+      </div>
+
+      <!-- Single Row Grid -->
+      <div [@fadeSlideIn] class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+        <!-- Active Suppliers -->
+        <div
+          class="relative overflow-hidden rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 hover:bg-white/15 transition-all duration-300 group"
+        >
+          <div class="flex flex-col items-start gap-1 px-4 py-3 rounded-lg">
+            <span
+              class="text-[10px] sm:text-[11px] font-semibold tracking-[0.5px] uppercase text-blue-200 mb-2.5"
+            >
+              Active Suppliers
+            </span>
+            <span
+              class="text-2xl sm:text-3xl font-bold text-white leading-none tracking-[-0.6px] mb-1"
+            >
+              {{ cardValues['activeSuppliers'] | number: '1.0-0' }}
+            </span>
+            <span class="text-xs text-blue-100">Suppliers with POs</span>
+          </div>
+        </div>
+
+        <!-- Total PO Value -->
+        <div
+          class="relative overflow-hidden rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 hover:bg-white/15 transition-all duration-300 group"
+        >
+          <div class="flex flex-col items-start gap-1 px-4 py-3 rounded-lg">
+            <span
+              class="text-[10px] sm:text-[11px] font-semibold tracking-[0.5px] uppercase text-blue-200 mb-2.5"
+            >
+              Total PO Value
+            </span>
+            <span
+              class="text-2xl sm:text-3xl font-bold text-white leading-none tracking-[-0.6px] mb-1"
+            >
+              ₹ {{ cardValues['poTotalValue'] | number: '1.1-1' }} {{ cardUnits['poTotalValue'] }}
+            </span>
+            <span class="text-xs text-blue-100">Across all suppliers</span>
+          </div>
+        </div>
+
+        <!-- Total Billed -->
+        <div
+          class="relative overflow-hidden rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 hover:bg-white/15 transition-all duration-300 group"
+        >
+          <div class="flex flex-col items-start gap-1 px-4 py-3 rounded-lg">
+            <span
+              class="text-[10px] sm:text-[11px] font-semibold tracking-[0.5px] uppercase text-blue-200 mb-2.5"
+            >
+              Total Billed
+            </span>
+            <span
+              class="text-2xl sm:text-3xl font-bold text-white leading-none tracking-[-0.6px] mb-1"
+            >
+              ₹ {{ cardValues['totalBilledAmount'] | number: '1.2-2' }}
+              {{ cardUnits['totalBilledAmount'] }}
+            </span>
+            <span class="text-xs text-blue-100">Bills received</span>
+          </div>
+        </div>
+
+        <!-- Over-Billed Count -->
+        <div
+          class="relative overflow-hidden rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 hover:bg-white/15 transition-all duration-300 group"
+        >
+          <div class="flex flex-col items-start gap-1 px-4 py-3 rounded-lg">
+            <span
+              class="text-[10px] sm:text-[11px] font-semibold tracking-[0.5px] uppercase text-blue-200 mb-2.5"
+            >
+              Over-Billed
+            </span>
+            <span
+              class="text-2xl sm:text-3xl font-bold text-white leading-none tracking-[-0.6px] mb-1"
+              [class.text-red-400]="dashboardData.result.overBilledCount > 0"
+            >
+              {{ cardValues['overBilledCount'] | number: '1.0-0' }}
+            </span>
+            <span class="text-xs text-blue-100">Suppliers exceeding PO</span>
+          </div>
+        </div>
+
+        <!-- Avg Billing % -->
+        <div
+          class="relative overflow-hidden rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 hover:bg-white/15 transition-all duration-300 group"
+        >
+          <div class="flex flex-col items-start gap-1 px-4 py-3 rounded-lg">
+            <span
+              class="text-[10px] sm:text-[11px] font-semibold tracking-[0.5px] uppercase text-blue-200 mb-2.5"
+            >
+              Avg Billing %
+            </span>
+            <span
+              class="text-2xl sm:text-3xl font-bold text-white leading-none tracking-[-0.6px] mb-1"
+            >
+              {{ cardValues['avgBillPercentage'] | number: '1.1-1' }}%
+            </span>
+            <span class="text-xs text-blue-100">Across all suppliers</span>
+          </div>
+        </div>
+
+        <!-- Pending Bill -->
+        <div
+          class="relative overflow-hidden rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 hover:bg-white/15 transition-all duration-300 group"
+        >
+          <div class="flex flex-col items-start gap-1 px-4 py-3 rounded-lg">
+            <span
+              class="text-[10px] sm:text-[11px] font-semibold tracking-[0.5px] uppercase text-blue-200 mb-2.5"
+            >
+              Pending Bill
+            </span>
+            <span
+              class="text-2xl sm:text-3xl font-bold text-white leading-none tracking-[-0.6px] mb-1"
+            >
+              ₹ {{ cardValues['pendingBillAmount'] | number: '1.1-1' }}
+              {{ cardUnits['pendingBillAmount'] }}
+            </span>
+            <span class="text-xs text-blue-100">Yet to be approved</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- END ROW 1 -->
+
+    <!-- ══════════════════════════════════════════════════════════
+     ROW 2 · Supplier Cards  (povsbill)
+     ══════════════════════════════════════════════════════════ -->
+    <div [@fadeSlideIn] class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <div
+        *ngFor="let s of suppliers"
+        class="bg-white rounded-xl p-4 transition-shadow hover:shadow-sm"
+        [ngClass]="s.status === 'Over-Billed' ? 'border border-red-200' : 'border border-gray-200'"
+      >
+        <!-- Header -->
+        <div class="flex items-start justify-between mb-1">
+          <div class="min-w-0 pr-2">
+            <p class="text-[16px] font-medium text-gray-900 truncate leading-snug" [title]="s.name">
+              {{ s.name }}
+            </p>
+            <p class="text-[10px] uppercase tracking-widest text-gray-400 -mt-2">Supplier</p>
+          </div>
+          <span
+            class="text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap"
+            [ngClass]="statusBadgeCls(s.status)"
+          >
+            {{ s.status }}
+          </span>
+        </div>
+
+        <!-- Divider -->
+        <div class="border-t border-gray-100 mb-3"></div>
+
+        <!-- Values grid -->
+        <div class="grid grid-cols-2 gap-x-4 gap-y-3 mb-4">
+          <div>
+            <p class="text-[16px] font-semibold text-blue-700">{{ s.poValue }}</p>
+            <p class="text-[10px] uppercase tracking-widest text-gray-400 -mt-2">PO Value</p>
+          </div>
+          <div>
+            <p
+              class="text-[16px] font-semibold"
+              [ngClass]="s.status === 'Over-Billed' ? 'text-red-600' : 'text-blue-700'"
+            >
+              {{ s.billed }}
+            </p>
+            <p class="text-[10px] uppercase tracking-widest text-gray-400 -mt-2">Billed</p>
+          </div>
+          <div>
+            <p class="text-[16px] font-semibold text-blue-700">{{ s.approved }}</p>
+            <p class="text-[10px] uppercase tracking-widest text-gray-400 -mt-2">Approved</p>
+          </div>
+          <div>
+            <p
+              class="text-[16px] font-semibold"
+              [ngClass]="s.status === 'Over-Billed' ? 'text-red-600' : 'text-blue-700'"
+            >
+              {{ s.pendingOrOverBill }}
+            </p>
+            <p class="text-[10px] uppercase tracking-widest text-gray-400 -mt-2">
+              {{ s.status === 'Over-Billed' ? 'Over-Bill' : 'Pending' }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div class="mb-3">
+          <div class="flex justify-between items-center mb-1.5">
+            <span class="text-[11px] text-gray-400">Billing completion</span>
+            <span class="text-[12px] font-medium" [style.color]="billingBarColor(s.billingPct)">
+              {{ s.billingPct | number: '1.1-1' }}%
+            </span>
+          </div>
+          <div class="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+            <div
+              class="h-full rounded-full transition-all duration-700"
+              [style.width]="(s.billingPct > 100 ? 100 : s.billingPct) + '%'"
+              [style.background-color]="billingBarColor(s.billingPct)"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex items-center justify-between border-t border-gray-100 pt-2.5">
+          <div class="flex items-center gap-1.5">
+            <span
+              class="w-1.5 h-1.5 rounded-full shrink-0"
+              [ngClass]="statusDotCls(s.status)"
+            ></span>
+            <span class="text-[11px] font-medium" [ngClass]="statusTextCls(s.status)">{{
+              s.status
+            }}</span>
+          </div>
+          <span
+            class="text-[11px] font-medium px-1.5 py-0.5 rounded"
+            [ngClass]="
+              isVarianceOver(s.variance) ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'
+            "
+          >
+            {{ s.variance }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- <app-supplier-pie-chart [povsBill]="dashboardData.povsbill"></app-supplier-pie-chart> -->
+
+    <!-- ──────────────────────────────────────────────────────
+         ROW 3 · Supplier PO vs Bill Register  (povsbillreg)
+         ────────────────────────────────────────────────────── -->
+    <div
+      [@fadeSlideIn]
+      class="rounded-xl bg-white border border-gray-200 shadow-sm overflow-hidden"
+    >
+      <!-- Table header bar -->
+      <div class="flex items-center gap-3 px-5 py-3 border-b border-gray-100 bg-gray-50">
+        <div
+          class="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0"
+        >
+          <svg
+            width="15"
+            height="15"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            class="text-blue-500"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0
+                 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+            />
+          </svg>
+        </div>
+        <span class="text-sm font-semibold text-gray-800 tracking-tight"
+          >Supplier PO vs Bill Register</span
+        >
+        <span class="ml-auto text-[11px] font-medium text-gray-400 tracking-wide"
+          >All values in ₹</span
+        >
+      </div>
+
+      <!-- Empty state -->
+      <div
+        *ngIf="dashboardData.povsbillreg.length === 0"
+        class="flex flex-col items-center justify-center h-40 gap-2"
+      >
+        <svg class="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+            d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0
+               01-2 2H6a2 2 0 01-2-2v-5m16 0H4"
+          />
+        </svg>
+        <p class="text-xs text-gray-400">No register data available</p>
+      </div>
+
+      <!-- Table -->
+      <div *ngIf="dashboardData.povsbillreg.length > 0" class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead>
+            <tr class="bg-gray-50 border-b border-gray-200">
+              <th
+                class="text-left px-5 py-2.5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap"
+              >
+                Supplier
+              </th>
+              <th
+                class="text-right! px-4 py-2.5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap"
+              >
+                POs
+              </th>
+              <th
+                class="text-right! px-4 py-2.5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap"
+              >
+                PO Value
+              </th>
+              <th
+                class="text-right! px-4 py-2.5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap"
+              >
+                Total Bill
+              </th>
+              <th
+                class="text-right! px-4 py-2.5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap"
+              >
+                Approved
+              </th>
+              <th
+                class="text-right! px-4 py-2.5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap"
+              >
+                Pending
+              </th>
+              <th
+                class="text-right! px-4 py-2.5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap"
+              >
+                Over-Bill
+              </th>
+              <th
+                class="text-right! px-4 py-2.5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap min-w-[160px]"
+              >
+                Billing %
+              </th>
+              <th
+                class="text-center px-4 py-2.5 text-[10px] font-semibold text-gray-400 uppercase tracking-widest whitespace-nowrap"
+              >
+                Status
+              </th>
+            </tr>
+          </thead>
+
+          <tbody [@tableStagger]="dashboardData.povsbillreg.length">
+            <tr
+              *ngFor="let row of dashboardData.povsbillreg; let i = index"
+              class="border-b border-gray-100 hover:bg-blue-50/50 transition-colors duration-150 bar-animate-trigger group"
+            >
+              <!-- Supplier name -->
+              <td class="px-5 py-3 max-w-[220px]">
+                <span
+                  class="text-xs font-semibold text-gray-800 truncate block"
+                  [title]="row.supplierName.trim()"
+                >
+                  {{ row.supplierName.trim() }}
+                </span>
+              </td>
+
+              <!-- POs -->
+              <td class="px-4 py-3 text-right">
+                <span class="text-xs text-gray-500 tabular-nums">{{ row.pOs }}</span>
+              </td>
+
+              <!-- PO Value -->
+              <td class="px-4 py-3 text-right">
+                <span class="text-xs font-semibold text-blue-600 tabular-nums">{{
+                  row.totalPO
+                }}</span>
+              </td>
+
+              <!-- Total Bill -->
+              <td class="px-4 py-3 text-right">
+                <span class="text-xs font-semibold text-emerald-600 tabular-nums">{{
+                  row.totalBill
+                }}</span>
+              </td>
+
+              <!-- Approved -->
+              <td class="px-4 py-3 text-right">
+                <span class="text-xs font-medium text-emerald-400 tabular-nums">{{
+                  row.approved
+                }}</span>
+              </td>
+
+              <!-- Pending -->
+              <td class="px-4 py-3 text-right">
+                <span
+                  class="text-xs tabular-nums"
+                  [class.text-amber-500]="parseAmount(row.pending) > 0"
+                  [class.font-medium]="parseAmount(row.pending) > 0"
+                  [class.text-gray-300]="parseAmount(row.pending) === 0"
+                >
+                  {{ parseAmount(row.pending) > 0 ? row.pending : '—' }}
+                </span>
+              </td>
+
+              <!-- Over-Bill -->
+              <td class="px-4 py-3 text-right">
+                <span
+                  class="text-xs tabular-nums"
+                  [class.text-red-500]="parseAmount(row.overBill) > 0"
+                  [class.font-medium]="parseAmount(row.overBill) > 0"
+                  [class.text-gray-300]="parseAmount(row.overBill) === 0"
+                >
+                  {{ parseAmount(row.overBill) > 0 ? row.overBill : '—' }}
+                </span>
+              </td>
+
+              <!-- Billing % + mini bar -->
+              <td class="px-4 py-3">
+                <div class="flex items-center justify-end gap-2">
+                  <div class="w-20 h-1.5 bg-gray-100 rounded-full overflow-hidden shrink-0">
+                    <div
+                      class="bar-fill h-full rounded-full"
+                      [attr.data-target]="row.billingPercent > 100 ? 100 : row.billingPercent"
+                      [style.background-color]="billingBarColor(row.billingPercent)"
+                      [style.transition-delay]="i * 40 + 'ms'"
+                      style="width: 0%; transition: width 800ms cubic-bezier(0.4, 0, 0.2, 1)"
+                    ></div>
+                  </div>
+                  <span
+                    class="text-[11px] font-semibold w-11 text-right! tabular-nums shrink-0"
+                    [style.color]="billingBarColor(row.billingPercent)"
+                  >
+                    {{ row.billingPercent | number: '1.1-1' }}%
+                  </span>
+                </div>
+              </td>
+
+              <!-- Status badge -->
+              <td class="px-4 py-3 text-center">
+                <span
+                  class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold whitespace-nowrap tracking-wide"
+                  [ngClass]="tableStatusCls(row)"
+                >
+                  {{ tableStatusLabel(row) }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+
+          <!-- Totals footer -->
+          <tfoot>
+            <tr class="bg-gray-50 border-t border-gray-200">
+              <td colspan="2" class="px-5 py-2.5 text-xs font-semibold text-gray-600">Totals</td>
+              <td class="px-4 py-2.5 text-right! text-xs font-semibold text-blue-600 tabular-nums">
+                {{ dashboardData.result.poTotalValue }}
+              </td>
+              <td
+                class="px-4 py-2.5 text-right! text-xs font-semibold text-emerald-600 tabular-nums"
+              >
+                {{ dashboardData.result.totalBilledAmount }}
+              </td>
+              <td
+                class="px-4 py-2.5 text-right! text-xs font-semibold text-emerald-400 tabular-nums"
+              >
+                —
+              </td>
+              <td colspan="4" class="px-4 py-2.5"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+    <!-- END ROW 3 -->
+  </ng-container>
+</div>

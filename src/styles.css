@@ -1,0 +1,843 @@
+@import 'tailwindcss';
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --primary-val: #00579b;
+  --secondary-val: #c8e3f8;
+  --gray-val: #909090;
+  --grayTwo-val: #58585a;
+  --grayThree-val: #aeb0bd;
+  --darkGray-val: #292d32;
+  --serve-sec-gray-val: #626268;
+  --dashboardGray-val: #f7f7f8;
+  --dashboardCardBlue-val: #c7e6ff;
+  --footerBlack-val: #4d4e56;
+  --couponBorder-val: #6dacdf;
+  --mobileOrderFormBg-val: #f5f4f4;
+  --notebg-val: #e7e7ea;
+  --otpTextColor-val: #e7e7ea !important;
+  --kycDocCardBg-val: #eff8ff63;
+  --esimCardPending-val: #f05555;
+  --bg-main: #ffffff;
+  --text-main: #292d32;
+}
+
+.dark {
+  --primary-val: #3b82f6;
+  --secondary-val: #1e293b;
+  --gray-val: #9ca3af;
+  --grayTwo-val: #d1d5db;
+  --grayThree-val: #6b7280;
+  --darkGray-val: #f3f4f6;
+  --serve-sec-gray-val: #9ca3af;
+  --dashboardGray-val: #0f172a;
+  --dashboardCardBlue-val: #1e293b;
+  --footerBlack-val: #cbd5e1;
+  --couponBorder-val: #3b82f6;
+  --mobileOrderFormBg-val: #111827;
+  --notebg-val: #1f2937;
+  --otpTextColor-val: #1f2937;
+  --kycDocCardBg-val: #1e293b;
+  --esimCardPending-val: #ef4444;
+  --bg-main: #0f172a;
+  --text-main: #f3f4f6;
+}
+
+@theme {
+  --color-primary: var(--primary-val);
+  --color-secondary: var(--secondary-val);
+  --color-gray: var(--gray-val);
+  --color-grayTwo: var(--grayTwo-val);
+  --color-grayThree: var(--grayThree-val);
+  --color-darkGray: var(--darkGray-val);
+  --color-serve-sec-gray: var(--serve-sec-gray-val);
+  --color-dashboardGray: var(--dashboardGray-val);
+  --color-dashboardCardBlue: var(--dashboardCardBlue-val);
+  --color-footerBlack: var(--footerBlack-val);
+  --color-couponBorder: var(--couponBorder-val);
+  --color-mobileOrderFormBg: var(--mobileOrderFormBg-val);
+  --color-notebg: var(--notebg-val);
+  --color-otpTextColor: var(--otpTextColor-val);
+  --color-kycDocCardBg: var(--kycDocCardBg-val);
+  --color-esimCardPending: var(--esimCardPending-val);
+}
+
+* {
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+.ibm-plex-sans {
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-optical-sizing: auto;
+  font-weight: 400;
+  font-style: normal;
+  font-variation-settings: 'wdth' 100;
+}
+
+th {
+  text-transform: capitalize;
+}
+
+
+/* ==================== STRONG PLACEHOLDER FIX ==================== */
+*::placeholder,
+*::-webkit-input-placeholder,
+*::-moz-placeholder,
+*:-ms-input-placeholder {
+  color: #9ca3af !important;
+  -webkit-text-fill-color: #9ca3af !important;
+  opacity: 1 !important;
+  font-size: 14px !important;
+}
+
+input::placeholder,
+textarea::placeholder,
+input::-webkit-input-placeholder,
+textarea::-webkit-input-placeholder,
+input::-moz-placeholder,
+textarea::-moz-placeholder,
+input:-ms-input-placeholder,
+textarea:-ms-input-placeholder {
+  color: #9ca3af !important;
+  -webkit-text-fill-color: #9ca3af !important;
+  opacity: 1 !important;
+  font-size: 14px !important;
+}
+
+/* Angular component shadow DOM pierce */
+:host input::placeholder,
+:host textarea::placeholder,
+:host input::-webkit-input-placeholder,
+:host textarea::-webkit-input-placeholder {
+  color: #9ca3af !important;
+  -webkit-text-fill-color: #9ca3af !important;
+  opacity: 1 !important;
+}
+
+/* Extra safety for Angular components and form-input */
+app-form-input input::placeholder,
+app-form-input textarea::placeholder,
+app-form-input input::-webkit-input-placeholder,
+app-form-input textarea::-webkit-input-placeholder,
+.form-input input::placeholder,
+.form-input textarea::placeholder {
+  color: #9ca3af !important;
+  -webkit-text-fill-color: #9ca3af !important;
+  opacity: 1 !important;
+}
+
+
+/* scrollbar hide */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+input {
+  font-size: 14px !important;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+main.main {
+  min-height: 100vh;
+  display: block;
+}
+
+.border-full {
+  border-radius: 25px;
+}
+
+.border-left {
+  border-radius: 25px 0px 0px 25px;
+}
+
+.border-five {
+  border-radius: 5px;
+}
+
+.spread-circle {
+  width: 300px;
+  height: 300px;
+  border-radius: 9999px;
+  background: rgba(59, 130, 246, 0.35);
+  backdrop-filter: blur(20px);
+  position: absolute;
+  animation: spreadGlow 4s ease-out infinite;
+  box-shadow: 0 0 120px 60px rgba(59, 130, 246, 0.4);
+}
+
+.sticky-right-0 {
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+@media (min-width: 1700px) {
+  .main-nav-scroll {
+    display: flex;
+    justify-content: stretch;
+  }
+
+  .main-nav-item {
+    flex-grow: 1;
+    text-align: center;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+}
+
+.left-align-dropdown {
+  left: 0;
+}
+
+.center-align-dropdown {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.right-align-dropdown {
+  right: 0;
+}
+
+/* Smooth scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Animation for modal */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.fixed {
+  animation: modalFadeIn 0.2s ease-out;
+}
+
+/* Checkbox styling */
+input[type='checkbox'] {
+  cursor: pointer;
+}
+
+input[type='checkbox']:focus {
+  outline: none;
+}
+
+/* Disabled button styling */
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Ensure proper dropdown positioning */
+.form-field {
+  position: relative;
+  z-index: auto;
+}
+
+.form-container {
+  position: relative;
+  z-index: 1;
+}
+
+.grid > .form-field {
+  isolation: auto;
+}
+
+/* Override any conflicting styles */
+::ng-deep .dropdown-panel {
+  z-index: 1050 !important;
+}
+
+/* Fix toggle button border-radius */
+.toggle-switch {
+  border-radius: 9999px !important;
+}
+
+.toggle-switch span:not(.sr-only) {
+  border-radius: 9999px !important;
+}
+
+/* Fix action button border-radius */
+.action-buttons button {
+  border-radius: 0.5rem !important;
+}
+
+.zIndex {
+  z-index: 1000000000 !important;
+}
+
+.dropdown-popper {
+  transform: translateZ(0) !important;
+  -webkit-transform: translateZ(0) !important;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+app-form-input.dropdown-open * {
+  transform: translate3d(0, 0, 0);
+}
+
+button[role='switch']:hover {
+  opacity: 0.9;
+}
+
+body.popup-mode .app-container,
+body.popup-mode main,
+body.popup-mode .content-inner {
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+body.popup-mode .fixed.top-0,
+body.popup-mode app-sidenavbar {
+  display: none !important;
+}
+
+body.popup-mode main {
+  margin-left: 0 !important;
+  padding-top: 0 !important;
+}
+
+body.popup-mode .app-container {
+  margin: 0 !important;
+  padding: 20px !important;
+  background: #f3f4f6;
+}
+
+
+/* ====================== DARK MODE OVERRIDES ====================== */
+/* Apple macOS dark palette — deep bg, lifted card, sunken inputs */
+
+/* ── Page / Sidebar / Topbar ────────────────────────────────────────── */
+html.dark body,
+html.dark .min-h-screen {
+  background-color: #1c1c1e !important;
+}
+html.dark app-sidenavbar,
+html.dark app-sidenavbar > div,
+html.dark app-sidenavbar .bg-white {
+  background-color: #2c2c2e !important;
+  border-color: #3a3a3c !important;
+  color: #f2f2f7 !important;
+}
+html.dark app-sidenavbar .text-gray-700,
+html.dark app-sidenavbar .text-gray-800 {
+  color: #f2f2f7 !important;
+}
+html.dark app-sidenavbar button.bg-white {
+  background-color: #3a3a3c !important;
+  border-color: #3a3a3c !important;
+  color: #f2f2f7 !important;
+}
+
+/* ── Sidebar search area ────────────────────────────────────────────── */
+html.dark app-sidenavbar .sticky.top-0 {
+  background-color: #2c2c2e !important;
+  --tw-ring-color: transparent !important;
+}
+html.dark app-sidenavbar .sticky.top-0 input,
+html.dark app-sidenavbar input[type='text'],
+html.dark app-sidenavbar input[type='search'],
+html.dark app-sidenavbar input {
+  background-color: #1c1c1e !important;
+  border-color: #3a3a3c !important;
+  color: #f2f2f7 !important;
+  -webkit-text-fill-color: #f2f2f7 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  --tw-ring-shadow: none !important;
+  --tw-ring-color: transparent !important;
+}
+html.dark app-sidenavbar .sticky.top-0 input:focus,
+html.dark app-sidenavbar input[type='text']:focus,
+html.dark app-sidenavbar input[type='search']:focus,
+html.dark app-sidenavbar input:focus {
+  border-color: #636366 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  --tw-ring-shadow: none !important;
+  --tw-ring-color: transparent !important;
+}
+html.dark app-sidenavbar .sticky.top-0 button {
+  color: #636366 !important;
+  background-color: transparent !important;
+}
+html.dark app-sidenavbar .sticky.top-0 button:hover {
+  background-color: #3a3a3c !important;
+  color: #f2f2f7 !important;
+}
+html.dark app-topnavbar,
+html.dark app-topnavbar > div,
+html.dark app-topnavbar .bg-white,
+html.dark app-topnavbar [class*='bg-white'] {
+  background-color: #2c2c2e !important;
+  border-color: #3a3a3c !important;
+}
+
+/* ── Form container card — lifted surface ───────────────────────────── */
+html.dark .form-container {
+  background-color: #2c2c2e !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.5) !important;
+  color: #f2f2f7 !important;
+}
+
+/* ── bg-white panels ────────────────────────────────────────────────── */
+html.dark .bg-white {
+  background-color: #2c2c2e !important;
+  color: #f2f2f7 !important;
+}
+
+/* ── Entry row / table outer section — sunken ──────────────────────── */
+html.dark .bg-gray-50 {
+  background-color: #1c1c1e !important;
+  border-radius: 8px !important;
+}
+html.dark .bg-gray-100 {
+  background-color: #1c1c1e !important;
+}
+
+/* ── Restore border: dropdown trigger ──────────────────────────────── */
+html.dark app-form-input > div > div > button {
+  border: 1px solid #3a3a3c !important;
+}
+
+/* ── Restore border: textarea ───────────────────────────────────────── */
+html.dark app-form-input textarea,
+html.dark textarea {
+  border: 1px solid #3a3a3c !important;
+}
+
+/* ── Dropdown option buttons — no border ───────────────────────────── */
+html.dark app-form-input .max-h-60 button {
+  border: none !important;
+}
+
+/* ── Inputs / Textarea / Select — sunken ───────────────────────────── */
+html.dark input:not([type='checkbox']):not([type='radio']):not([type='date']),
+html.dark textarea,
+html.dark select {
+  background-color: #1c1c1e !important;
+  color: #f2f2f7 !important;
+  -webkit-text-fill-color: #f2f2f7 !important;
+  border-color: #3a3a3c !important;
+}
+/* Preserve red validation border */
+html.dark input.border-red-500,
+html.dark textarea.border-red-500,
+html.dark select.border-red-500,
+html.dark input[class*='border-red'],
+html.dark textarea[class*='border-red'],
+html.dark select[class*='border-red'] {
+  border-color: #ef4444 !important;
+}
+
+/* Date input */
+html.dark input[type='date'] {
+  background-color: transparent !important;
+  color: #f2f2f7 !important;
+  -webkit-text-fill-color: #f2f2f7 !important;
+  border-color: #3a3a3c !important;
+}
+
+/* Readonly / disabled */
+html.dark input[readonly],
+html.dark input:disabled,
+html.dark textarea[readonly],
+html.dark textarea:disabled {
+  background-color: #1c1c1e !important;
+  color: #636366 !important;
+  -webkit-text-fill-color: #636366 !important;
+  border-color: #38383a !important;
+}
+
+/* Checkbox & Radio */
+html.dark input[type='checkbox'],
+html.dark input[type='radio'] {
+  accent-color: #3b82f6;
+  background-color: #1c1c1e !important;
+  border-color: #3a3a3c !important;
+}
+
+/* ── Dropdown trigger button ────────────────────────────────────────── */
+html.dark app-form-input > div > div > button,
+html.dark app-form-input button[type='button']:not(.px-6):not(.px-3):not(.px-4) {
+  background-color: #1c1c1e !important;
+  color: #f2f2f7 !important;
+  -webkit-text-fill-color: #f2f2f7 !important;
+  border-color: #3a3a3c !important;
+}
+
+/* Dropdown open panel */
+html.dark app-form-input .absolute.left-0 {
+  background-color: #2c2c2e !important;
+  border-color: #3a3a3c !important;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.7) !important;
+}
+
+/* Search bar inside dropdown */
+html.dark app-form-input .sticky.top-0 {
+  background-color: #2c2c2e !important;
+  border-color: #38383a !important;
+}
+
+/* Dropdown options */
+html.dark app-form-input .max-h-60 button {
+  color: #ebebf5 !important;
+  -webkit-text-fill-color: #ebebf5 !important;
+  background-color: transparent !important;
+}
+html.dark app-form-input .max-h-60 button:hover {
+  background-color: #3a3a3c !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+html.dark app-form-input .max-h-60 button.bg-blue-100 {
+  background-color: #3a3a3c !important;
+  color: #93c5fd !important;
+  -webkit-text-fill-color: #93c5fd !important;
+}
+
+/* ── Labels ────────────────────────────────────────────────────────── */
+html.dark label {
+  color: #ebebf5cc !important;
+}
+
+/* ── Table ─────────────────────────────────────────────────────────── */
+html.dark table {
+  background-color: #1c1c1e !important;
+  border-color: #38383a !important;
+}
+html.dark thead.bg-blue-600,
+html.dark thead tr th {
+  background-color: #1d4ed8 !important;
+  color: #f2f2f7 !important;
+  border-right: 1px solid rgba(255, 255, 255, 0.3) !important;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
+  border-top: none !important;
+  border-left: none !important;
+}
+html.dark thead tr th:first-child {
+  border-left: none !important;
+}
+html.dark tbody tr td {
+  background-color: #1c1c1e !important;
+  color: #ebebf5 !important;
+  border-color: #38383a !important;
+}
+html.dark tbody tr:hover td {
+  background-color: #2c2c2e !important;
+}
+/* Inline table inputs */
+html.dark tbody td input {
+  background-color: #2c2c2e !important;
+  color: #f2f2f7 !important;
+  -webkit-text-fill-color: #f2f2f7 !important;
+  border-color: #3a3a3c !important;
+}
+/* Preserve red validation border inside table */
+html.dark tbody td input.border-red-500,
+html.dark tbody td input[class*="border-red"] {
+  border-color: #ef4444 !important;
+}
+
+/* ── Text helpers ───────────────────────────────────────────────────── */
+html.dark .text-gray-700,
+html.dark .text-gray-800,
+html.dark .text-gray-900 {
+  color: #ebebf5 !important;
+}
+html.dark .text-gray-500,
+html.dark .text-gray-600 {
+  color: #8e8e93 !important;
+}
+html.dark .text-gray-400 {
+  color: #636366 !important;
+}
+
+/* ── Borders ────────────────────────────────────────────────────────── */
+html.dark .border-gray-200,
+html.dark .border-gray-300 {
+  border-color: #38383a !important;
+}
+
+/* ── Primary / Danger Buttons ───────────────────────────────────────── */
+html.dark .bg-blue-600 { background-color: #2563eb !important; }
+html.dark .hover\:bg-blue-700:hover { background-color: #1d4ed8 !important; }
+html.dark .bg-red-500 { background-color: #dc2626 !important; }
+html.dark .bg-red-600 { background-color: #dc2626 !important; }
+html.dark .hover\:bg-red-600:hover { background-color: #b91c1c !important; }
+html.dark .hover\:bg-red-700:hover { background-color: #b91c1c !important; }
+
+/* Back / Clear buttons */
+html.dark button.border-gray-300 {
+  border-color: #3a3a3c !important;
+  color: #ebebf5 !important;
+  -webkit-text-fill-color: #ebebf5 !important;
+  background-color: #3a3a3c !important;
+}
+html.dark button.text-gray-700 {
+  color: #ebebf5 !important;
+  -webkit-text-fill-color: #ebebf5 !important;
+}
+
+/* ── Kill blue focus rings — use neutral outline ────────────────────── */
+html.dark input:focus,
+html.dark textarea:focus,
+html.dark select:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px #3a3a3c !important;
+  border-color: #636366 !important;
+}
+html.dark app-form-input > div > div > button:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px #3a3a3c !important;
+  border-color: #636366 !important;
+}
+
+/* ── Placeholder ────────────────────────────────────────────────────── */
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #636366 !important;
+  -webkit-text-fill-color: #636366 !important;
+  opacity: 1 !important;
+}
+
+/* ── Scrollbar ──────────────────────────────────────────────────────── */
+html.dark ::-webkit-scrollbar-track { background: #1c1c1e; }
+html.dark ::-webkit-scrollbar-thumb { background: #3a3a3c; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #636366; }
+
+/* ── Modal backdrops ────────────────────────────────────────────────── */
+html.dark .rounded-2xl.shadow-xl {
+  background-color: #04132b !important;
+  border-color: #334155 !important;
+}
+
+html.dark .sticky.top-0.bg-white {
+  background-color: #1e293b !important;
+}
+
+/* ── Pagination area ────────────────────────────────────────────────── */
+html.dark app-pagination {
+  color: #cbd5e1 !important;
+}
+html.dark app-pagination select {
+  background-color: #0f172a !important;
+  color: #f1f5f9 !important;
+  -webkit-text-fill-color: #f1f5f9 !important;
+  border-color: #334155 !important;
+}
+
+/* ── Scrollbar in dark mode ─────────────────────────────────────────── */
+html.dark ::-webkit-scrollbar-track { background: #1e293b; }
+html.dark ::-webkit-scrollbar-thumb { background: #475569; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+/* ══════════════════════════════════════════════════════════════════════
+   DASHBOARD DARK MODE
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ── Filter bar ── */
+html.dark app-project-wise-filter > div:first-child,
+html.dark app-supplier-wise-filter > div:first-child,
+html.dark app-material-head-wise-filter > div:first-child {
+  background-color: #2c2c2e !important;
+  border-color: #3a3a3c !important;
+}
+
+/* ── Main content wrapper ── */
+html.dark app-project-wise-filter .min-h-screen,
+html.dark app-supplier-wise-filter .min-h-screen,
+html.dark app-material-head-wise-filter .min-h-screen {
+  background-color: #1c1c1e !important;
+  color: #f2f2f7 !important;
+}
+
+/* ── Panel cards (white rounded boxes) ── */
+html.dark app-project-wise-filter .rounded-xl,
+html.dark app-supplier-wise-filter .rounded-xl,
+html.dark app-material-head-wise-filter .rounded-xl,
+html.dark app-project-wise-filter .rounded-2xl,
+html.dark app-supplier-wise-filter .rounded-2xl,
+html.dark app-material-head-wise-filter .rounded-2xl {
+  background-color: #2c2c2e !important;
+  border-color: #3a3a3c !important;
+}
+
+/* ── Panel table header bar (bg-gray-50) ── */
+html.dark app-project-wise-filter .bg-gray-50,
+html.dark app-supplier-wise-filter .bg-gray-50,
+html.dark app-material-head-wise-filter .bg-gray-50 {
+  background-color: #1c1c1e !important;
+  border-color: #3a3a3c !important;
+}
+
+/* ── Panel table row hover ── */
+html.dark app-project-wise-filter tr:hover,
+html.dark app-supplier-wise-filter tr:hover,
+html.dark app-material-head-wise-filter tr:hover {
+  background-color: #3a3a3c !important;
+}
+
+/* ── Progress bar track ── */
+html.dark app-project-wise-filter .bg-blue-100,
+html.dark app-supplier-wise-filter .bg-blue-100,
+html.dark app-material-head-wise-filter .bg-blue-100 {
+  background-color: #1e3a5f !important;
+}
+html.dark app-project-wise-filter .bg-gray-100,
+html.dark app-supplier-wise-filter .bg-gray-100,
+html.dark app-material-head-wise-filter .bg-gray-100 {
+  background-color: #38383a !important;
+}
+html.dark app-project-wise-filter .bg-red-100,
+html.dark app-supplier-wise-filter .bg-red-100,
+html.dark app-material-head-wise-filter .bg-red-100 {
+  background-color: #4a1c1c !important;
+}
+
+/* ── Icon badge wrappers (bg-blue-50 border-blue-100) ── */
+html.dark app-project-wise-filter .bg-blue-50,
+html.dark app-supplier-wise-filter .bg-blue-50,
+html.dark app-material-head-wise-filter .bg-blue-50 {
+  background-color: #1e3a5f !important;
+  border-color: #2563eb !important;
+}
+
+/* ── Date inputs in filter bar ── */
+html.dark app-project-wise-filter input[type='date'],
+html.dark app-supplier-wise-filter input[type='date'],
+html.dark app-material-head-wise-filter input[type='date'] {
+  background-color: #1c1c1e !important;
+  border-color: #3a3a3c !important;
+  color: #f2f2f7 !important;
+}
+
+/* ── Tab button inactive state ── */
+html.dark app-dashboard-layout button:not(.bg-blue-500) {
+  color: #8e8e93 !important;
+}
+html.dark app-dashboard-layout button:not(.bg-blue-500):hover {
+  background-color: #3a3a3c !important;
+  color: #f2f2f7 !important;
+}
+
+/* ── Table borders in dashboard ── */
+html.dark app-project-wise-filter table,
+html.dark app-supplier-wise-filter table,
+html.dark app-material-head-wise-filter table {
+  background-color: #2c2c2e !important;
+}
+html.dark app-project-wise-filter td,
+html.dark app-supplier-wise-filter td,
+html.dark app-material-head-wise-filter td {
+  border-color: #3a3a3c !important;
+  color: #ebebf5 !important;
+}
+
+/* ====================== HIDE SCROLLBAR COMPLETELY ====================== */
+.no-scrollbar {
+  -ms-overflow-style: none;       /* Internet Explorer 10+ */
+  scrollbar-width: none;          /* Firefox */
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;                  /* Chrome, Safari, Opera */
+}
+
+
+
+.meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2px 0;
+    border-bottom: 1px dotted #ddd;
+    font-size: 12px;
+    min-height: 18px;
+  }
+
+  .meta-row:last-child {
+    border-bottom: none;
+  }
+
+/* ==================== GLOBAL PRINT STYLES ==================== */
+@media print {
+  /* Completely hide the menu sidebar, top navigation bar and other panels */
+  app-sidenavbar,
+  app-topnavbar,
+  app-mobile-nav-element,
+  app-notification-sidenav,
+  app-maintenance-banner,
+  .no-print {
+    display: none !important;
+    visibility: hidden !important;
+    height: 0 !important;
+    width: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Reset main layouts so they don't force margin/padding or layout shifts */
+  .app-container,
+  .app-container > div {
+    padding: 0 !important;
+    margin: 0 !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* Allow body and html to scale normally and not get cut off */
+  html, body {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  /* Force print container to span the entire screen width */
+  #reportContainer {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

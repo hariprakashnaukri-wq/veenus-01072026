@@ -1,0 +1,179 @@
+<app-smart-container [config]="containerConfig">
+  <!-- ── Filter Section ──────────────────────────────────────────────────── -->
+  <div class="mb-2 p-2 pb-3 bg-white rounded-lg border border-gray-200">
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-4 w-[95%] mx-auto min-w-0">
+      <!-- From Date -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">From Date</label>
+        <input
+          type="date"
+          [(ngModel)]="fromDate"
+          [max]="maxDate"
+          class="w-full px-3 py-2 border text-sm! border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <!-- To Date -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">To Date</label>
+        <input
+          type="date"
+          [(ngModel)]="toDate"
+          [min]="fromDate || ''"
+          [max]="maxDate"
+          class="w-full px-3 py-2 border text-sm! border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <!-- Project Dropdown -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">Project</label>
+        <div class="relative" [class.z-50]="projectDropdownOpen" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="w-full px-3 py-2 text-left border text-sm! border-gray-300 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex justify-between items-center rounded-md!"
+            (click)="toggleProjectDropdown($event)"
+          >
+            <span class="truncate">{{ selectedProjectName || '--ALL--' }}</span>
+            <svg
+              class="w-5 h-5 text-gray-400 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+          <div
+            *ngIf="projectDropdownOpen"
+            class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md! shadow-lg max-h-60 overflow-hidden"
+          >
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-200">
+              <input
+                type="text"
+                [(ngModel)]="projectSearchText"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="Search..."
+                autocomplete="off"
+                (click)="$event.stopPropagation()"
+                class="w-full px-3 py-1.5 text-sm! border border-gray-300 rounded-md! focus:outline-none focus:ring-2 focus:ring-blue-500"
+              />
+            </div>
+            <div class="overflow-y-auto max-h-48">
+              <button
+                type="button"
+                class="w-full px-3 py-2 text-left hover:bg-blue-50 text-sm! focus:outline-none font-medium"
+                [class.bg-blue-100]="!selectedProjectId"
+                (click)="clearProjectSelection()"
+              >
+                --ALL--
+              </button>
+              <button
+                *ngFor="let p of projects | filter: projectSearchText : 'label'"
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none"
+                [class.bg-blue-100]="selectedProjectName === p.label"
+                (click)="selectProject(p.value, p.label)"
+              >
+                {{ p.label }}
+              </button>
+              <div
+                *ngIf="(projects | filter: projectSearchText : 'label').length === 0"
+                class="px-3 py-2 text-sm! text-gray-500 text-center"
+              >
+                No results
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Button -->
+      <div class="flex items-end">
+        <button
+          type="button"
+          class="w-full px-3 py-2 bg-blue-600 text-white border-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-center gap-2"
+          (click)="onSearch()"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z"
+            />
+          </svg>
+          <span>Search</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Loading ──────────────────────────────────────────────────────────── -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-4 text-gray-600">Loading records...</p>
+    </div>
+  </div>
+
+  <!-- ── Error ────────────────────────────────────────────────────────────── -->
+  <div *ngIf="error && !loading" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+    <div class="flex items-start">
+      <svg class="h-5 w-5 text-red-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+        <path
+          fill-rule="evenodd"
+          d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+          clip-rule="evenodd"
+        />
+      </svg>
+      <p class="ml-3 text-sm! text-red-700">{{ error }}</p>
+      <button (click)="loadList()" class="ml-auto text-red-400 hover:text-red-600">
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Data Table ────────────────────────────────────────────────────────── -->
+  <app-data-table
+    *ngIf="!loading && !error"
+    [columns]="columns"
+    [data]="listData"
+    [columnTotals]="columnTotals"
+    [showTotalRow]="true"
+    [showViewButton]="true"
+    [showEditButton]="true"
+    [showDeleteButton]="true"
+    [showPagination]="true"
+    [pageSize]="10"
+    [filterableColumns]="['staffVocNo', 'employeeName', 'accountTypeName', 'accountName']"
+    [showFilterRow]="false"
+    [externalModalControl]="true"
+    [customActions]="customActions"
+    (view)="handleView($event)"
+    (edit)="handleEdit($event)"
+    (delete)="handleDelete($event)"
+    (customAction)="onCustomAction($event)"
+  >
+  </app-data-table>
+</app-smart-container>
+
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="alertModalType"
+  (close)="hideAlert()"
+>
+</app-alert-modal>

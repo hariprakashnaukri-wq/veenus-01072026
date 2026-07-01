@@ -1,0 +1,144 @@
+<div class="relative" [class.opacity-60]="disabled" [class.pointer-events-none]="disabled">
+  <!-- Label + Error (matches your FormInput style) -->
+  <div class="flex items-center justify-between mb-1.5">
+    <label *ngIf="label" [for]="id" class="block font-medium text-sm text-gray-700">
+      {{ label }}
+      <span *ngIf="required" class="text-red-500 ml-0.5">*</span>
+    </label>
+    <span *ngIf="error && errorMessage" class="text-red-500 text-xs">
+      {{ errorMessage }}
+    </span>
+  </div>
+
+  <!-- Trigger - Matches your dropdown/date field style -->
+  <button
+    type="button"
+    [id]="id"
+    [disabled]="disabled"
+    (click)="togglePicker()"
+    [class]="triggerClasses"
+    class="w-full flex items-center justify-between px-3! py-1.5! text-sm border border-gray-300 bg-white rounded-md! text-left transition-all duration-200 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+  >
+    <!-- Time Display + Clock Icon -->
+    <span [class.text-gray-400]="!hasValue" class="font-normal text-sm text-gray-700">
+      {{ hasValue ? displayText : placeholder }}
+    </span>
+
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      class="w-5 h-5 text-gray-400 transition-transform"
+      [class.rotate-180]="isOpen"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      stroke-width="2"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  </button>
+
+  <!-- Popup - Clean & Modern -->
+  <div
+    *ngIf="isOpen"
+    class="absolute z-50 mt-2 w-full bg-white border border-gray-200 rounded-sm! shadow-2xl overflow-hidden"
+  >
+    <div class="px-2 py-3">
+      <div class="grid grid-cols-3 gap-2">
+        <!-- Hour -->
+        <div>
+          <div class="text-xs font-semibold text-gray-500 mb-1.5 text-center tracking-widest">
+            HOUR
+          </div>
+          <div
+            #hourScroll
+            class="h-56 no-scrollbar overflow-y-auto bg-gray-50 border border-gray-100 rounded-sm! p-2"
+          >
+            <div
+              *ngFor="let h of hourList"
+              class="h-10 flex items-center justify-center text-sm font-medium rounded-sm! cursor-pointer transition-all my-0.5"
+              [class.bg-blue-600]="selectedHour === h"
+              [class.text-white]="selectedHour === h"
+              [attr.data-val]="h"
+              (click)="selectHour(h)"
+            >
+              {{ pad(h) }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Minute -->
+        <div>
+          <div class="text-xs font-semibold text-gray-500 mb-1.5 text-center tracking-widest">
+            MINUTE
+          </div>
+          <div
+            #minScroll
+            class="h-56 no-scrollbar overflow-y-auto bg-gray-50 border border-gray-100 rounded-sm! p-2"
+          >
+            <div
+              *ngFor="let m of minuteList"
+              class="h-10 flex items-center justify-center text-sm font-medium rounded-sm! cursor-pointer transition-all my-0.5"
+              [class.bg-blue-600]="selectedMinute === m"
+              [class.text-white]="selectedMinute === m"
+              [attr.data-val]="m"
+              (click)="selectMinute(m)"
+            >
+              {{ pad(m) }}
+            </div>
+          </div>
+        </div>
+
+        <!-- AM/PM - Vertical Layout -->
+        <div>
+          <div class="text-xs font-semibold text-gray-500 mb-1.5 text-center tracking-widest">
+            PERIOD
+          </div>
+          <div class="flex flex-col gap-2 bg-gray-50 border border-gray-100 rounded-sm! p-1.5 h-28">
+            <button
+              type="button"
+              class="flex-1 rounded-sm! text-sm! text-center! font-semibold transition-all"
+              [class.bg-blue-600]="selectedAmPm === 'AM'"
+              [class.text-white]="selectedAmPm === 'AM'"
+              (click)="selectAmPm('AM')"
+            >
+              AM
+            </button>
+
+            <button
+              type="button"
+              class="flex-1 rounded-sm! text-sm! text-center! font-semibold transition-all"
+              [class.bg-blue-600]="selectedAmPm === 'PM'"
+              [class.text-white]="selectedAmPm === 'PM'"
+              (click)="selectAmPm('PM')"
+            >
+              PM
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div
+      class="px-6 py-2! border-t border-gray-100 bg-gray-50 flex items-center justify-between rounded-b-2xl"
+    >
+      <button
+        type="button"
+        (click)="setNow()"
+        class="text-blue-600 hover:text-blue-700 text-sm font-medium"
+      >
+        Now
+      </button>
+
+      <button
+        type="button"
+        (click)="confirm()"
+        [disabled]="selectedHour === null || selectedMinute === null"
+        class="px-3 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white text-sm! font-medium rounded-sm! transition-colors"
+      >
+        Done
+      </button>
+    </div>
+  </div>
+</div>

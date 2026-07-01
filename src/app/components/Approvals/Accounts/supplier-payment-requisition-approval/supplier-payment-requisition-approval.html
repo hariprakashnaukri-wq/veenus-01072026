@@ -1,0 +1,111 @@
+<app-smart-container [config]="containerConfig">
+  <!-- ══════════════════ FILTER SECTION ══════════════════ -->
+  <div class="mb-2 p-2 pb-3 bg-white rounded-lg border border-gray-200">
+
+
+    <!-- ROW 2: Action buttons -->
+    <div class="flex flex-wrap items-center gap-2 w-[96%] mx-auto pt-2 ">
+
+      <!-- Payment Request Raise -->
+      <button
+        type="button"
+        class="px-4 py-2 bg-blue-600 text-white text-sm border-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center gap-1.5 whitespace-nowrap"
+        (click)="onPaymentRequestApproved()"
+      >
+        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        Request Approved
+      </button>
+
+      <!-- Totals pushed to the right -->
+      <div class="ml-auto flex flex-wrap items-center gap-2">
+        <div
+          class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-md px-3 py-1.5"
+        >
+          <span class="text-xs font-medium text-gray-600 whitespace-nowrap"
+            >Total Balance Amount:</span
+          >
+          <span class="text-xs font-bold text-red-600 bg-red-50 px-2 py-0.5 rounded">
+            {{ formatCurrency(totalBalanceAmount) }}
+          </span>
+        </div>
+        <div
+          class="flex items-center gap-2 bg-gray-50 border border-gray-200 rounded-md px-3 py-1.5"
+        >
+          <span class="text-xs font-medium text-gray-600 whitespace-nowrap"
+            >Total Selected Amount:</span
+          >
+          <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded">
+            {{ formatCurrency(totalSelectedAmount) }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ LOADING ══════════════════ -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div
+        class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"
+      ></div>
+      <p class="mt-4 text-gray-600 text-sm">Loading data...</p>
+    </div>
+  </div>
+
+  <!-- ══════════════════ ERROR ══════════════════ -->
+  <div
+    *ngIf="error && !loading"
+    class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded text-sm text-red-700"
+  >
+    {{ error }}
+  </div>
+
+  <!-- ══════════════════ DATA TABLE ══════════════════ -->
+  <app-data-table
+    #dataTable
+    *ngIf="!loading && !error"
+    [columns]="columns"
+    [data]="tableData"
+    [showPagination]="true"
+    [pageSize]="10"
+    [showFilterRow]="false"
+    [showViewButton]="false"
+    [showEditButton]="false"
+    [showDeleteButton]="false"
+    [showCheckboxColumn]="false"
+    [selectedRows]="selectedRows"
+    [customActions]="customActions"
+    [visibleActions]="['custom']"
+    [actionOrder]="['custom']"
+    (selectedRowsChange)="onSelectedRowsChange($event)"
+    (cellValueChange)="onCellValueChange($event)"
+    (customAction)="onCustomAction($event)"
+  ></app-data-table>
+
+</app-smart-container>
+
+<!-- ══════════════════ ALERT MODAL ══════════════════ -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertMessage"
+  [type]="alertType"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<!-- ══════════════════ REVERT MODAL ══════════════════ -->
+<app-revert-modal
+  [isOpen]="showRevertModal"
+  [type]="'revert'"
+  [itemDetails]="revertItemDetails"
+  [status]="revertStatus"
+  [responseMessage]="revertResponseMessage"
+  (confirm)="onRevertConfirm()"
+  (cancel)="onRevertCancel()"
+></app-revert-modal>

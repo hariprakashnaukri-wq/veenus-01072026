@@ -1,0 +1,58 @@
+<div
+  class="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-white px-6 overflow-hidden"
+>
+  <!-- Top accent bar -->
+  <!-- <div class="absolute top-0 left-0 right-0 h-[3px] bg-blue-400"></div> -->
+
+  <!-- Logo + company name -->
+  <div class="flex items-center gap-2.5 mb-10 animate-fade-up">
+    <img [src]="appConfig.veenusLogo" class="w-8 h-8 object-contain" [alt]="appConfig.companyName" />
+    <span class="text-[15px] font-semibold text-gray-900 tracking-tight">
+      Veenus Software Technology
+    </span>
+  </div>
+
+  <!-- Animated icon ring -->
+  <div class="relative w-72 h-72 flex items-center justify-center mb-9">
+    <!-- Ping ring -->
+    <!-- <div
+      class="absolute inset-0 rounded-full border-2 border-blue-300 animate-ping opacity-60"
+    ></div> -->
+
+    <!-- Centre icon circle -->
+    <div class="bg-blue-50 rounded-full border border-blue-200 flex items-center justify-center">
+      <lottie-player
+        src="./assets/Maintenance/maintenance.json"
+        background="transparent"
+        speed="1"
+        loop
+        autoplay
+        class="w-72 h-72 pointer-events-none"
+      ></lottie-player>
+    </div>
+  </div>
+
+  <!-- Heading -->
+  <h1 class="text-[28px] font-extrabold text-gray-900 tracking-tight text-center mb-2.5">
+    We'll be back soon
+  </h1>
+
+  <!-- Message -->
+  <p class="text-sm text-gray-500 text-center max-w-sm leading-relaxed mb-1.5">
+    {{
+      svc.message() ||
+        "We're performing scheduled maintenance to improve your experience. Everything will be up and running shortly."
+    }}
+  </p>
+
+  <!-- Sub line -->
+  <p class="text-[13px] font-medium text-blue-600 text-center mb-9">Thank you for your patience.</p>
+
+  <!-- Status pill -->
+  <div class="flex items-center gap-2 bg-blue-50 border border-blue-200 rounded-full px-5 py-2">
+    <span class="w-[7px] h-[7px] rounded-full bg-blue-400 animate-pulse flex-shrink-0"></span>
+    <span class="text-[11px] font-bold text-blue-800 tracking-widest uppercase">
+      {{ svc.status() === 'FREEZE' ? 'Deployment Freeze' : 'System Maintenance' }}
+    </span>
+  </div>
+</div>

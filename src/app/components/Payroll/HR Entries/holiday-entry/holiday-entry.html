@@ -1,0 +1,145 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- INPUT ROW — Holiday Date · Holiday Description · Add                  -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_2fr_auto] gap-4 items-end">
+      <!-- Holiday Date -->
+      <div class="flex flex-col">
+        <label class="text-sm font-semibold text-gray-600 mb-1">
+          Holiday Date <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="date"
+          [(ngModel)]="inputDate"
+          [max]="maxDate"
+          (change)="inputDateError = ''"
+          [class.border-red-400]="!!inputDateError"
+          [class.ring-1]="!!inputDateError"
+          [class.ring-red-400]="!!inputDateError"
+          class="px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+        />
+      </div>
+
+      <!-- Holiday Description -->
+      <div class="flex flex-col">
+        <label class="text-sm font-semibold text-gray-600 mb-1">
+          Holiday Description <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          [(ngModel)]="inputDescription"
+          placeholder="e.g. Pongal, Republic Day"
+          (input)="inputDescError = ''"
+          [class.border-red-400]="!!inputDescError"
+          [class.ring-1]="!!inputDescError"
+          [class.ring-red-400]="!!inputDescError"
+          class="px-3 py-2 text-sm border border-gray-300 bg-white! rounded focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-gray-400"
+        />
+      </div>
+
+      <!-- Add Button -->
+      <div class="flex items-end">
+        <button
+          type="button"
+          (click)="onAddRow()"
+          class="px-4 py-2 bg-blue-600 text-white text-sm font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+        >
+          <i class="fa-solid fa-plus"></i> Add
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- HOLIDAY TABLE                                                          -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="overflow-x-auto border border-gray-300 rounded-lg mb-6">
+    <table class="w-full border-collapse text-sm">
+      <thead class="bg-blue-600 text-white">
+        <tr>
+          <th class="px-4 py-2.5 border text-center w-16">S.No</th>
+          <th class="px-4 py-2.5 border text-left w-40">Holiday Date</th>
+          <th class="px-4 py-2.5 border text-left">Holiday Description</th>
+          <th class="px-4 py-2.5 border text-center w-20">Remove</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of holidayRows; let i = index" class="hover:bg-gray-50">
+          <td class="px-4 py-2 border text-center text-gray-700">{{ i + 1 }}</td>
+          <td class="px-4 py-2 border text-gray-700">{{ formatDisplayDate(row.holidayDate) }}</td>
+          <td class="px-4 py-2 border text-gray-700">{{ row.holidayDescription }}</td>
+          <td class="px-4 py-2 border text-center">
+            <button
+              type="button"
+              (click)="onRemoveRow(row.id)"
+              class="text-red-500 hover:text-red-600 p-1 rounded hover:bg-red-50 transition"
+              title="Remove"
+            >
+              <i class="fa-solid fa-trash-can text-sm"></i>
+            </button>
+          </td>
+        </tr>
+
+        <!-- Empty state -->
+        <tr *ngIf="holidayRows.length === 0">
+          <td colspan="4" class="px-4 py-12 text-center text-gray-500 text-sm">
+            No holidays added yet.<br />
+            <span class="text-xs">Use the form above to add holiday entries.</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- ACTION BUTTONS                                                         -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div class="flex items-center justify-between gap-4 pt-4 border-t border-gray-200">
+    <!-- Left: Back -->
+    <button
+      type="button"
+      class="px-4 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+      (click)="onExit()"
+    >
+      <i class="fa-solid fa-arrow-left"></i> Back
+    </button>
+
+    <!-- Right: Clear + Save/Update -->
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        class="px-4 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+        (click)="onClearClick()"
+      >
+        <i class="fa-solid fa-eraser"></i> Clear
+      </button>
+
+      <button
+        type="button"
+        class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+        (click)="onSave()"
+      >
+        <i class="fa-solid fa-floppy-disk"></i>
+        {{ isEditMode ? 'Update' : 'Save' }}
+      </button>
+    </div>
+  </div>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all holiday entries? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

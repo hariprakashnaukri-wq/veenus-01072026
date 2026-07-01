@@ -1,0 +1,130 @@
+<app-alert-modal [isOpen]="showAlertModal" [message]="alertModalMessage" [type]="'error'" (close)="hideAlert()">
+</app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+
+    <form [formGroup]="reportForm" (ngSubmit)="onGenerateReport()">
+
+        <!-- Filter Section -->
+        <div class="p-6 mb-6">
+
+            <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-filter text-blue-600"></i>
+                Report Filters
+            </h3>
+
+            <!-- Row 1: Project, Site, Supplier -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+
+                <app-form-input label="Project Name" type="dropdown" formControlName="ProjectId" placeholder="--All--"
+                    [options]="projectOptions" [disabled]="projectsLoading" [searchable]="true"
+                    (valueChange)="clearFieldError('ProjectId')">
+                </app-form-input>
+
+                <app-form-input label="Site Name" type="dropdown" formControlName="SiteId" placeholder="--All--"
+                    [options]="siteOptions" [disabled]="sitesLoading || !reportForm.get('ProjectId')?.value"
+                    [searchable]="true">
+                </app-form-input>
+
+                <app-form-input label="Supplier Name" type="dropdown" formControlName="SupplierId" placeholder="--All--"
+                    [options]="supplierOptions" [disabled]="suppliersLoading" [searchable]="true">
+                </app-form-input>
+            </div>
+
+            <!-- Row 2: Material Head, Material SubItem, Material Name -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+
+                <app-form-input label="Material Head Name" type="dropdown" formControlName="MaterialHeadId"
+                    placeholder="--All--" [options]="materialHeadOptions" [disabled]="materialHeadsLoading"
+                    [searchable]="true" (valueChange)="clearFieldError('MaterialHeadId')">
+                </app-form-input>
+
+                <app-form-input label="Material SubItem" type="dropdown" formControlName="MaterialSubId"
+                    placeholder="--All--" [options]="materialSubOptions"
+                    [disabled]="materialSubsLoading || !reportForm.get('MaterialHeadId')?.value" [searchable]="true">
+                </app-form-input>
+
+                <app-form-input label="Material Name" type="dropdown" formControlName="MaterialId" placeholder="--All--"
+                    [options]="materialOptions" [disabled]="materialsLoading || !reportForm.get('MaterialSubId')?.value"
+                    [searchable]="true">
+                </app-form-input>
+            </div>
+
+            <!-- Row 3: From Date, To Date, Report Type -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+
+                <app-form-input label="From Date" type="date" formControlName="FromDate" [max]="maxDate">
+                </app-form-input>
+
+                <app-form-input label="To Date" type="date" formControlName="ToDate" [max]="maxDate">
+                </app-form-input>
+
+                <app-form-input label="Export Type" type="dropdown" formControlName="ReportType" [required]="true"
+                    [options]="reportTypeOptions" [showRequired]="fieldValidationErrors['ReportType']"
+                    [validation]="!!validationErrors['ReportType']" [validationError]="validationErrors['ReportType']">
+                </app-form-input>
+
+            </div>
+
+            <!-- Configuration Panel -->
+            <div class="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200 transition-all duration-300 ease-in-out">
+
+                <h4 class="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-cog text-blue-600"></i>
+                    {{ reportForm.get('ReportType')?.value === 'P' ? 'PDF' : 'Excel' }} Configuration
+                </h4>
+
+                <!-- PDF Configuration -->
+                <div *ngIf="reportForm.get('ReportType')?.value === 'P'" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1.5">Orientation</label>
+                        <select formControlName="pdfOrientation"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                            <option value="portrait">Portrait</option>
+                            <option value="landscape">Landscape</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium text-gray-700 mb-1.5">Page Size</label>
+                        <select formControlName="pdfPageSize"
+                            class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white">
+                            <option value="a4">A4</option>
+                            <option value="letter">Letter</option>
+                            <option value="legal">Legal</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <!-- Excel Configuration -->
+                <div *ngIf="reportForm.get('ReportType')?.value === 'E'" class="text-sm text-gray-600">
+                    <i class="fa-solid fa-info-circle text-blue-500 mr-2"></i>
+                    Excel file will be generated with default formatting and styling.
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-3 justify-end">
+            <button type="button"
+                class="px-6 py-2.5 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+                (click)="onClear()">
+                <i class="fa-solid fa-eraser"></i>
+                Clear
+            </button>
+
+            <button type="submit"
+                class="px-6 py-2.5 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2"
+                [disabled]="isGenerating">
+                <i class="fa-solid fa-file-export"></i>
+                {{ isGenerating ? 'Generating...' : 'Generate Report' }}
+            </button>
+        </div>
+
+    </form>
+
+</app-smart-container>

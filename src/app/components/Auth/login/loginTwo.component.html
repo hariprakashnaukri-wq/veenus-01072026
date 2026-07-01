@@ -1,0 +1,74 @@
+<div class="relative min-h-screen min-w-screen flex items-center justify-center ">
+
+
+  <lottie-player src="/public/Auth/RoadRepair.json" background="transparent" speed="1" loop autoplay
+    class="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-70">
+  </lottie-player>
+
+
+
+  <!-- <lottie-player src="/public/Auth/ConstructionTwo.json" background="transparent" speed="1" loop autoplay
+    class="absolute inset-0 w-full h-full object-cover pointer-events-none opacity-70">
+  </lottie-player> -->
+
+  <!-- 🔹 Optional Background Blobs on Top of Lottie -->
+  <div class="absolute inset-0 opacity-30 pointer-events-none">
+    <div class="absolute -top-20 -left-20 w-96 h-96 bg-blue-300 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 w-[450px] h-[450px] bg-indigo-300 rounded-full blur-3xl"></div>
+  </div>
+
+  <!-- 🌟 CENTERED SIGN-IN CARD -->
+  <div class="relative z-20 w-full max-w-lg p-10
+              bg-white/20 backdrop-blur-3xl shadow-2xl
+              rounded-3xl border border-white/30 mt-16">
+
+    <!-- Logo (optional) -->
+    <div class="flex justify-center mb-6">
+      <div class="bg-black text-white px-4 py-2 rounded-xl">LOGO</div>
+    </div>
+
+    <h2 class="text-3xl font-semibold text-center mb-2">Sign In</h2>
+    <p class="text-gray-600 text-center mb-8 text-sm">
+      Welcome back! Please enter your credentials.
+    </p>
+
+    <!-- FORM -->
+    <form [formGroup]="loginFormGroup" (ngSubmit)="onSubmit()">
+
+      <!-- Email -->
+      <div class="mb-6">
+        <label>Email</label>
+        <div class="flex items-center gap-3 px-4 py-3.5 bg-white
+                      border border-gray-300 rounded-full shadow-sm">
+          <input type="email" formControlName="email" placeholder="Enter your email"
+            class="w-full bg-transparent focus:outline-none text-gray-700">
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="mb-6">
+        <label>Password</label>
+        <div class="relative">
+          <div class="flex items-center gap-3 px-4 py-3.5 bg-white
+                     border border-gray-300 rounded-full shadow-sm pr-16">
+            <input [type]="showPassword ? 'text' : 'password'" formControlName="password"
+              placeholder="Enter your password" class="w-full bg-transparent focus:outline-none text-gray-700" />
+          </div>
+          <button type="button" (click)="togglePasswordVisibility()"
+            class="absolute right-5 top-3 text-gray-500 text-sm">
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- BUTTON -->
+      <button type="submit" class="w-full py-3.5 rounded-full bg-linear-to-r
+                 from-blue-600 to-indigo-600 text-white font-semibold shadow-lg
+                 hover:scale-105 transition-all border-full">
+        Sign In
+      </button>
+
+    </form>
+  </div>
+
+</div>

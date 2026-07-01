@@ -1,0 +1,234 @@
+<div
+  *ngIf="isOpen"
+  class="fixed inset-0 z-99999 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm transition-opacity duration-300"
+  (click)="onBackdropClick($event)"
+>
+  <div class="bg-white shadow-2xl w-full max-w-7xl rounded-xl! overflow-hidden animate-slideUp">
+    <!-- Modal Header -->
+    <div class="px-6 py-3 bg-blue-600 text-white flex justify-between items-center">
+      <span class="text-xl font-semibold">Payment Requisition Details</span>
+      <button
+        type="button"
+        (click)="onClose()"
+        class="text-white hover:bg-blue-400! focus:outline-none border-full p-2"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="px-6 py-4 max-h-[80vh] overflow-y-auto">
+      <!-- Loading State -->
+      <div *ngIf="loading" class="flex justify-center items-center py-12">
+        <div class="text-center">
+          <div
+            class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"
+          ></div>
+          <p class="mt-4 text-gray-600">Loading requisition data...</p>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="error && !loading" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+        <div class="flex items-start">
+          <div class="shrink-0">
+            <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </div>
+          <div class="ml-3 flex-1">
+            <p class="text-sm text-red-700">{{ error }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delete Error State -->
+      <div
+        *ngIf="deleteError && !loading"
+        class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded"
+      >
+        <div class="flex items-start">
+          <div class="shrink-0">
+            <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+              <path
+                fill-rule="evenodd"
+                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </div>
+          <div class="ml-3 flex-1">
+            <p class="text-sm text-red-700">{{ deleteError }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div *ngIf="!loading && !error">
+        <div class="overflow-x-auto mb-4">
+          <table class="w-full border-collapse border border-gray-300 text-sm">
+            <thead>
+              <tr class="bg-blue-600 text-white">
+                <th class="border border-blue-500 px-2 py-2 text-center text-xs font-medium w-12">
+                  S.No
+                </th>
+                <th class="border border-blue-500 px-2 py-2 text-center text-xs font-medium w-20">
+                  Req ID
+                </th>
+                <th class="border border-blue-500 px-2 py-2 text-left text-xs font-medium">
+                  PO No
+                </th>
+                <th class="border border-blue-500 px-2 py-2 text-left text-xs font-medium">
+                  Supplier Bill No
+                </th>
+                <th class="border border-blue-500 px-2 py-2 text-right! text-xs font-medium">
+                  Invoice No
+                </th>
+                <th class="border border-blue-500 px-2 py-2 text-center text-xs font-medium">
+                  Bill Date
+                </th>
+                <th class="border border-blue-500 px-2 py-2 text-left text-xs font-medium">
+                  Project
+                </th>
+                <th class="border border-blue-500 px-2 py-2 text-left text-xs font-medium">Site</th>
+                <th class="border border-blue-500 px-2 py-2 text-left text-xs font-medium">
+                  Supplier
+                </th>
+                <th class="border border-blue-500 px-2 py-2 text-right text-xs font-medium w-24">
+                  Balance Amt
+                </th>
+                <th class="border border-blue-500 px-2 py-2 text-right text-xs font-medium w-24">
+                  Approved Amt
+                </th>
+                <th class="border border-blue-500 px-2 py-2 text-center text-xs font-medium w-12">
+                  <input
+                    type="checkbox"
+                    [checked]="isAllSelected()"
+                    (change)="toggleSelectAll()"
+                    class="rounded cursor-pointer"
+                  />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let req of requisitions; let i = index" class="hover:bg-gray-50">
+                <td class="border border-gray-300 px-2 py-2 text-xs text-center">{{ i + 1 }}</td>
+                <td class="border border-gray-300 px-2 py-2 text-xs text-center">{{ req.id }}</td>
+                <td class="border border-gray-300 px-2 py-2 text-xs">
+                  {{ req.PurchaseOrdNo || '-' }}
+                </td>
+                <td class="border border-gray-300 px-2 py-2 text-xs">{{ req.Billno || '-' }}</td>
+                <td class="border border-gray-300 px-2 py-2 text-xs text-right!">
+                  {{ req.Invoiceno || '-' }}
+                </td>
+                <td class="border border-gray-300 px-2 py-2 text-xs text-center">
+                  {{ formatDate(req.BillDate) }}
+                </td>
+                <td class="border border-gray-300 px-2 py-2 text-xs">
+                  {{ req.ProjectName || '-' }}
+                </td>
+                <td class="border border-gray-300 px-2 py-2 text-xs">{{ req.SiteName || '-' }}</td>
+                <td class="border border-gray-300 px-2 py-2 text-xs">
+                  {{ req.SupplierName || '-' }}
+                </td>
+                <td class="border border-gray-300 px-2 py-2 text-xs text-right font-semibold">
+                  {{ formatCurrency(req.Bal_Amt) }}
+                </td>
+                <td
+                  class="border border-gray-300 px-2 py-2 text-xs text-right font-semibold text-green-600"
+                >
+                  {{ formatCurrency(req.ReqAmt) }}
+                </td>
+                <td class="border border-gray-300 px-2 py-2 text-center">
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="req.selected"
+                    (change)="onSelectionChange()"
+                    class="rounded cursor-pointer"
+                  />
+                </td>
+              </tr>
+
+              <!-- No Data Row -->
+              <tr *ngIf="requisitions.length === 0">
+                <td
+                  colspan="12"
+                  class="border border-gray-300 px-3 py-8 text-center text-gray-500 text-sm"
+                >
+                  No requisitions found
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Footer -->
+    <div class="px-6 py-4 bg-gray-50 flex justify-end gap-3 flex-wrap border-t">
+      <button
+        type="button"
+        (click)="onClose()"
+        class="px-4 py-2 bg-gray-600 text-white border-full hover:bg-gray-700 flex items-center gap-2 text-sm transition"
+      >
+        Close
+      </button>
+      <button
+        type="button"
+        (click)="onSelectAndDelete()"
+        [disabled]="getSelectedCount() === 0 || deleting"
+        [class.opacity-50]="getSelectedCount() === 0 || deleting"
+        [class.cursor-not-allowed]="getSelectedCount() === 0 || deleting"
+        class="px-4 py-2 bg-red-600 text-white border-full hover:bg-red-700 flex items-center gap-2 text-sm transition"
+      >
+        <svg
+          *ngIf="deleting"
+          class="animate-spin h-4 w-4 text-white"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="4"
+          ></circle>
+          <path
+            class="opacity-75"
+            fill="currentColor"
+            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+          ></path>
+        </svg>
+        <span *ngIf="!deleting">Select & Delete ({{ getSelectedCount() }} selected)</span>
+        <span *ngIf="deleting">Deleting...</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Add this anywhere in your template -->
+<app-delete-modal
+  [isOpen]="deleteModalOpen"
+  [title]="'Confirm Delete'"
+  [message]="'Are you sure you want to delete the selected items?'"
+  [warningText]="'This action cannot be undone. All selected records will be permanently removed.'"
+  [confirmButtonText]="'Delete'"
+  [cancelButtonText]="'Cancel'"
+  [deleteStatus]="deleteStatus"
+  [errorMessage]="deleteErrorMessage"
+  (confirm)="confirmDelete()"
+  (cancel)="closeDeleteModal()"
+></app-delete-modal>

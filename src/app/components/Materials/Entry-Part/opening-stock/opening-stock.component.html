@@ -1,0 +1,725 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<!-- Responsive Material Modal -->
+<div
+  class="fixed inset-0 bg-black/20 bg-opacity-50 flex items-center justify-center z-[9999] backdrop-blur-md"
+  *ngIf="showMaterialModal"
+  (click)="closeMaterialModal()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-xl w-[90%] max-w-4xl h-[70vh] flex flex-col relative"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Modal Header -->
+    <div
+      class="bg-blue-600 text-white px-4 sm:px-6 py-2 pt-3 rounded-t-2xl flex items-center justify-between flex-shrink-0"
+    >
+      <h5 class="text-lg sm:text-xl font-semibold flex items-center gap-2">Add Material</h5>
+      <button
+        class="text-white hover:text-gray-200 text-2xl font-bold leading-none"
+        (click)="closeMaterialModal()"
+        type="button"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-6 pt-0 min-h-0">
+      <!-- Search Input -->
+      <div class="mb-4 flex flex-row gap-2 sticky top-0 left-0 pt-4 sm:pt-6 bg-white z-10">
+        <!-- Search -->
+        <div class="w-2/3 sm:flex-1 relative min-w-0">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg
+              class="w-5 h-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+
+          <input
+            type="text"
+            class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+            [(ngModel)]="materialSearchText"
+            placeholder="Search materials..."
+          />
+        </div>
+
+        <!-- Button -->
+        <button
+          class="w-1/3 sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg! hover:bg-blue-700 transition font-medium flex items-center justify-center gap-2 text-sm whitespace-nowrap"
+          type="button"
+          (click)="addSelectedMaterials()"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            />
+          </svg>
+
+          <span class="hidden sm:inline">Add Selected</span>
+          <span class="sm:hidden">Add</span>
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="modalMaterialsLoading" class="text-center py-8">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"
+        ></div>
+        <p class="text-gray-600 mt-3">Loading materials...</p>
+      </div>
+
+      <!-- Materials Table — Desktop -->
+      <div class="overflow-x-auto hidden sm:block" *ngIf="!modalMaterialsLoading">
+        <table class="w-full border-collapse">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border">S.NO</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border">
+                MATERIAL
+              </th>
+              <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700 border">UNIT</th>
+              <th class="px-4 py-3 text-right text-sm font-semibold text-gray-700 border">RATE</th>
+              <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700 border">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="selectAllChecked"
+                  (change)="toggleSelectAll()"
+                  class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                />
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let material of filteredModalMaterials; let i = index"
+              class="hover:bg-gray-50"
+              [class.bg-blue-50]="material.selected"
+            >
+              <td class="px-4 py-2 text-sm text-gray-700 border text-center">{{ i + 1 }}</td>
+              <td class="px-4 py-2 text-sm text-gray-700 border">{{ material.materialName }}</td>
+              <td class="px-4 py-2 text-sm text-gray-700 border text-center">
+                {{ material.scaleName }}
+              </td>
+              <td class="px-4 py-2 text-sm text-gray-700 border text-right">
+                {{ material.rate | number: '1.2-2' }}
+              </td>
+              <td class="px-4 py-2 text-sm text-gray-700 border text-center">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="material.selected"
+                  (change)="onMaterialCheckChange()"
+                  class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                />
+              </td>
+            </tr>
+            <tr *ngIf="filteredModalMaterials.length === 0 && !modalMaterialsLoading">
+              <td colspan="5" class="px-4 py-8 text-center text-gray-500 border">
+                No materials found
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Materials Cards — Mobile -->
+      <div class="block sm:hidden" *ngIf="!modalMaterialsLoading">
+        <div
+          *ngIf="filteredModalMaterials.length === 0"
+          class="py-8 text-center text-gray-500 border rounded-lg"
+        >
+          No materials found
+        </div>
+        <div
+          *ngFor="let material of filteredModalMaterials; let i = index"
+          class="flex items-center gap-3 p-3 border rounded-lg mb-2 transition"
+          [class.bg-blue-50]="material.selected"
+          [class.border-blue-300]="material.selected"
+          [class.bg-white]="!material.selected"
+          (click)="material.selected = !material.selected; onMaterialCheckChange()"
+        >
+          <input
+            type="checkbox"
+            [(ngModel)]="material.selected"
+            (change)="onMaterialCheckChange()"
+            (click)="$event.stopPropagation()"
+            class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500"
+          />
+          <div class="flex flex-row justify-between w-full">
+            <div class="flex flex-col items-start min-w-0">
+              <span class="text-sm font-medium text-gray-800 truncate">{{
+                material.materialName
+              }}</span>
+              <span class="text-xs text-gray-500 mt-0.5">Unit: {{ material.scaleName }}</span>
+            </div>
+            <div class="text-right flex flex-col items-start">
+              <span class="text-sm font-semibold text-gray-700">{{
+                material.rate | number: '1.2-2'
+              }}</span>
+              <span class="text-xs text-gray-400">#{{ i + 1 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="openingStockForm" (ngSubmit)="isEditMode ? onUpdate() : onSave()">
+    <!-- Row 1: Opening Stock No, Project, Site, Material Button -->
+    <div class="grid grid-cols-2 md:grid-cols-[1fr_1fr_1fr_0.5fr] gap-2 md:gap-4 mb-4">
+      <app-form-input
+        label="Opening Stock No."
+        type="text"
+        formControlName="openingStockNo"
+        [readonly]="true"
+        [value]="openingStockForm.get('openingStockNo')?.value"
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Name"
+        type="dropdown"
+        formControlName="projectName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="projectOptions"
+        [disabled]="projectsLoading"
+        [showRequired]="fieldValidationErrors['projectName']"
+        [validation]="!!validationErrors['projectName']"
+        [validationError]="validationErrors['projectName']"
+        [searchable]="true"
+        (valueChange)="clearFieldError('projectName')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Site Name"
+        type="dropdown"
+        formControlName="siteName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="siteOptions"
+        [showRequired]="fieldValidationErrors['siteName']"
+        [validation]="!!validationErrors['siteName']"
+        [validationError]="validationErrors['siteName']"
+        [searchable]="true"
+        (valueChange)="clearFieldError('siteName')"
+      ></app-form-input>
+
+      <div class="flex items-end">
+        <button
+          type="button"
+          class="w-auto px-3 md:px-8 py-2.5 bg-blue-600 text-white border-full hover:bg-blue-700 transition font-medium flex items-center justify-center gap-2 text-sm!"
+          (click)="openMaterialModal()"
+        >
+          <i class="fa-solid fa-boxes-stacked"></i>
+          Material
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2: Date, Material SubHead, Show All Button -->
+    <div
+      class="grid grid-cols-2 md:grid-cols-[1fr_1fr_1fr_0.7fr] lg:grid-cols-[1fr_1fr_1fr_0.5fr] gap-2 md:gap-4 mb-7 md:mb-4"
+    >
+      <app-form-input
+        label="Date"
+        type="date"
+        formControlName="date"
+        [max]="maxDate"
+        (valueChange)="clearFieldError('date')"
+      ></app-form-input>
+
+      <!-- NEW: Material Head Name Dropdown -->
+      <app-form-input
+        label="Material Head Name"
+        type="dropdown"
+        formControlName="materialHeadName"
+        placeholder="--Select--"
+        [options]="materialHeadOptions"
+        [disabled]="materialHeadsLoading"
+        [searchable]="true"
+      ></app-form-input>
+
+      <!-- UPDATED: Material SubHead -->
+      <app-form-input
+        label="Material SubHead"
+        type="dropdown"
+        formControlName="materialSubHead"
+        placeholder="--Select--"
+        [options]="subHeadOptions"
+        [disabled]="subHeadsLoading"
+        [searchable]="true"
+      ></app-form-input>
+
+      <div class="flex items-end">
+        <button
+          type="button"
+          class="text-sm! px-3 py-2.5 bg-blue-600 text-white border-full hover:bg-blue-700 transition font-medium flex items-center gap-2"
+          (click)="onShowAllMaterials($event)"
+        >
+          <i class="fa-solid fa-layer-group"></i>
+
+          Show All
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 3: Material Entry Row -->
+    <div class="md:bg-gray-50 md:p-4! pb-3 p-1 rounded-lg mb-4">
+      <div class="grid grid-cols-2 md:grid-cols-[1fr_1fr_1fr_1fr_1fr_0.2fr] gap-2 md:gap-4 mb-3">
+        <span class="text-xl mb-2 font-semibold md:hidden">Entry</span>
+
+        <div class="col-span-2">
+          <app-form-input
+            label="Material Name"
+            type="dropdown"
+            [(ngModel)]="materialName"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="--Select--"
+            [required]="true"
+            [options]="materialOptions"
+            [searchable]="true"
+            [showRequired]="fieldValidationErrors['materialName']"
+            [validation]="!!validationErrors['materialName']"
+            [validationError]="validationErrors['materialName']"
+            (valueChange)="onMaterialNameChange($event); clearFieldError('materialName')"
+          ></app-form-input>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Unit</label>
+          <input
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-0"
+            [(ngModel)]="materialUnit"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="-"
+            readonly
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Stock Qty <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            inputmode="decimal"
+            placeholder="0.00"
+            [value]="displayStockQty"
+            (focus)="onStockQtyFocus()"
+            (blur)="onStockQtyBlur()"
+            (input)="onStockQtyInput($event)"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 transition-all placeholder-gray-400 text-right"
+            [ngClass]="{
+              'border-red-500 ring-2 ring-red-500': stockQtyValidated,
+              'border-gray-300 focus:ring-blue-500': !stockQtyValidated,
+            }"
+            autocomplete="off"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Rate/Qty</label>
+          <input
+            type="text"
+            inputmode="decimal"
+            placeholder="0.00"
+            [value]="displayRateQty"
+            (focus)="onRateQtyFocus()"
+            (blur)="onRateQtyBlur()"
+            (input)="onRateQtyInput($event)"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400 text-right"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="flex items-end gap-2">
+          <button
+            type="button"
+            class="w-auto px-3 py-2.5 text-sm! bg-blue-600 text-white hover:bg-green-700 transition font-medium border-five"
+            (click)="addMaterialToTable()"
+          >
+            <i class="fa-solid fa-plus"></i>
+          </button>
+
+          <button
+            type="button"
+            class="w-auto px-3 py-2.5 text-sm! bg-red-500 text-white hover:bg-red-600 transition font-medium border-five"
+            (click)="clearMaterialFields()"
+            title="Clear entry fields"
+          >
+            <i class="fa-solid fa-eraser"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Materials Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead class="bg-blue-600">
+            <tr>
+              <!-- Desktop Headers -->
+              <th
+                class="w-[5%] px-4 py-2 text-left text-sm font-semibold text-white border hidden md:table-cell"
+                style="min-width: 60px; white-space: nowrap"
+              >
+                S.No
+              </th>
+              <th
+                class="w-[30%] px-4 py-2 text-left text-sm font-semibold text-white border hidden md:table-cell"
+                style="min-width: 150px; white-space: nowrap"
+              >
+                Material
+              </th>
+              <th
+                class="w-[8%] px-4 py-2 text-center text-sm font-semibold text-white border hidden md:table-cell"
+                style="min-width: 70px; white-space: nowrap"
+              >
+                Unit
+              </th>
+              <th
+                class="w-[12%] px-4 py-2 text-left text-sm font-semibold text-white border hidden md:table-cell"
+                style="min-width: 100px; white-space: nowrap"
+              >
+                Stock Qty
+              </th>
+              <th
+                class="w-[12%] px-4 py-2 text-left text-sm font-semibold text-white border hidden md:table-cell"
+                style="min-width: 100px; white-space: nowrap"
+              >
+                Rate / Qty
+              </th>
+              <th
+                class="w-[10%] px-4 py-2 text-center text-sm font-semibold text-white border hidden md:table-cell"
+                style="min-width: 80px; white-space: nowrap"
+              >
+                Action
+              </th>
+
+              <!-- Mobile Header -->
+              <th
+                class="md:hidden bg-blue-600 text-white px-4 py-2 text-left text-sm font-semibold"
+                colspan="6"
+              >
+                <div class="flex items-center justify-between">
+                  <span>Material List</span>
+                  <span class="text-xs bg-blue-700 px-2 py-1 rounded">
+                    {{ materials.length }} Item{{ materials.length !== 1 ? 's' : '' }}
+                  </span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let item of paginatedMaterials; let i = index">
+              <!-- ── Desktop Row ── -->
+              <tr class="hover:bg-gray-50 hidden md:table-row">
+                <td class="px-4 py-2 text-sm text-gray-700 border text-center">
+                  {{ getDisplaySerialNumber(i) }}
+                </td>
+                <td class="px-4 py-2 text-sm text-gray-700 border">{{ item.materialName }}</td>
+                <td class="px-4 py-2 text-sm text-gray-700 border text-center">
+                  {{ item.materialUnit }}
+                </td>
+                <td class="px-4 py-2 border">
+                  <input
+                    type="text"
+                    [value]="(item.materialStockQty || 0).toFixed(2)"
+                    (focus)="onTableStockQtyFocus($event)"
+                    (blur)="onTableStockQtyBlur($event, item.materialName)"
+                    (input)="sanitizeDecimalInput($event)"
+                    (keydown)="blockNonNumeric($event)"
+                    class="w-full px-2 py-1 border rounded focus:outline-none focus:ring-2 text-right placeholder-gray-400"
+                    [ngClass]="{
+                      'border-red-500 ring-2 ring-red-500': isInvalidMaterial(item.materialName),
+                      'border-gray-300 focus:ring-blue-500': !isInvalidMaterial(item.materialName),
+                    }"
+                    placeholder="0.00"
+                  />
+                </td>
+                <td class="px-4 py-2 border">
+                  <input
+                    type="text"
+                    [value]="(item.materialRateQty || 0).toFixed(2)"
+                    (focus)="onTableRateQtyFocus($event)"
+                    (blur)="onTableRateQtyBlur($event, item.materialName)"
+                    (input)="sanitizeDecimalInput($event)"
+                    (keydown)="blockNonNumeric($event)"
+                    class="w-full px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right placeholder-gray-400"
+                    placeholder="0.00"
+                  />
+                </td>
+                <td class="px-3 py-2 text-center border">
+                  <button
+                    class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition"
+                    (click)="removeMaterial(i)"
+                    type="button"
+                  >
+                    <fa-icon [icon]="icons.trash"></fa-icon>
+                  </button>
+                </td>
+              </tr>
+
+              <!-- ── Mobile Card Row ── -->
+              <tr
+                class="md:hidden border-b border-gray-200"
+                [ngClass]="i % 2 === 0 ? 'bg-white' : 'bg-gray-50'"
+              >
+                <td colspan="6" class="px-3 py-2">
+                  <!-- Header - Always Visible -->
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <span
+                        class="text-xs font-bold text-white px-2 py-1 rounded min-w-[32px] text-center"
+                        [ngClass]="i % 2 === 0 ? 'bg-blue-600' : 'bg-blue-400'"
+                      >
+                        {{ getDisplaySerialNumber(i) }}
+                      </span>
+                      <span
+                        class="text-sm font-semibold text-gray-800 truncate max-w-[180px]"
+                        [title]="item.materialName"
+                      >
+                        {{ item.materialName || 'New Material' }}
+                      </span>
+                    </div>
+
+                    <div class="flex items-center gap-1">
+                      <!-- Delete Button -->
+                      <button
+                        type="button"
+                        (click)="removeMaterial(i)"
+                        class="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                        title="Remove"
+                      >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                          />
+                        </svg>
+                      </button>
+
+                      <!-- Expand/Collapse Button -->
+                      <button
+                        type="button"
+                        (click)="item.expanded = !item.expanded"
+                        class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors"
+                        [title]="item.expanded ? 'Collapse' : 'Expand'"
+                      >
+                        <svg
+                          class="w-5 h-5 transition-transform duration-200"
+                          [class.rotate-180]="item.expanded"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Collapsible Content -->
+                  <div
+                    [class.hidden]="!item.expanded"
+                    class="mt-3 space-y-3 pt-3 border-t border-gray-200"
+                  >
+                    <!-- Unit (readonly) -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Unit</label>
+                      <input
+                        type="text"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded bg-gray-100 focus:outline-none"
+                        [value]="item.materialUnit"
+                        readonly
+                      />
+                    </div>
+
+                    <!-- Stock Qty + Rate/Qty -->
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">
+                          Stock Qty <span class="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          [value]="(item.materialStockQty || 0).toFixed(2)"
+                          (focus)="onTableStockQtyFocus($event)"
+                          (blur)="onTableStockQtyBlur($event, item.materialName)"
+                          (input)="sanitizeDecimalInput($event)"
+                          (keydown)="blockNonNumeric($event)"
+                          class="w-full px-3 py-2 text-sm border rounded focus:outline-none focus:ring-2 text-right placeholder-gray-400"
+                          [ngClass]="{
+                            'border-red-500 ring-2 ring-red-500': isInvalidMaterial(
+                              item.materialName
+                            ),
+                            'border-gray-300 focus:ring-blue-500': !isInvalidMaterial(
+                              item.materialName
+                            ),
+                          }"
+                          placeholder="0.00"
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1"
+                          >Rate / Qty</label
+                        >
+                        <input
+                          type="text"
+                          [value]="(item.materialRateQty || 0).toFixed(2)"
+                          (focus)="onTableRateQtyFocus($event)"
+                          (blur)="onTableRateQtyBlur($event, item.materialName)"
+                          (input)="sanitizeDecimalInput($event)"
+                          (keydown)="blockNonNumeric($event)"
+                          class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right placeholder-gray-400"
+                          placeholder="0.00"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+
+            <!-- Empty State -->
+            <tr *ngIf="paginatedMaterials.length === 0">
+              <td colspan="6" class="px-4 py-8 text-center text-gray-500 border">
+                <svg
+                  class="w-12 h-12 text-gray-300 mx-auto mb-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                  />
+                </svg>
+                No materials added yet
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <app-pagination
+          *ngIf="materials.length > 0"
+          [totalItems]="materials.length"
+          [entriesOptions]="[5, 10, 25, 50]"
+          [defaultEntriesPerPage]="10"
+          (pageChange)="onPaginationChange($event)"
+        ></app-pagination>
+      </div>
+    </div>
+
+    <!-- Row 4: Remarks and Prepared By -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="md:w-[75%] w-full justify-self-start">
+        <app-form-input
+          label="Remarks"
+          type="textarea"
+          [titleCase]="true"
+          formControlName="remarks"
+          placeholder="Enter remarks"
+          [rows]="3"
+        ></app-form-input>
+      </div>
+
+      <div class="w-[50%] justify-self-end">
+        <app-form-input
+          label="Prepared By"
+          type="text"
+          formControlName="preparedBy"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- Action Buttons - Desktop -->
+    <div class="items-center gap-3 justify-end hidden md:flex">
+      <button
+        type="button"
+        class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+        (click)="isEditMode ? onCancel() : onClearClick()"
+      >
+        <i class="fa-solid" [ngClass]="isEditMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+        {{ isEditMode ? 'Back' : 'Clear' }}
+      </button>
+
+      <button
+        type="submit"
+        class="px-3 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2"
+      >
+        <i class="fa-solid" [ngClass]="isEditMode ? 'fa-rotate' : 'fa-floppy-disk'"></i>
+        {{ isEditMode ? 'Update' : 'Save' }}
+      </button>
+    </div>
+
+    <!-- Action Buttons - Mobile -->
+    <div class="grid grid-cols-2 gap-3 w-full md:hidden">
+      <button
+        type="button"
+        class="w-full px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center justify-center gap-2"
+        (click)="isEditMode ? onCancel() : onClearClick()"
+      >
+        <i class="fa-solid" [ngClass]="isEditMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+        {{ isEditMode ? 'Back' : 'Clear' }}
+      </button>
+
+      <button
+        type="submit"
+        class="w-full px-3 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center justify-center gap-2"
+      >
+        <i class="fa-solid" [ngClass]="isEditMode ? 'fa-rotate' : 'fa-floppy-disk'"></i>
+        {{ isEditMode ? 'Update' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

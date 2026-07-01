@@ -1,0 +1,263 @@
+<style>
+  .rpt-tbl {
+    table-layout: fixed;
+  }
+
+  .rpt-tbl th,
+  .rpt-tbl td {
+    padding: 7px 8px !important;
+    border: 1px solid #e2e8f0;
+    font-size: 12px;
+    text-align: left;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .rpt-tbl tbody tr:nth-child(even) {
+    background-color: #eff6ff;
+  }
+
+  .rpt-tbl tbody tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px dotted #ddd;
+    font-size: 12px;
+    min-height: 24px;
+  }
+
+  .meta-row:last-child {
+    border-bottom: none;
+  }
+
+  .meta-row>span:first-child {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .meta-row>strong {
+    text-align: right;
+    min-width: 0;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+
+    .sig-footer-page {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
+</style>
+
+<div class="flex justify-center p-3 font-[Verdana,Helvetica,Arial,sans-serif]">
+  <div class="w-full max-w-[900px]">
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="text-center my-16!">
+      <div class="inline-block w-12 h-12 border-[3px] border-[#dbeafe] border-t-[#2563eb] rounded-full animate-spin">
+      </div>
+      <p class="mt-4! text-[#64748b] text-sm!">Loading voucher data…</p>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!loading && error" class="text-center my-16!">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="1.5" class="mx-auto">
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <p class="mt-3! text-[#ef4444] text-sm! font-medium">{{ error }}</p>
+    </div>
+
+    <ng-container *ngIf="!loading && voucherData">
+      <div class="flex flex-row justify-between items-center">
+        <!-- back btn -->
+        <div (click)="goBack()"
+          class="px-3 hover:cursor-pointer py-2.5 border-full bg-blue-600 text-white font-medium hover:bg-blue-700 transition flex items-center justify-center gap-2 text-sm">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back</span>
+        </div>
+
+        <!-- Export Bar -->
+        <div class="flex justify-end items-center gap-2 mb-3">
+          <!-- PDF Button -->
+          <button (click)="print()"
+            class="inline-flex items-center gap-1.5 px-3.5! py-1.5! border-[1.5px]! border-[#D14747] border-full cursor-pointer transition-colors duration-150 group hover:bg-[#D14747]"
+            title="Export PDF">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M11.5756 20.5557C11.3179 20.5557 11.1443 20.5809 11.0547 20.6061V22.2555C11.1611 22.2808 11.2941 22.2878 11.4776 22.2878C12.1483 22.2878 12.5613 21.9489 12.5613 21.3762C12.5613 20.8637 12.2057 20.5557 11.5756 20.5557ZM16.4582 20.5725C16.1781 20.5725 15.9961 20.5977 15.8883 20.6229V24.2775C15.9961 24.3027 16.1697 24.3027 16.3266 24.3027C17.4706 24.3111 18.2155 23.681 18.2155 22.348C18.2239 21.1858 17.5448 20.5725 16.4582 20.5725Z"
+                class="fill-[#D14747] group-hover:fill-white transition-colors" />
+              <path
+                d="M19.6034 2.80029H8.40154C7.65881 2.80029 6.9465 3.09534 6.42131 3.62053C5.89612 4.14572 5.60107 4.85803 5.60107 5.60076V28.0045C5.60107 28.7472 5.89612 29.4595 6.42131 29.9847C6.9465 30.5099 7.65881 30.805 8.40154 30.805H25.2043C25.9471 30.805 26.6594 30.5099 27.1846 29.9847C27.7098 29.4595 28.0048 28.7472 28.0048 28.0045V11.2017L19.6034 2.80029ZM13.2996 22.6696C12.8669 23.0757 12.2284 23.2577 11.4849 23.2577C11.3407 23.2604 11.1965 23.252 11.0536 23.2325V25.2292H9.80177V19.7179C10.3667 19.6339 10.9375 19.5955 11.5087 19.6031C12.2886 19.6031 12.8431 19.7515 13.2169 20.0498C13.5726 20.3326 13.8134 20.7961 13.8134 21.3422C13.812 21.8911 13.63 22.3546 13.2996 22.6696ZM18.6302 24.5669C18.0421 25.0556 17.1474 25.288 16.0538 25.288C15.3985 25.288 14.935 25.246 14.62 25.204V19.7193C15.1851 19.6371 15.7558 19.5983 16.3269 19.6031C17.3868 19.6031 18.0758 19.7935 18.6134 20.1996C19.1945 20.6309 19.5586 21.3184 19.5586 22.3055C19.5586 23.3739 19.1679 24.1118 18.6302 24.5669ZM23.8041 20.6813H21.659V21.9569H23.6641V22.9847H21.659V25.2306H20.3903V19.6451H23.8041V20.6813ZM19.6034 12.6019H18.2032V5.60076L25.2043 12.6019H19.6034Z"
+                class="fill-[#D14747] transition-colors group-hover:fill-white" />
+            </svg>
+            <span class="text-[13px]! group-hover:text-white font-semibold text-[#D14747] transition-colors">PDF</span>
+          </button>
+
+          <!-- Print Button -->
+          <button (click)="printInvoice()"
+            class="inline-flex items-center gap-1.5 px-3.5! py-1.5! border-[1.5px]! border-[#1e3a8a] border-full cursor-pointer transition-colors duration-150 group hover:bg-[#1e3a8a]"
+            title="Print Invoice">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M6 9V2H18V9" class="stroke-[#1e3a8a] group-hover:stroke-white transition-colors"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <path
+                d="M6 18H4C3.46957 18 2.96086 17.7893 2.58579 17.4142C2.21071 17.0391 2 16.5304 2 16V11C2 10.4696 2.21071 9.96086 2.58579 9.58579C2.96086 9.21071 3.46957 9 4 9H20C20.5304 9 21.0391 9.21071 21.4142 9.58579C21.7893 9.96086 22 10.4696 22 11V16C22 16.5304 21.7893 17.0391 21.4142 17.4142C21.0391 17.7893 20.5304 18 20 18H18"
+                class="stroke-[#1e3a8a] group-hover:stroke-white transition-colors" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M18 14H6V22H18V14Z" class="stroke-[#1e3a8a] group-hover:stroke-white transition-colors"
+                stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <span
+              class="text-[13px]! group-hover:text-white font-semibold text-[#1e3a8a] transition-colors">Print</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Report Container -->
+      <div #reportContainer class="border rounded-lg px-4 py-2 pb-4 bg-white mt-3">
+        <!-- Title -->
+        <div class="text-base font-bold text-[#1e3a8a] text-center my-3! uppercase tracking-wider">
+          OFFICE VOUCHER
+        </div>
+
+        <!-- Header: Company | Account Information | Voucher Info -->
+        <div class="grid grid-cols-3 gap-2.5! mb-2!">
+          <div class="border border-[#e2e8f0] rounded-md px-2.5! py-2! bg-white">
+            <div class="text-[14px] font-bold text-[#1e3a8a] mb-0.5 uppercase">
+              {{ voucherData.companyName?.trim() || 'N/A' }}
+            </div>
+            <div class="text-[12px] leading-snug whitespace-pre-line break-words">
+              {{ voucherData.companyAddress?.trim() || '' }}
+            </div>
+          </div>
+
+          <div class="border border-[#e2e8f0] rounded-md px-2.5! py-2! bg-white overflow-hidden">
+            <div class="text-[10px]! font-bold text-[#1e3a8a] uppercase pb-1!">Account Information</div>
+            <div class="meta-row text-[10px]!">
+              <span>Head Of A/C:</span>
+              <strong class="font-normal text-[10px]!">{{ voucherData.headOfAccountName?.trim() }}</strong>
+            </div>
+            <div class="meta-row text-[10px]!">
+              <span>Through (Name):</span>
+              <strong class="font-normal text-[10px]!">{{ voucherData.nameThrough?.trim() }}</strong>
+            </div>
+          </div>
+
+          <div class="border border-[#e2e8f0] rounded-md px-2.5! py-2! bg-white">
+            <div class="text-[10px]! font-bold text-[#1e3a8a] uppercase pb-1!">Voucher Info</div>
+            <div class="meta-row text-[10px]!">
+              <span>V.No:</span>
+              <strong class="font-normal text-[10px]!">{{ voucherData.vocNo?.trim() }}</strong>
+            </div>
+            <div class="meta-row text-[10px]!">
+              <span>Date:</span>
+              <strong class="font-normal text-[10px]!">{{ voucherData.vocDate }}</strong>
+            </div>
+            <div class="meta-row text-[10px]!">
+              <span>Amount:</span>
+              <strong class="font-normal text-[10px]!">Rs. {{ formatINR(voucherData.vocAmt) }}</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Particulars (remarks) — full width, above the table -->
+        <div class="border border-[#e2e8f0] rounded-md px-2.5! py-2! mb-2.5! bg-white">
+          <div class="text-[10px] font-bold text-[#1e3a8a] uppercase">Particulars</div>
+          <p class="text-[12px] leading-snug mt-0.5 whitespace-pre-line break-words">
+            {{ voucherData.remarks?.trim() || '-' }}
+          </p>
+        </div>
+
+        <!-- Payment Table -->
+        <div class="overflow-x-auto mb-2.5!">
+          <table class="rpt-tbl w-full border-collapse border border-[#e2e8f0]">
+            <thead class="bg-[#1e3a8a] text-white">
+              <tr>
+                <th style="width: 18%">Payment Type</th>
+                <th style="width: 32%">Description</th>
+                <th style="width: 14%; white-space: nowrap" class="text-right!">Amount</th>
+                <th style="width: 10%; white-space: nowrap" class="text-right!">TDS %</th>
+                <th style="width: 13%; white-space: nowrap" class="text-right!">TDS Amt</th>
+                <th style="width: 13%; white-space: nowrap" class="text-right!">Net Amt</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let p of voucherData.swPayments">
+                <td>{{ p.billDesc?.trim?.() || p.billDesc }}</td>
+                <td>{{ p.workNo?.trim?.() || p.workNo }}</td>
+                <td style="text-align: right; white-space: nowrap; font-size: 11px">{{ formatINR(p.amount) }}</td>
+                <td style="text-align: right; white-space: nowrap; font-size: 11px">{{ formatINR(p.tdsPercentage) }}
+                </td>
+                <td style="text-align: right; white-space: nowrap; font-size: 11px">{{ formatINR(p.tdsAmount) }}</td>
+                <td style="text-align: right; white-space: nowrap; font-size: 11px; font-weight: 600">{{
+                  formatINR(p.netAmount) }}</td>
+              </tr>
+              <tr *ngIf="voucherData.modeOfPayment">
+                <td colspan="6" style="font-size: 12px; font-weight: 600; color: #222;">Mode of Payment: {{
+                  voucherData.modeOfPayment?.trim() }}</td>
+              </tr>
+              <tr>
+                <td colspan="6" style="font-size: 12px; font-weight: 600; color: #222;">Rupees : {{
+                  voucherData.rupees?.trim() }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Signature + Footer: always pinned to the end of the page -->
+        <div class="sig-footer-page">
+          <!-- Signature Section -->
+          <div
+            class="grid grid-cols-4 gap-6! px-4! py-2.5! mb-4! items-end bg-white border border-[#e2e8f0] rounded-md">
+            <div class="flex flex-col justify-end items-center text-center">
+              <div class="min-h-[28px] flex flex-col justify-end items-center w-full">
+                <span class="text-[12px]">{{ voucherData.createdBy?.trim() || '-' }}</span>
+              </div>
+              <div class="w-4/5 h-px bg-[#333] my-1!"></div>
+              <div class="text-[12px] font-semibold text-[#222]">Prepared By</div>
+            </div>
+
+            <div class="flex flex-col justify-end items-center text-center">
+              <div class="min-h-[28px] flex flex-col justify-end items-center w-full"></div>
+              <div class="w-4/5 h-px bg-[#333] my-1!"></div>
+              <div class="text-[12px] font-semibold text-[#222]">Checked By</div>
+            </div>
+
+            <div class="flex flex-col justify-end items-center text-center">
+              <div class="min-h-[28px] flex flex-col justify-end items-center w-full"></div>
+              <div class="w-4/5 h-px bg-[#333] my-1!"></div>
+              <div class="text-[12px] font-semibold text-[#222]">Passed By</div>
+            </div>
+
+            <div class="flex flex-col justify-end items-center text-center">
+              <div class="min-h-[28px] flex flex-col justify-end items-center w-full"></div>
+              <div class="w-4/5 h-px bg-[#333] my-1!"></div>
+              <div class="text-[12px] font-semibold text-[#222]">Receiver's Signature</div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div
+            class="flex justify-end items-center px-3! py-2! text-[10px]! font-semibold text-black bg-white border border-[#e2e8f0] rounded-md!">
+            <div class="text-center!">This is a Computer Generated Document</div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</div>

@@ -1,0 +1,1495 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- Add Account Name Modal                                                     -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div *ngIf="showAccountNameModal" class="fixed inset-0 z-[9999] flex items-center justify-center">
+  <!-- Backdrop -->
+  <div
+    class="absolute inset-0 bg-black/40 backdrop-blur-sm"
+    (click)="onAccountNameModalClose()"
+  ></div>
+
+  <!-- Modal Panel -->
+  <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4 overflow-hidden">
+    <!-- Header -->
+    <div class="flex items-center justify-between px-5 py-3 bg-blue-600">
+      <h6 class="text-base font-semibold text-white flex items-center gap-2">
+        <i class="fa-solid fa-user-plus text-sm"></i>
+        Add Account Name
+      </h6>
+      <button
+        type="button"
+        (click)="onAccountNameModalClose()"
+        class="text-white/80 hover:text-white transition"
+      >
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="px-5 py-5 space-y-4">
+      <!-- Row 1: Account Head · Enter Account Name -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-semibold text-gray-600">Account Head</label>
+          <select
+            [(ngModel)]="accountNameModal.accountHeadName"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="accountNameModal.accountHeadId = accountHeadIdMap.get($event) || 0"
+            class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">--SELECT--</option>
+            <option *ngFor="let opt of accountHeadOptions" [value]="opt.value">
+              {{ opt.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-semibold text-gray-600">
+            Enter Account Name <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            [(ngModel)]="accountNameModal.accountName"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Enter account name"
+            class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400"
+          />
+        </div>
+      </div>
+
+      <!-- Row 2: Account Group · Account Sub Group · Is Primary -->
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 items-end">
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-semibold text-gray-600">Account Group</label>
+          <select
+            [(ngModel)]="accountNameModal.accountGroupName"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="accountNameModal.accountGroupId = accountGroupIdMap.get($event) || 0"
+            class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">--SELECT--</option>
+            <option *ngFor="let opt of accountGroupOptions" [value]="opt.value">
+              {{ opt.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label class="text-sm font-semibold text-gray-600">Account Sub Group</label>
+          <input
+            type="text"
+            [(ngModel)]="accountNameModal.accountSubGroup"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Enter sub group"
+            class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400"
+          />
+        </div>
+
+        <div class="flex items-center gap-2 pb-2">
+          <input
+            type="checkbox"
+            id="offIsPrimary"
+            [(ngModel)]="accountNameModal.isPrimary"
+            [ngModelOptions]="{ standalone: true }"
+            class="w-4 h-4 accent-blue-600 cursor-pointer"
+          />
+          <label
+            for="offIsPrimary"
+            class="text-sm font-semibold text-gray-700 cursor-pointer select-none"
+          >
+            Is Primary
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="flex items-center justify-end gap-3 px-5 py-4 border-t border-gray-100 bg-gray-50">
+      <button
+        type="button"
+        (click)="onAccountNameModalClose()"
+        class="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-300 rounded-lg hover:bg-gray-100 transition border-full"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        [disabled]="isAccountNameSaving"
+        (click)="onAccountNameModalSave()"
+        class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 border-full transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <i *ngIf="!isAccountNameSaving" class="fa-solid fa-floppy-disk text-sm"></i>
+        <i *ngIf="isAccountNameSaving" class="fa-solid fa-spinner fa-spin text-sm"></i>
+        {{ isAccountNameSaving ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- /Add Account Name Modal -->
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="voucherForm">
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- ROW 1 — Company · Voc No · Voc Type · Entry Date                      -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="Company"
+        type="dropdown"
+        formControlName="company"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="companyOptions"
+        [searchable]="true"
+        [disabled]="isCompanyFieldDisabled"
+        [showRequired]="fieldValidationErrors['company']"
+        [validation]="!!validationErrors['company']"
+        [validationError]="validationErrors['company']"
+        (valueChange)="onCompanyChange($event)"
+      ></app-form-input>
+
+      <app-form-input
+        label="Voc No"
+        type="text"
+        formControlName="vocNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Voc Type"
+        type="dropdown"
+        formControlName="vocType"
+        [required]="true"
+        [options]="vocTypeOptions"
+        [disabled]="isViewMode"
+        [showRequired]="fieldValidationErrors['vocType']"
+        [validation]="!!validationErrors['vocType']"
+        [validationError]="validationErrors['vocType']"
+        (valueChange)="clearFieldError('vocType')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Entry Date"
+        type="date"
+        formControlName="entryDate"
+        [required]="true"
+        [max]="maxDate"
+        [disabled]="isViewMode"
+        [showRequired]="fieldValidationErrors['entryDate']"
+        [validation]="!!validationErrors['entryDate']"
+        [validationError]="validationErrors['entryDate']"
+        (valueChange)="clearFieldError('entryDate')"
+      ></app-form-input>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- ROW 2 — Financial Year · Account Type · Account Name                  -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="Financial Year"
+        type="dropdown"
+        formControlName="financialYear"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="financialYearOptions"
+        [disabled]="isViewMode"
+        [showRequired]="fieldValidationErrors['financialYear']"
+        [validation]="!!validationErrors['financialYear']"
+        [validationError]="validationErrors['financialYear']"
+        (valueChange)="onFinancialYearChange($event)"
+      ></app-form-input>
+
+      <!-- <app-form-input
+        label="Account Type"
+        type="dropdown"
+        formControlName="accountType"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="accountTypeOptions"
+        [disabled]="isSupplierPendingFieldDisabled"
+        [showRequired]="fieldValidationErrors['accountType']"
+        [validation]="!!validationErrors['accountType']"
+        [validationError]="validationErrors['accountType']"
+        (valueChange)="onAccountTypeChange($event)"
+      ></app-form-input> -->
+      <app-form-input
+        label="Account Type"
+        type="dropdown"
+        formControlName="accountType"
+        placeholder="--Select--"
+        [required]="!isSuPayFor"
+        [options]="accountTypeOptions"
+        [disabled]="isSupplierPendingFieldDisabled || isSuPayFor"
+        [showRequired]="fieldValidationErrors['accountType']"
+        [validation]="!!validationErrors['accountType']"
+        [validationError]="validationErrors['accountType']"
+        (valueChange)="onAccountTypeChange($event)"
+      ></app-form-input>
+
+      <!-- Account Name with + / - buttons -->
+      <div class="flex flex-col">
+        <label class="text-sm font-semibold text-gray-600 mb-1">
+          Account Name <span class="text-red-500">*</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <div class="flex-1">
+            <!-- <app-form-input
+              type="dropdown"
+              formControlName="accountName"
+              placeholder="--Select--"
+              [options]="accountNameOptions"
+              [searchable]="true"
+              [disabled]="isSupplierPendingFieldDisabled || !voucherForm.get('accountType')?.value"
+              [showRequired]="fieldValidationErrors['accountName']"
+              [validation]="!!validationErrors['accountName']"
+              [validationError]="validationErrors['accountName']"
+              (valueChange)="onAccountNameChange($event)"
+            ></app-form-input> -->
+            <app-form-input
+              type="dropdown"
+              formControlName="accountName"
+              placeholder="--Select--"
+              [required]="!isSuPayFor"
+              [options]="accountNameOptions"
+              [searchable]="true"
+              [disabled]="
+                isSupplierPendingFieldDisabled ||
+                isSuPayFor ||
+                !voucherForm.get('accountType')?.value
+              "
+              [showRequired]="fieldValidationErrors['accountName']"
+              [validation]="!!validationErrors['accountName']"
+              [validationError]="validationErrors['accountName']"
+              (valueChange)="onAccountNameChange($event)"
+            ></app-form-input>
+          </div>
+
+          <button
+            type="button"
+            [disabled]="
+              !isAccountNameAddAllowed ||
+              isViewMode ||
+              isFromSupplierPending ||
+              isFromSubContractorPending
+            "
+            (click)="onAddAccountName()"
+            class="px-3 py-2 bg-blue-600 text-white text-sm font-bold rounded hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center"
+            title="Add new Account Name"
+          >
+            +
+          </button>
+
+          <button
+            type="button"
+            [disabled]="
+              !voucherForm.get('accountName')?.value ||
+              isViewMode ||
+              isFromSupplierPending ||
+              isFromSubContractorPending
+            "
+            (click)="onClearAccountName()"
+            class="px-3 py-2 bg-red-500 text-white text-sm font-bold rounded hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center"
+            title="Delete selected Account Name"
+          >
+            −
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- ROW 3 — Mode · Paid By · Amount · Name Through                        -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="Mode"
+        type="dropdown"
+        formControlName="mode"
+        [required]="true"
+        [options]="modeOptions"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Paid By"
+        type="dropdown"
+        formControlName="paidBy"
+        [options]="paidByOptions"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <!-- Amount -->
+      <div class="flex flex-col">
+        <label class="text-sm font-semibold text-gray-600 mb-1">
+          Amount <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          inputmode="decimal"
+          formControlName="amount"
+          placeholder="0.00"
+          [readonly]="isFromSupplierPending || isFromSubContractorPending"
+          (focus)="onAmountFocus($event)"
+          (input)="onAmountInput($event)"
+          (blur)="onAmountBlur($event)"
+          (keydown)="blockNonNumeric($event)"
+          [class.border-red-400]="fieldValidationErrors['amount']"
+          [class.bg-gray-100]="isViewMode || isFromSupplierPending || isFromSubContractorPending"
+          [class.cursor-not-allowed]="
+            isViewMode || isFromSupplierPending || isFromSubContractorPending
+          "
+          class="px-2 py-2 text-sm text-right border border-gray-300 rounded placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        />
+        <span *ngIf="validationErrors['amount']" class="text-xs! text-red-500 mt-0.5">
+          {{ validationErrors['amount'] }}
+        </span>
+      </div>
+
+      <!-- Name Through -->
+      <app-form-input
+        label="Name Through"
+        type="text"
+        formControlName="nameThrough"
+        placeholder="Derived from Account Name / Sub Contractor"
+        [disabled]="isViewMode"
+      ></app-form-input>
+    </div>
+
+    <!-- Paid To -->
+    <div *ngIf="isSuPayFor" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="Paid To"
+        type="dropdown"
+        formControlName="paidTo"
+        placeholder="--Select--"
+        [required]="false"
+        [options]="paidToOptions"
+        [disabled]="isViewMode"
+        (valueChange)="clearFieldError('paidTo')"
+      ></app-form-input>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════ -->
+    <!-- Cheque Section                                                         -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div
+      *ngIf="isChequeMode"
+      class="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_0.5fr] gap-4 mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg"
+    >
+      <app-form-input
+        label="Cheque No"
+        type="text"
+        formControlName="chequeNo"
+        placeholder="Enter cheque number"
+        [required]="true"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Cheque Date"
+        type="date"
+        formControlName="chequeDate"
+        [required]="true"
+        [max]="maxDate"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Bank Name"
+        type="dropdown"
+        formControlName="bankName"
+        placeholder="--Select Bank--"
+        [required]="true"
+        [options]="bankOptions"
+        [searchable]="true"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <div class="flex flex-col items-start justify-end">
+        <div class="flex items-center pb-2 gap-1">
+          <input
+            type="checkbox"
+            formControlName="acPayee"
+            [attr.disabled]="isViewMode ? true : null"
+            class="w-4 h-4 accent-blue-600 cursor-pointer"
+          />
+          <span class="text-sm font-medium text-gray-700">A/C Payee</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- Payment Type Tabs                                                      -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div class="border-b border-gray-200 mb-4">
+      <nav class="flex -mb-px">
+        <button
+          type="button"
+          (click)="activePaymentTab = 'direct'"
+          [disabled]="lockedTab === 'projectwise'"
+          class="flex-1 text-center py-2.5 border-b-2 text-sm font-medium transition"
+          [ngClass]="
+            activePaymentTab === 'direct'
+              ? 'border-blue-600 text-blue-600 font-semibold'
+              : lockedTab === 'projectwise'
+                ? 'border-transparent text-gray-300 cursor-not-allowed'
+                : 'border-transparent text-gray-600 hover:text-gray-700 hover:border-gray-300'
+          "
+        >
+          <i class="fa-solid fa-building mr-1.5"></i>
+          Direct Payment / Office
+        </button>
+
+        <button
+          type="button"
+          (click)="activePaymentTab = 'projectwise'"
+          [disabled]="lockedTab === 'direct'"
+          class="flex-1 text-center py-2.5 border-b-2 text-sm font-medium transition"
+          [ngClass]="
+            activePaymentTab === 'projectwise'
+              ? 'border-blue-600 text-blue-600 font-semibold'
+              : lockedTab === 'direct'
+                ? 'border-transparent text-gray-300 cursor-not-allowed'
+                : 'border-transparent text-gray-600 hover:text-gray-700 hover:border-gray-300'
+          "
+        >
+          <i class="fa-solid fa-diagram-project mr-1.5"></i>
+          Project Wise Payment
+        </button>
+      </nav>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- Tab Content                                                            -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div *ngIf="activePaymentTab === 'direct'" class="mb-4">
+      <div class="flex flex-row items-start justify-between gap-4">
+        <!-- Remarks -->
+        <div class="flex flex-col w-2/4">
+          <label class="text-sm font-semibold text-gray-600 mb-1 block">Remarks</label>
+          <textarea
+            rows="4"
+            formControlName="remarks"
+            placeholder="Enter remarks / narration for this office voucher"
+            [class.bg-gray-100]="isViewMode"
+            [class.cursor-not-allowed]="isViewMode"
+            [class.resize-none]="isViewMode"
+            class="w-full px-3 py-2 text-sm text-gray-700 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+          ></textarea>
+        </div>
+
+        <!-- Pay For -->
+        <div class="flex flex-col w-1/4">
+          <app-form-input
+            label="Pay For"
+            type="dropdown"
+            [uppercase]="true"
+            formControlName="payFor"
+            placeholder="--Select--"
+            [required]="true"
+            [options]="payForOptions"
+            [disabled]="isViewMode"
+            [showRequired]="fieldValidationErrors['payFor']"
+            [validation]="!!validationErrors['payFor']"
+            [validationError]="validationErrors['payFor']"
+            (valueChange)="clearFieldError('payFor')"
+          ></app-form-input>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- Project Wise Payment Tab                                               -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div *ngIf="activePaymentTab === 'projectwise'" class="mb-6">
+      <!-- ── Supplier Payment Pending Bill Selection Table ─────────────────── -->
+      <div *ngIf="isFromSupplierPending && supplierPendingRows.length > 0" class="mb-4">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-sm font-semibold text-gray-700">Select Bills to Pay</span>
+          <span class="ml-auto text-xs! text-gray-500">
+            {{ supplierSelectedCount }} of {{ supplierPendingRows.length }} selected
+          </span>
+        </div>
+
+        <div class="overflow-x-auto border border-gray-300 rounded-lg">
+          <table class="w-full border-collapse text-xs!">
+            <thead class="bg-blue-600 text-white">
+              <tr>
+                <th class="px-2 py-2.5 border border-blue-500 text-center w-10">S.No</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[90px]">Bill No</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[90px]">Order No</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-center w-14">
+                  <input
+                    type="checkbox"
+                    [checked]="isAllSupplierRowsSelected"
+                    [indeterminate]="isSomeSupplierRowsSelected"
+                    (change)="toggleAllSupplierRows()"
+                    [disabled]="isViewMode"
+                    class="w-4 h-4 accent-blue-600 cursor-pointer"
+                  />
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[90px]">
+                  Invoice No
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-center min-w-[90px]">
+                  Bill Date
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[120px]">
+                  Site Name
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  Net Amount
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[80px]">Paid Amt</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  Balance Amt
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">Req Amt</th>
+                <!-- ← NEW -->
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[100px]">Amount</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right w-20">TDS %</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  TDS Amount
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  Net Amount
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let row of supplierPendingRows; let i = index"
+                [class.bg-blue-50]="row.selected"
+                class="transition-colors hover:bg-gray-50"
+              >
+                <td class="px-2 py-2 border text-center text-gray-600 font-medium">{{ i + 1 }}</td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.billNo || '—' }}</td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.orderNo || '—' }}</td>
+                <td class="px-2 py-2 border text-center">
+                  <input
+                    type="checkbox"
+                    [ngModel]="row.selected"
+                    [ngModelOptions]="{ standalone: true }"
+                    [disabled]="isViewMode"
+                    (ngModelChange)="row.selected = $event; onSupplierRowSelect(row)"
+                    class="w-4 h-4 accent-blue-600 cursor-pointer"
+                  />
+                </td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.invoiceNo || '—' }}</td>
+                <td class="px-2 py-2 border text-center text-gray-700">
+                  {{ formatDate(row.billDate) }}
+                </td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.siteName || '—' }}</td>
+                <td class="px-2 py-2 border text-right text-gray-700">
+                  {{ formatIndian(row.netAmount) }}
+                </td>
+                <td class="px-2 py-2 border text-right text-gray-600">
+                  {{ formatIndian(row.paidAmt) }}
+                </td>
+                <td
+                  class="px-2 py-2 border text-right font-semibold"
+                  [class.text-orange-600]="row.balanceAmt > 0"
+                  [class.text-gray-400]="row.balanceAmt <= 0"
+                >
+                  {{ formatIndian(row.balanceAmt) }}
+                </td>
+                <!-- ← NEW Req Amt column -->
+                <td class="px-2 py-2 border text-right font-semibold text-blue-700">
+                  {{ formatIndian(row.reqAmt) }}
+                </td>
+                <td class="px-2 py-2 border">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [value]="row.amount || ''"
+                    [attr.readonly]="isViewMode || !row.selected ? true : null"
+                    placeholder="0.00"
+                    (focus)="$any($event.target).select()"
+                    (keydown)="blockNonNumeric($event)"
+                    (input)="onSupplierRowAmountChange(row, $any($event.target).value)"
+                    (blur)="onSupplierRowAmountBlur(row, $event)"
+                    class="w-full px-1.5 py-1 text-right border border-gray-300 rounded text-xs! focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    [class.bg-gray-100]="isViewMode || !row.selected"
+                    [class.cursor-not-allowed]="isViewMode || !row.selected"
+                  />
+                </td>
+                <td class="px-2 py-2 border">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [value]="row.tdsPercent || ''"
+                    [attr.readonly]="
+                      isViewMode || isFromSupplierPending || !row.selected ? true : null
+                    "
+                    placeholder="0.00"
+                    (focus)="$any($event.target).select()"
+                    (keydown)="blockNonNumeric($event)"
+                    (input)="onSupplierRowTdsChange(row, $any($event.target).value)"
+                    (blur)="onSupplierRowTdsBlur(row, $event)"
+                    class="w-full px-1.5 py-1 text-right border border-gray-300 rounded text-xs! focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    [class.bg-gray-100]="isViewMode || isFromSupplierPending || !row.selected"
+                    [class.cursor-not-allowed]="
+                      isViewMode || isFromSupplierPending || !row.selected
+                    "
+                  />
+                </td>
+                <td class="px-2 py-2 border text-right text-gray-700">
+                  {{ formatIndian(row.tdsAmount) }}
+                </td>
+                <td class="px-2 py-2 border text-right font-semibold text-green-700">
+                  {{ formatIndian(row.rowNetAmount) }}
+                </td>
+              </tr>
+
+              <!-- Empty state -->
+              <tr *ngIf="supplierPendingRows.length === 0">
+                <td colspan="15" class="px-4 py-10 text-center text-gray-500 text-sm">
+                  No supplier payment bills found.
+                </td>
+              </tr>
+
+              <!-- Totals row -->
+              <tr
+                *ngIf="supplierPendingRows.length > 0"
+                class="bg-blue-50 font-semibold text-xs! border-t-2 border-blue-300"
+              >
+                <td colspan="11" class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  SELECTED TOTALS
+                </td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(supplierSelectedTotal) }}
+                </td>
+                <td class="px-3 py-2.5 border"></td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(supplierSelectedTds) }}
+                </td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(supplierSelectedNet) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── SubContractor Payment Pending Bill Selection Table ─────────────── -->
+      <div *ngIf="isFromSubContractorPending && subContractorPendingRows.length > 0" class="mb-4">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-sm font-semibold text-gray-700">Select Bills to Pay</span>
+          <span class="ml-auto text-xs! text-gray-500">
+            {{ subContractorSelectedCount }} of {{ subContractorPendingRows.length }} selected
+          </span>
+        </div>
+
+        <div class="overflow-x-auto border border-gray-300 rounded-lg">
+          <table class="w-full border-collapse text-xs!">
+            <thead class="bg-blue-600 text-white">
+              <tr>
+                <th class="px-2 py-2.5 border border-blue-500 text-center w-10">S.No</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[90px]">Bill No</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-center w-14">
+                  <input
+                    type="checkbox"
+                    [checked]="isAllSubContractorRowsSelected"
+                    [indeterminate]="isSomeSubContractorRowsSelected"
+                    (change)="toggleAllSubContractorRows()"
+                    [disabled]="isViewMode"
+                    class="w-4 h-4 accent-blue-600 cursor-pointer"
+                  />
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[90px]">
+                  Invoice No
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-center min-w-[90px]">
+                  Bill Date
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[120px]">
+                  Site Name
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  Net Amount
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[80px]">Paid Amt</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  Balance Amt
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">Req Amt</th>
+                <!-- ← NEW -->
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[100px]">Amount</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right w-20">TDS %</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  TDS Amount
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  Net Amount
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let row of subContractorPendingRows; let i = index"
+                [class.bg-blue-50]="row.selected"
+                class="transition-colors hover:bg-gray-50"
+              >
+                <td class="px-2 py-2 border text-center text-gray-600 font-medium">{{ i + 1 }}</td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.billNo || '—' }}</td>
+                <td class="px-2 py-2 border text-center">
+                  <input
+                    type="checkbox"
+                    [ngModel]="row.selected"
+                    [ngModelOptions]="{ standalone: true }"
+                    [disabled]="isViewMode"
+                    (ngModelChange)="row.selected = $event; onSubContractorRowSelect(row)"
+                    class="w-4 h-4 accent-blue-600 cursor-pointer"
+                  />
+                </td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.clientBillNo || '—' }}</td>
+                <td class="px-2 py-2 border text-center text-gray-700">{{ row.dcDate || '—' }}</td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.siteName || '—' }}</td>
+                <td class="px-2 py-2 border text-right text-gray-700">
+                  {{ formatIndian(row.netAmount) }}
+                </td>
+                <td class="px-2 py-2 border text-right text-gray-600">
+                  {{ formatIndian(row.paidAmt) }}
+                </td>
+                <td
+                  class="px-2 py-2 border text-right font-semibold"
+                  [class.text-orange-600]="row.balanceAmt > 0"
+                  [class.text-gray-400]="row.balanceAmt <= 0"
+                >
+                  {{ formatIndian(row.balanceAmt) }}
+                </td>
+                <!-- ← NEW Req Amt column -->
+                <td class="px-2 py-2 border text-right font-semibold text-blue-700">
+                  {{ formatIndian(row.reqAmt) }}
+                </td>
+                <td class="px-2 py-2 border">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [value]="row.amount || ''"
+                    [attr.readonly]="isViewMode || !row.selected ? true : null"
+                    placeholder="0.00"
+                    (focus)="$any($event.target).select()"
+                    (keydown)="blockNonNumeric($event)"
+                    (input)="onSubContractorRowAmountChange(row, $any($event.target).value)"
+                    (blur)="onSubContractorRowAmountBlur(row, $event)"
+                    class="w-full px-1.5 py-1 text-right border border-gray-300 rounded text-xs! focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    [class.bg-gray-100]="isViewMode || !row.selected"
+                    [class.cursor-not-allowed]="isViewMode || !row.selected"
+                  />
+                </td>
+                <td class="px-2 py-2 border">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [value]="row.tdsPercent || ''"
+                    [attr.readonly]="
+                      isViewMode || isFromSubContractorPending || !row.selected ? true : null
+                    "
+                    placeholder="0.00"
+                    (focus)="$any($event.target).select()"
+                    (keydown)="blockNonNumeric($event)"
+                    (input)="onSubContractorRowTdsChange(row, $any($event.target).value)"
+                    (blur)="onSubContractorRowTdsBlur(row, $event)"
+                    class="w-full px-1.5 py-1 text-right border border-gray-300 rounded text-xs! focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    [class.bg-gray-100]="isViewMode || isFromSubContractorPending || !row.selected"
+                    [class.cursor-not-allowed]="
+                      isViewMode || isFromSubContractorPending || !row.selected
+                    "
+                  />
+                </td>
+                <td class="px-2 py-2 border text-right text-gray-700">
+                  {{ formatIndian(row.tdsAmount) }}
+                </td>
+                <td class="px-2 py-2 border text-right font-semibold text-green-700">
+                  {{ formatIndian(row.rowNetAmount) }}
+                </td>
+              </tr>
+
+              <!-- Empty state -->
+              <tr *ngIf="subContractorPendingRows.length === 0">
+                <td colspan="14" class="px-4 py-10 text-center text-gray-500 text-sm">
+                  No subcontractor payment bills found.
+                </td>
+              </tr>
+
+              <!-- Totals row -->
+              <tr
+                *ngIf="subContractorPendingRows.length > 0"
+                class="bg-blue-50 font-semibold text-xs! border-t-2 border-blue-300"
+              >
+                <td colspan="10" class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  SELECTED TOTALS
+                </td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(subContractorSelectedTotal) }}
+                </td>
+                <td class="px-3 py-2.5 border"></td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(subContractorSelectedTds) }}
+                </td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(subContractorSelectedNet) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Advance Direct SubContractor Table ────────────────────────────────── -->
+      <div *ngIf="isFromAdvDirectSubCon && advDirectSubConRows.length > 0" class="mb-4">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-sm font-semibold text-gray-700"
+            >Advance Payment — Subcontractor (Direct)</span
+          >
+          <span class="ml-auto text-xs! text-gray-500">
+            {{ advDirectSubConRows.length }} row(s)
+          </span>
+        </div>
+
+        <div class="overflow-x-auto border border-gray-300">
+          <table class="w-full border-collapse text-xs!">
+            <thead class="bg-blue-600 text-white">
+              <tr>
+                <th class="px-2 py-2.5 border border-blue-500 text-center w-10">S.No</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[130px]">Project</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[130px]">
+                  Site Name
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[100px]">
+                  Payment Type
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[100px]">Amount</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right w-20">TDS (%)</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  TDS Amount
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[92px]">
+                  Net Amount
+                </th>
+                <!-- <th *ngIf="!isViewMode" class="px-2 py-2.5 border border-blue-500 text-center w-16">
+                  Action
+                </th> -->
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let row of advDirectSubConRows; let i = index"
+                class="transition-colors hover:bg-gray-50"
+              >
+                <td class="px-2 py-2 border text-center text-gray-600 font-medium">{{ i + 1 }}</td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.projectName || '—' }}</td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.siteName || '—' }}</td>
+                <td class="px-2 py-2 border text-gray-700">
+                  {{ row.payTypeName || row.payType || '—' }}
+                </td>
+                <!-- Amount — editable -->
+                <td class="px-2 py-2 border">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [value]="row.amount || ''"
+                    [attr.readonly]="isViewMode ? true : null"
+                    placeholder="0.00"
+                    (focus)="$any($event.target).select()"
+                    (keydown)="blockNonNumeric($event)"
+                    (input)="onAdvDirectSubConAmountChange(row, $any($event.target).value)"
+                    (blur)="onAdvDirectSubConAmountBlur(row, $event)"
+                    class="w-full px-1.5 py-1 text-right border border-gray-300 rounded text-xs! focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    [class.bg-gray-100]="isViewMode"
+                    [class.cursor-not-allowed]="isViewMode"
+                  />
+                </td>
+
+                <!-- TDS % — editable -->
+                <td class="px-2 py-2 border">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [value]="row.tdsPercent || ''"
+                    [attr.readonly]="isViewMode ? true : null"
+                    placeholder="0.00"
+                    (focus)="$any($event.target).select()"
+                    (keydown)="blockNonNumeric($event)"
+                    (input)="onAdvDirectSubConTdsChange(row, $any($event.target).value)"
+                    (blur)="onAdvDirectSubConTdsBlur(row, $event)"
+                    class="w-full px-1.5 py-1 text-right border border-gray-300 rounded text-xs! focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    [class.bg-gray-100]="isViewMode"
+                    [class.cursor-not-allowed]="isViewMode"
+                  />
+                </td>
+                <td class="px-2 py-2 border text-right text-gray-700">
+                  {{ formatIndian(row.tdsAmount) }}
+                </td>
+                <td class="px-2 py-2 border text-right font-semibold text-green-700">
+                  {{ formatIndian(row.netAmount) }}
+                </td>
+                <!-- <td *ngIf="!isViewMode" class="px-2 py-2 border text-center">
+                  <button
+                    type="button"
+                    (click)="removeAdvDirectSubConRow(row.id)"
+                    class="text-red-500 hover:text-red-600 transition-colors p-1 rounded hover:bg-red-50"
+                    title="Remove Row"
+                  >
+                    <i class="fa-solid fa-trash-can text-sm!"></i>
+                  </button>
+                </td> -->
+              </tr>
+
+              <tr *ngIf="advDirectSubConRows.length === 0">
+                <td
+                  [colSpan]="isViewMode ? 8 : 9"
+                  class="px-4 py-10 text-center text-gray-500 text-sm"
+                >
+                  No advance direct subcontractor rows found.
+                </td>
+              </tr>
+
+              <tr
+                *ngIf="advDirectSubConRows.length > 0"
+                class="bg-blue-50 font-semibold text-xs! border-t-2 border-blue-300"
+              >
+                <td colspan="4" class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  TOTALS
+                </td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(advDirectSubConTotal) }}
+                </td>
+                <td class="px-3 py-2.5 border"></td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(advDirectSubConTotalTds) }}
+                </td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(advDirectSubConTotalNet) }}
+                </td>
+                <td *ngIf="!isViewMode" class="border"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Advance Requisition Pending Bill Selection Table ────────────────── -->
+      <div *ngIf="isFromAdvReqPayment && advReqPendingRows.length > 0" class="mb-4">
+        <div class="flex items-center gap-2 mb-2">
+          <span class="text-sm font-semibold text-gray-700">Select Bills to Pay</span>
+          <span class="ml-auto text-xs! text-gray-500">
+            {{ advReqSelectedCount }} of {{ advReqPendingRows.length }} selected
+          </span>
+        </div>
+
+        <div class="overflow-x-auto border border-gray-300 rounded-lg">
+          <table class="w-full border-collapse text-xs!">
+            <thead class="bg-blue-600 text-white">
+              <tr>
+                <th class="px-2 py-2.5 border border-blue-500 text-center w-10">S.No</th>
+                <!-- <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[90px]">Bill No</th> -->
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[150px]">Order No</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-center w-14">
+                  <input
+                    type="checkbox"
+                    [checked]="isAllAdvReqRowsSelected"
+                    [indeterminate]="isSomeAdvReqRowsSelected"
+                    (change)="toggleAllAdvReqRows()"
+                    [disabled]="isViewMode"
+                    class="w-4 h-4 accent-blue-600 cursor-pointer"
+                  />
+                </th>
+                <!-- <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[120px]">
+                  Project Name
+                </th> -->
+                <th class="px-2 py-2.5 border border-blue-500 text-left min-w-[120px]">
+                  Site Name
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  Net Amount
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  Balance Amt
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[100px]">Amount</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right w-20">TDS %</th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  TDS Amount
+                </th>
+                <th class="px-2 py-2.5 border border-blue-500 text-right min-w-[90px]">
+                  Net Amount
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let row of advReqPendingRows; let i = index"
+                [class.bg-blue-50]="row.selected"
+                class="transition-colors hover:bg-gray-50"
+              >
+                <td class="px-2 py-2 border text-center text-gray-600 font-medium">{{ i + 1 }}</td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.purchaseOrderNo || '—' }}</td>
+                <td class="px-2 py-2 border text-center">
+                  <input
+                    type="checkbox"
+                    [ngModel]="row.selected"
+                    [ngModelOptions]="{ standalone: true }"
+                    [disabled]="isViewMode"
+                    (ngModelChange)="row.selected = $event; onAdvReqPendingRowSelect(row)"
+                    class="w-4 h-4 accent-blue-600 cursor-pointer"
+                  />
+                </td>
+                <td class="px-2 py-2 border text-gray-700">{{ row.siteName || '—' }}</td>
+                <td class="px-2 py-2 border text-right text-gray-700">
+                  {{ formatIndian(row.netAmount) }}
+                </td>
+                <td
+                  class="px-2 py-2 border text-right font-semibold"
+                  [class.text-orange-600]="row.balanceAmt > 0"
+                  [class.text-gray-400]="row.balanceAmt <= 0"
+                >
+                  {{ formatIndian(row.balanceAmt) }}
+                </td>
+                <td class="px-2 py-2 border">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [value]="row.amount"
+                    [attr.readonly]="isViewMode || !row.selected ? true : null"
+                    placeholder="0.00"
+                    (focus)="$any($event.target).select()"
+                    (keydown)="blockNonNumeric($event)"
+                    (input)="onAdvReqPendingRowAmountChange(row, $any($event.target).value)"
+                    (blur)="onAdvReqPendingRowAmountBlur(row, $event)"
+                    class="w-full px-1.5 py-1 text-right border border-gray-300 rounded text-xs! focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    [class.bg-gray-100]="isViewMode || !row.selected"
+                    [class.cursor-not-allowed]="isViewMode || !row.selected"
+                  />
+                </td>
+                <td class="px-2 py-2 border">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [value]="row.tdsPercent"
+                    [attr.readonly]="isViewMode || !row.selected ? true : null"
+                    placeholder="0.00"
+                    (focus)="$any($event.target).select()"
+                    (keydown)="blockNonNumeric($event)"
+                    (input)="onAdvReqPendingRowTdsChange(row, $any($event.target).value)"
+                    (blur)="onAdvReqPendingRowTdsBlur(row, $event)"
+                    class="w-full px-1.5 py-1 text-right border border-gray-300 rounded text-xs! focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    [class.bg-gray-100]="isViewMode || !row.selected"
+                    [class.cursor-not-allowed]="isViewMode || !row.selected"
+                  />
+                </td>
+                <td class="px-2 py-2 border text-right text-gray-700">
+                  {{ formatIndian(row.tdsAmount) }}
+                </td>
+                <td class="px-2 py-2 border text-right font-semibold text-green-700">
+                  {{ formatIndian(row.rowNetAmount) }}
+                </td>
+              </tr>
+
+              <tr *ngIf="advReqPendingRows.length === 0">
+                <td colspan="11" class="px-4 py-10 text-center text-gray-500 text-sm">
+                  No advance requisition bills found.
+                </td>
+              </tr>
+
+              <tr
+                *ngIf="advReqPendingRows.length > 0"
+                class="bg-blue-50 font-semibold text-xs! border-t-2 border-blue-300"
+              >
+                <td colspan="6" class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  SELECTED TOTALS
+                </td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(advReqSelectedTotal) }}
+                </td>
+                <td class="px-3 py-2.5 border"></td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(advReqSelectedTds) }}
+                </td>
+                <td class="px-3 py-2.5 border text-right text-blue-700 font-bold">
+                  {{ formatIndian(advReqSelectedNet) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Normal Add New Row Form (hidden in pending flows and view mode) ── -->
+      <div
+        *ngIf="
+          !isFromSupplierPending &&
+          !isFromSubContractorPending &&
+          !isFromAdvReqPayment &&
+          !isViewMode &&
+          !isEditMode
+        "
+        class="bg-gray-50 p-4 rounded-lg mb-4"
+      >
+        <div
+          class="grid grid-cols-1 md:grid-cols-[1.5fr_1.5fr_1.2fr_0.9fr_0.8fr_0.8fr_0.8fr_0.6fr] gap-3 items-end"
+        >
+          <app-form-input
+            label="Project Name"
+            type="dropdown"
+            [(ngModel)]="newRow.projectName"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="--Select Project--"
+            [required]="true"
+            [options]="projectOptions"
+            [searchable]="true"
+            [showRequired]="newRowErrors['projectName']"
+            [validation]="!!newRowErrors['projectName']"
+            [validationError]="newRowErrors['projectName'] ? 'Required' : ''"
+            (valueChange)="onNewRowProjectChange($event)"
+          ></app-form-input>
+
+          <app-form-input
+            label="Site Name"
+            type="dropdown"
+            [(ngModel)]="newRow.siteName"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="--Select Site--"
+            [required]="true"
+            [options]="newRowSiteOptions"
+            [searchable]="true"
+            [disabled]="!newRow.projectName"
+            [showRequired]="newRowErrors['siteName']"
+            [validation]="!!newRowErrors['siteName']"
+            [validationError]="newRowErrors['siteName'] ? 'Required' : ''"
+            (valueChange)="onNewRowSiteChange($event)"
+          ></app-form-input>
+
+          <app-form-input
+            label="Payment Type"
+            type="dropdown"
+            [(ngModel)]="newRow.paymentType"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="--Select--"
+            [required]="true"
+            [options]="paymentTypeOptions"
+            [searchable]="false"
+            [showRequired]="newRowErrors['paymentType']"
+            [validation]="!!newRowErrors['paymentType']"
+            [validationError]="newRowErrors['paymentType'] ? 'Required' : ''"
+            (valueChange)="newRow.paymentType = $event; newRowErrors['paymentType'] = false"
+          ></app-form-input>
+
+          <app-form-input
+            label="Amount"
+            type="text"
+            [(ngModel)]="newRow.amount"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="0.00"
+            [required]="true"
+            [formatOnBlur]="true"
+            [clearZeroOnFocus]="true"
+            textAlign="right"
+            [showRequired]="newRowErrors['amount']"
+            [validation]="!!newRowErrors['amount']"
+            [validationError]="newRowErrors['amount'] ? 'Required' : ''"
+            (valueChange)="onNewRowAmountInput($event); newRowErrors['amount'] = false"
+            (keydownEvent)="blockNonNumeric($event)"
+          ></app-form-input>
+
+          <app-form-input
+            label="TDS %"
+            type="text"
+            [(ngModel)]="newRow.tdsPercent"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="0.00"
+            [formatOnBlur]="true"
+            [clearZeroOnFocus]="true"
+            textAlign="right"
+            (valueChange)="onNewRowTdsInput($event)"
+            (keydownEvent)="blockNonNumeric($event)"
+          ></app-form-input>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">TDS Amt</label>
+            <input
+              type="text"
+              class="w-full px-2 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-0 text-right text-gray-600 font-medium text-sm"
+              [value]="formatIndian(newRow.tdsAmount)"
+              readonly
+            />
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Net Amt</label>
+            <input
+              type="text"
+              class="w-full px-2 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-0 text-right text-gray-600 font-medium text-sm"
+              [value]="formatIndian(newRow.netAmount)"
+              readonly
+            />
+          </div>
+
+          <div class="flex items-end gap-2">
+            <button
+              type="button"
+              (click)="addProjectWiseRow()"
+              class="w-auto px-3 py-2.5 text-sm! bg-blue-600 text-white hover:bg-blue-700 transition font-medium border-five"
+              title="Add Row"
+            >
+              <i class="fa-solid fa-plus"></i>
+            </button>
+            <button
+              type="button"
+              (click)="clearNewRow()"
+              class="w-auto px-3 py-2.5 text-sm! bg-red-500 text-white hover:bg-red-600 transition font-medium border-five"
+              title="Clear Fields"
+            >
+              <i class="fa-solid fa-eraser"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Project Wise Rows Table (normal / edit / view flows) ──── -->
+      <div
+        *ngIf="!isFromSupplierPending && !isFromSubContractorPending && !isFromAdvReqPayment"
+        class="overflow-x-auto border border-gray-300 rounded-lg"
+      >
+        <table class="w-full border-collapse text-xs!">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              <th class="px-3 py-2 border text-center w-10">S.No</th>
+              <th class="px-3 py-2 border text-left min-w-36">Project Name</th>
+              <th class="px-3 py-2 border text-left min-w-36">Site Name</th>
+              <th class="px-3 py-2 border text-left min-w-28">Payment Type</th>
+              <th class="px-3 py-2 border text-right w-28">Amount</th>
+              <th class="px-3 py-2 border text-right w-20">TDS %</th>
+              <th class="px-3 py-2 border text-right w-28">TDS Amount</th>
+              <th class="px-3 py-2 border text-right w-28">Net Amount</th>
+              <th *ngIf="!isViewMode" class="px-3 py-2 border text-center w-20">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of projectWiseRows; let i = index" class="hover:bg-gray-50">
+              <td class="px-2 py-1.5 border text-center text-gray-700">{{ i + 1 }}</td>
+              <td class="px-3 py-1.5 border text-gray-700">{{ row.projectName }}</td>
+              <td class="px-3 py-1.5 border text-gray-700">{{ row.siteName }}</td>
+              <td class="px-3 py-1.5 border text-gray-700">
+                {{ row.paymentTypeName || row.paymentType }}
+              </td>
+              <td class="px-1 py-1 border">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  [value]="row.amount"
+                  [attr.readonly]="isViewMode ? true : null"
+                  placeholder="0.00"
+                  (focus)="$any($event.target).select()"
+                  (keydown)="blockNonNumeric($event)"
+                  (input)="onAdvReqRowAmountChange(row, $any($event.target).value)"
+                  (blur)="onAdvReqRowAmountBlur(row, $event)"
+                  class="w-full px-2 py-1 text-right text-xs! border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  [class.bg-gray-100]="isViewMode"
+                  [class.cursor-not-allowed]="isViewMode"
+                />
+              </td>
+              <td class="px-1 py-1 border">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  [value]="row.tdsPercent"
+                  [attr.readonly]="isViewMode ? true : null"
+                  placeholder="0.00"
+                  (focus)="$any($event.target).select()"
+                  (keydown)="blockNonNumeric($event)"
+                  (input)="onAdvReqRowTdsChange(row, $any($event.target).value)"
+                  (blur)="onAdvReqRowTdsBlur(row, $event)"
+                  class="w-full px-2 py-1 text-right text-xs! border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  [class.bg-gray-100]="isViewMode"
+                  [class.cursor-not-allowed]="isViewMode"
+                />
+              </td>
+              <td class="px-3 py-1.5 border text-right text-gray-700">
+                {{ formatIndian(row.tdsAmount) }}
+              </td>
+              <td class="px-3 py-1.5 border text-right font-semibold text-gray-700">
+                {{ formatIndian(row.netAmount) }}
+              </td>
+              <td *ngIf="!isViewMode" class="px-3 py-1.5 border text-center">
+                <button
+                  type="button"
+                  (click)="removeProjectWiseRow(row.id)"
+                  class="text-red-500 hover:text-red-600 transition-colors p-1 rounded hover:bg-red-50"
+                  title="Remove Row"
+                >
+                  <i class="fa-solid fa-trash-can text-sm!"></i>
+                </button>
+              </td>
+            </tr>
+
+            <tr *ngIf="projectWiseRows.length === 0">
+              <td
+                [colSpan]="isViewMode ? 8 : 9"
+                class="px-4 py-12 text-center text-gray-500 text-sm"
+              >
+                No project wise payment rows added yet.<br />
+                <span class="text-xs!">Use the form above to add rows.</span>
+              </td>
+            </tr>
+
+            <tr *ngIf="projectWiseRows.length > 0" class="bg-blue-50 font-semibold text-xs!">
+              <td colspan="4" class="px-3 py-2 border text-right text-blue-700">TOTALS</td>
+              <td class="px-3 py-2 border text-right text-blue-700">
+                {{ formatIndian(totalProjectAmount) }}
+              </td>
+              <td class="px-3 py-2 border"></td>
+              <td class="px-3 py-2 border text-right text-blue-700">
+                {{ formatIndian(totalProjectTds) }}
+              </td>
+              <td class="px-3 py-2 border text-right text-blue-700">
+                {{ formatIndian(totalProjectNet) }}
+              </td>
+              <td *ngIf="!isViewMode" class="border"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Remarks + Pay For -->
+      <div class="flex flex-row items-start justify-between w-full gap-4">
+        <div class="flex flex-col mt-4 w-2/4">
+          <label class="text-sm font-semibold text-gray-600 mb-1">Remarks</label>
+          <textarea
+            rows="3"
+            formControlName="remarks"
+            placeholder="Enter remarks / narration for this office voucher"
+            [class.bg-gray-100]="isViewMode"
+            [class.cursor-not-allowed]="isViewMode"
+            [class.resize-none]="isViewMode"
+            class="w-full px-3 py-2 text-sm text-gray-700 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-col mt-4 w-1/4">
+          <app-form-input
+            label="Pay For"
+            type="dropdown"
+            class="w-full"
+            [uppercase]="true"
+            formControlName="payFor"
+            placeholder="--Select--"
+            [required]="true"
+            [options]="payForOptions"
+            [disabled]="isSupplierPendingFieldDisabled"
+            [showRequired]="fieldValidationErrors['payFor']"
+            [validation]="!!validationErrors['payFor']"
+            [validationError]="validationErrors['payFor']"
+            (valueChange)="clearFieldError('payFor')"
+          ></app-form-input>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- Action Buttons                                                         -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div class="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="px-4 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+          (click)="onExit()"
+        >
+          <i
+            class="fa-solid"
+            [ngClass]="isViewMode || isVerifyMode || isApproveMode ? 'fa-times' : 'fa-arrow-left'"
+          ></i>
+          {{ isViewMode || isVerifyMode || isApproveMode ? 'Exit' : 'Back' }}
+        </button>
+
+        <button
+          *ngIf="
+            !isViewMode &&
+            !isEditMode &&
+            !isVerifyMode &&
+            !isApproveMode &&
+            !isFromSupplierPending &&
+            !isFromSubContractorPending
+          "
+          type="button"
+          class="px-4 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+          (click)="onClearClick()"
+        >
+          <i class="fa-solid fa-eraser"></i> Clear
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          *ngIf="!isViewMode && !isEditMode && !isVerifyMode && !isApproveMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onSave()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Saving...' : 'Save' }}
+        </button>
+
+        <button
+          *ngIf="isEditMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onUpdate()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Saving...' : 'Update' }}
+        </button>
+
+        <button
+          *ngIf="isVerifyMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-green-600 text-white font-medium border-full hover:bg-green-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onVerify()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-circle-check"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Verifying...' : 'Verify' }}
+        </button>
+
+        <button
+          *ngIf="isApproveMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-green-600 text-white font-medium border-full hover:bg-green-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onApprove()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-thumbs-up"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Approving...' : 'Approve' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

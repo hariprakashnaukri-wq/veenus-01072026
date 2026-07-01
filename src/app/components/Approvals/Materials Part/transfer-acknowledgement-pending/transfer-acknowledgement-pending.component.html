@@ -1,0 +1,31 @@
+<app-smart-container [config]="containerConfig">
+  <div class="p-4">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="flex justify-center items-center py-12">
+      <div class="text-center">
+        <div
+          class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"
+        ></div>
+        <p class="mt-4 text-gray-600">Loading pending acknowledgements...</p>
+      </div>
+    </div>
+
+    <!-- Data Table -->
+    <app-data-table
+      *ngIf="!loading"
+      [data]="listData"
+      [columns]="columns"
+      [customActions]="customActions"
+      [showFilterRow]="false"
+      [showViewButton]="false"
+      [showEditButton]="false"
+      [showDeleteButton]="false"
+      [showPrintButton]="false"
+      [showMailButton]="false"
+      [visibleActions]="['acknowledge']"
+      (customAction)="handleCustomAction($event)"
+      [showPagination]="true"
+    >
+    </app-data-table>
+  </div>
+</app-smart-container>

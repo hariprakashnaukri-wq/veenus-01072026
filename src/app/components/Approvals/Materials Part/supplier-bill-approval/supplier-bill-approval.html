@@ -1,0 +1,196 @@
+<app-smart-container [config]="containerConfig">
+  <!-- Filter Section -->
+  <div class="mb-2 p-2 pb-3 bg-white rounded-lg border border-gray-200">
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_0.35fr] gap-4 w-[60%] mx-auto">
+      <!-- Company Dropdown -->
+      <div>
+        <label class="block text-sm! font-medium text-gray-700 mb-1">Company</label>
+        <div class="relative" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="w-full px-3 py-2 text-left border border-gray-300 rounded-md! bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex justify-between items-center disabled:opacity-50"
+            (click)="toggleCompanyDropdown($event)"
+            [disabled]="companiesLoading"
+          >
+            <span class="truncate text-sm!">{{ selectedCompanyName || '--ALL--' }}</span>
+            <svg
+              class="w-5 h-5 text-gray-400 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+          <div
+            *ngIf="companyDropdownOpen"
+            class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md! shadow-lg max-h-60 overflow-hidden"
+          >
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-200">
+              <input
+                type="text"
+                class="w-full px-3 py-1.5 text-sm! border border-gray-300 rounded-md! focus:outline-none focus:ring-2 focus:ring-blue-500"
+                [(ngModel)]="companySearchText"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="Search companies..."
+                autocomplete="off"
+                (click)="$event.stopPropagation()"
+              />
+            </div>
+            <div class="overflow-y-auto max-h-48">
+              <button
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none font-medium"
+                [class.bg-blue-100]="!selectedCompanyId"
+                (click)="clearCompanySelection()"
+              >
+                <span class="text-gray-600">--ALL--</span>
+              </button>
+              <button
+                *ngFor="let c of filteredCompanies"
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none"
+                [class.bg-blue-100]="selectedCompanyName === c.label"
+                (click)="selectCompany(c)"
+              >
+                {{ c.label }}
+              </button>
+              <div
+                *ngIf="filteredCompanies.length === 0"
+                class="px-3 py-2 text-sm! text-gray-500 text-center italic"
+              >
+                No companies found
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project Dropdown -->
+      <div>
+        <label class="block text-sm! font-medium text-gray-700 mb-1">Project</label>
+        <div class="relative" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="w-full px-3 py-2 text-left border border-gray-300 rounded-md! bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex justify-between items-center disabled:opacity-50"
+            (click)="toggleProjectDropdown($event)"
+            [disabled]="projectsLoading"
+          >
+            <span class="truncate text-sm!">{{ selectedProjectName || '--ALL--' }}</span>
+            <svg
+              class="w-5 h-5 text-gray-400 shrink-0"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+          <div
+            *ngIf="projectDropdownOpen"
+            class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md! shadow-lg max-h-60 overflow-hidden"
+          >
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-200">
+              <input
+                type="text"
+                class="w-full px-3 py-1.5 text-sm! border border-gray-300 rounded-md! focus:outline-none focus:ring-2 focus:ring-blue-500"
+                [(ngModel)]="projectSearchText"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="Search projects..."
+                autocomplete="off"
+                (click)="$event.stopPropagation()"
+              />
+            </div>
+            <div class="overflow-y-auto max-h-48">
+              <button
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none font-medium"
+                [class.bg-blue-100]="!selectedProjectId"
+                (click)="clearProjectSelection()"
+              >
+                <span class="text-gray-600">--ALL--</span>
+              </button>
+              <button
+                *ngFor="let p of filteredProjects"
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none"
+                [class.bg-blue-100]="selectedProjectName === p.label"
+                (click)="selectProject(p)"
+              >
+                {{ p.label }}
+              </button>
+              <div
+                *ngIf="filteredProjects.length === 0"
+                class="px-3 py-2 text-sm! text-gray-500 text-center italic"
+              >
+                No projects found
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Button -->
+      <div class="flex items-end">
+        <button
+          type="button"
+          class="w-full px-3 py-2 bg-blue-600 text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-center gap-2 border-full"
+          (click)="onSearch()"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z"
+            />
+          </svg>
+          <span>Search</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="inline-block animate-spin h-12 w-12 border-b-2 border-blue-600 border-full"></div>
+      <p class="mt-4 text-gray-600">Loading approved bills...</p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!loading && error" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+    <p class="text-sm text-red-700">{{ error }}</p>
+  </div>
+
+  <!-- Data Table -->
+  <app-data-table
+    *ngIf="!loading && !error"
+    [columns]="columns"
+    [data]="pendingBillData"
+    [showFilterRow]="false"
+    [showViewButton]="true"
+    [showEditButton]="false"
+    [showDeleteButton]="true"
+    [showPagination]="true"
+    [showTotalRow]="true"
+    [columnTotals]="currentColumnTotals"
+    [pageSize]="10"
+    [customActions]="pendingCustomActions"
+    (delete)="handleDeleteBill($event)"
+    (view)="handleView($event)"
+    (customAction)="onCustomAction($event)"
+    [actionOrder]="['custom', 'delete']"
+  ></app-data-table>
+</app-smart-container>

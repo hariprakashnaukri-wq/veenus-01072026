@@ -1,0 +1,14 @@
+{
+  "isProduction": true,
+  "baseHref": "/Vrindhavana/",
+  "production": {
+    "serverUrl": "",
+    "serverPort": "",
+    "apiBaseUrl": "/VrindhavanaAPI"
+  },
+  "local": {
+    "serverUrl": "http://192.168.0.250",
+    "serverPort": "8080",
+    "apiBaseUrl": "/cms_dev_api"
+  }
+}

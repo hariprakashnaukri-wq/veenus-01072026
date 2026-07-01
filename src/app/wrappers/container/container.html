@@ -1,0 +1,116 @@
+<section class="min-h-screen 2xl:pt-0 pb-8 px-2 sm:px-6 lg:px-8 w-full">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-12">
+        <!-- Dynamic width class applied here -->
+        <div class="mx-auto pt-3" [ngClass]="getContainerWidthClass()">
+          <!-- Breadcrumb -->
+          <div class="flex flex-row items-center justify-between py-2 mb-2 md:py-1 md:mb-1">
+            <div class="flex flex-row items-center gap-2 justify-center md:text-lg text-sm">
+              <!-- Dynamic icon - Desktop -->
+              <div
+                class="md:flex hidden items-center justify-center w-10 h-10 rounded-full bg-blue-50 border border-blue-100"
+              >
+                <i [class]="getModuleIcon()" class="text-blue-600 text-base"></i>
+              </div>
+
+              <!-- Dynamic icon - Mobile -->
+              <div
+                class="md:hidden flex items-center justify-center w-8 h-8 rounded-full bg-blue-50 border border-blue-100"
+              >
+                <i [class]="getModuleIcon()" class="text-blue-600 text-sm"></i>
+              </div>
+
+              <div class="flex flex-row items-center">
+               <span class="md:block hidden"> {{ getModuleDisplayName() }}  |&#160;</span>
+                <span class="text-blue-600">{{ config.breadcrumbSuffix }}</span>
+              </div>
+            </div>
+
+            <span
+              *ngIf="config.showRightButton !== false && config.rightButtonText"
+              class="no-underline hover:no-underline px-3 md:px-8 py-2 border-full bg-blue-600 text-white text-xs md:text-base font-medium rounded-md hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 cursor-pointer flex items-center gap-2"
+              (click)="handleRedirect()"
+            >
+              <i *ngIf="getRightButtonIcon()" class="fa-solid {{ getRightButtonIcon() }}"></i>
+
+              {{ config.rightButtonText || 'View List' }}
+            </span>
+          </div>
+
+          <!-- Alert Modal -->
+          <div *ngIf="showAlertModal" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+            <div class="flex items-start">
+              <div class="shrink-0">
+                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </div>
+              <div class="ml-3 flex-1">
+                <p class="text-sm text-red-700">{{ alertModalMessage }}</p>
+              </div>
+              <button (click)="dismissAlert()" class="ml-auto text-red-400 hover:text-red-600">
+                <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                  <path
+                    fill-rule="evenodd"
+                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                    clip-rule="evenodd"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Form Container -->
+          <div
+            [classList]="
+              !config.isListScreen && !config.hideFormContainer
+                ? 'form-container bg-white rounded-lg shadow-md p-4 md:p-8 border border-gray-200'
+                : ''
+            "
+          >
+            <!-- Content projection for form fields -->
+            <ng-content></ng-content>
+
+            <!-- Action Buttons (automatically included for form screens only) -->
+            <div
+              *ngIf="!config.isListScreen && !config.hideCTA"
+              class="action-buttons mt-6 flex items-center gap-3 w-full md:justify-end"
+            >
+              <button
+                type="button"
+                style="border-radius: 25px !important"
+                class="flex-1 md:flex-none px-4 py-2.5 border border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center justify-center gap-2"
+                (click)="handleCancel()"
+              >
+                <i
+                  class="fa-solid"
+                  [ngClass]="
+                    (isEditMode || isPendingMode) && !config.alwaysShowClear
+                      ? 'fa-arrow-left'
+                      : 'fa-eraser'
+                  "
+                ></i>
+                {{ (isEditMode || isPendingMode) && !config.alwaysShowClear ? 'Back' : 'Clear' }}
+              </button>
+
+              <button
+                type="button"
+                style="border-radius: 25px !important"
+                (click)="handleSave()"
+                class="save-btn flex-1 md:flex-none px-4 py-2.5 bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid" [ngClass]="isEditMode ? 'fa-rotate' : 'fa-floppy-disk'"></i>
+                {{ isEditMode ? 'Update' : 'Save' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

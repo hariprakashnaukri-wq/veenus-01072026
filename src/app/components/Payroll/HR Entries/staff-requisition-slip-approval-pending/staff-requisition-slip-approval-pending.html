@@ -1,0 +1,58 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  type="error"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+
+  <!-- Loading -->
+  <div *ngIf="currentLoading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-4 text-gray-600">Loading pending approvals...</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="currentError && !currentLoading" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+    <div class="flex items-center gap-3">
+      <i class="fa-solid fa-circle-exclamation text-red-500"></i>
+      <p class="text-sm text-red-700 flex-1">{{ currentError }}</p>
+      <button type="button" (click)="loadPendingList()" class="text-red-500 hover:text-red-700 text-sm font-medium">
+        <i class="fa-solid fa-rotate-right mr-1"></i> Retry
+      </button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <app-data-table
+    *ngIf="!currentLoading && !currentError"
+    [columns]="columns"
+    [data]="pendingData"
+    [customActions]="customActions"
+    [showViewButton]="true"
+    [showEditButton]="false"
+    [showDeleteButton]="true"
+    [showPagination]="true"
+    [actionOrder]="['view','custom','delete']"
+    [pageSize]="10"
+    [showFilterRow]="false"
+    [externalModalControl]="true"
+    (view)="handleView($event)"
+    (delete)="handleDelete($event)"
+    (customAction)="handleCustomAction($event)"
+  ></app-data-table>
+
+</app-smart-container>
+
+<!-- Revert Modal -->
+<app-revert-modal
+  [isOpen]="showRevertModal"
+  [itemDetails]="revertDetails"
+  [status]="revertStatus"
+  [responseMessage]="revertMessage"
+  (confirm)="confirmRevert()"
+  (cancel)="closeRevertModal()"
+></app-revert-modal>

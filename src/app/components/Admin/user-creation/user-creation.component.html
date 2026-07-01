@@ -1,0 +1,385 @@
+<app-alert-modal [isOpen]="showAlertModal" [message]="alertModalMessage" [type]="'error'"
+  (close)="hideAlert()"></app-alert-modal>
+
+<app-smart-container [config]="containerConfig" [form]="userForm" [isEditMode]="isEditMode" (onSave)="onSave()"
+  (onClear)="onClearClick()">
+  <form [formGroup]="userForm" class="max-w-7xl mx-auto mt-2">
+
+<!-- ===== Top Controls Panel ===== -->
+<div class="bg-white rounded-lg shadow-sm border border-blue-300 p-3 mb-3">
+  <div class="flex flex-col gap-2">
+
+    <!-- Dropdowns row -->
+    <div class="flex flex-col lg:flex-row lg:items-end gap-2 sm:gap-3">
+
+      <!-- Select Type -->
+      <div class="w-full sm:w-44 shrink-0">
+        <app-form-input
+          label="Select Type"
+          type="dropdown"
+          [options]="userTypeFilterOptions"
+          formControlName="userTypeFilter">
+        </app-form-input>
+      </div>
+
+      <!-- Select User -->
+      <div class="w-full lg:w-[380px] min-w-0">
+        <app-form-input
+          label="Select User"
+          type="dropdown"
+          [options]="userOptions"
+          formControlName="selectedUserId"
+          [searchable]="true">
+        </app-form-input>
+      </div>
+
+      <!-- Desktop Buttons -->
+      <div class="hidden sm:flex items-end gap-2 shrink-0">
+        <button
+          type="button"
+          (click)="onList()"
+          class="px-4 py-2 bg-gray-600 text-white font-medium border-full hover:bg-gray-700 active:bg-gray-800 transition-all flex items-center gap-1.5 text-sm whitespace-nowrap">
+          <i class="fa-solid fa-list text-xs"></i>
+          <span>List</span>
+        </button>
+
+        <button
+          type="button"
+          (click)="onDelete()"
+          class="px-4 py-2 bg-red-600 text-white font-medium border-full hover:bg-red-700 active:bg-red-800 transition-all flex items-center gap-1.5 text-sm whitespace-nowrap">
+          <i class="fa-solid fa-trash text-xs"></i>
+          <span>Delete</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Buttons -->
+    <div class="flex gap-2 sm:hidden justify-end mt-1">
+      <button
+        type="button"
+        (click)="onList()"
+        class="px-4 py-2 min-w-[100px] bg-gray-600 text-white font-medium border-full hover:bg-gray-700 active:bg-gray-800 transition-all flex items-center justify-center gap-1.5 text-sm">
+        <i class="fa-solid fa-list text-xs"></i>
+        <span>List</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="onDelete()"
+        class="px-4 py-2 min-w-[100px] bg-red-600 text-white font-medium border-full hover:bg-red-700 active:bg-red-800 transition-all flex items-center justify-center gap-1.5 text-sm">
+        <i class="fa-solid fa-trash text-xs"></i>
+        <span>Delete</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+    <!-- ===== Tab Navigation (mobile & tablet only — hidden on lg+) ===== -->
+    <div class="lg:hidden mb-3">
+      <div class="flex bg-white rounded-lg px-2 py-3 shadow-sm border border-gray-200 gap-1">
+
+        <!-- Tab: Account -->
+        <button type="button" (click)="activeTab = 0"
+          class="flex-1 flex items-center justify-center border-full gap-1.5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 min-w-0 px-2"
+          [ngClass]="activeTab === 0 ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'">
+
+          <div class="flex items-center gap-1 px-1 py-0.4 min-w-0 text-[15px]">
+
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+            <span class="truncate">Account</span>
+          </div>
+        </button>
+
+        <!-- Tab: Company -->
+        <button type="button" (click)="activeTab = 1"
+          class="flex-1 flex items-center justify-center border-full gap-1.5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 min-w-0 px-2"
+          [ngClass]="activeTab === 1 ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'">
+
+          <div class="flex items-center gap-1 px-1 py-0.5 min-w-0 text-[15px]">
+
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+
+            <span class="truncate">Company</span>
+
+            <span *ngIf="getSelectedCompaniesCount() > 0"
+              class="inline-flex items-center justify-center min-w-[1.1rem] h-[1.1rem] px-1 text-xs font-bold rounded-full shrink-0"
+              [ngClass]="activeTab === 1 ? 'bg-white text-blue-600' : 'bg-blue-600 text-white'">
+              {{ getSelectedCompaniesCount() }}
+            </span>
+
+          </div>
+        </button>
+
+        <!-- Tab: Project -->
+        <button type="button" (click)="activeTab = 2"
+          class="flex-1 flex items-center justify-center border-full gap-1.5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold rounded-xl transition-all duration-200 min-w-0"
+          [ngClass]="activeTab === 2 ? 'bg-blue-600 text-white shadow-sm' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'">
+          <div class="flex items-center gap-1 px-1 py-0.5 min-w-0 text-[15px]">
+
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+
+            <span class="truncate">Project</span>
+
+            <span *ngIf="getSelectedProjectsCount() > 0"
+              class="inline-flex items-center justify-center min-w-[1rem] h-[1rem] px-1 text-[10px] font-bold rounded-full shrink-0"
+              [ngClass]="activeTab === 2 ? 'bg-white text-blue-600' : 'bg-blue-600 text-white'">
+              {{ getSelectedProjectsCount() }}
+            </span>
+
+          </div>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ===== Main Content Grid ===== -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+
+      <!-- ===== Account Creation Panel ===== -->
+      <div [style.display]="isLargeScreen || activeTab === 0 ? '' : 'none'"
+        class="bg-white rounded-lg shadow-sm border border-blue-300 p-3">
+
+       <div class="flex items-center gap-2 px-3 py-3 mb-3 bg-blue-600 rounded-lg">
+          <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+          </svg>
+          <span class="text-sm sm:text-base font-semibold text-white">Sign Up for New Account</span>
+        </div>
+
+        <div class="space-y-2">
+
+          <app-form-input label="User Name" [titleCase]="true" type="text" formControlName="userName"
+            placeholder="Username" [required]="true" [showRequired]="fieldValidationErrors['userName']"
+            [validation]="!!validationErrors['userName']" [validationError]="validationErrors['userName']"
+            (focusEvent)="clearFieldError('userName')"></app-form-input>
+
+          <app-form-input label="Password" type="password" formControlName="password" placeholder="Password"
+            [required]="true" [showRequired]="fieldValidationErrors['password']"
+            [validation]="!!validationErrors['password']" [validationError]="validationErrors['password']"
+            (focusEvent)="clearFieldError('password')"></app-form-input>
+
+          <div>
+            <app-form-input label="Confirm Password" type="password" formControlName="confirmPassword"
+              placeholder="Confirm Password" [required]="true" [showRequired]="fieldValidationErrors['confirmPassword']"
+              [validation]="!!validationErrors['confirmPassword']"
+              [validationError]="validationErrors['confirmPassword']"
+              (focusEvent)="clearFieldError('confirmPassword')"></app-form-input>
+            <div *ngIf="userForm.get('confirmPassword')?.value"
+              class="mt-0.5 text-xs font-medium flex items-center gap-1">
+              <span *ngIf="passwordsMatch()" class="text-green-600 flex items-center gap-1">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                    clip-rule="evenodd" />
+                </svg>
+                Passwords match
+              </span>
+              <span *ngIf="!passwordsMatch()" class="text-red-600 flex items-center gap-1">
+                <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20">
+                  <path fill-rule="evenodd"
+                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                    clip-rule="evenodd" />
+                </svg>
+                Passwords do not match
+              </span>
+            </div>
+          </div>
+
+          <app-form-input label="User Type" type="dropdown" [options]="userTypeOptions" formControlName="userType"
+            [required]="true" [showRequired]="fieldValidationErrors['userType']"
+            [validation]="!!validationErrors['userType']" [validationError]="validationErrors['userType']"
+            (focusEvent)="clearFieldError('userType')"></app-form-input>
+
+          <app-form-input label="Menu Type" type="dropdown" [options]="menuTypeOptions" formControlName="menuTypeId"
+            [validation]="!!validationErrors['menuTypeId']" [validationError]="validationErrors['menuTypeId']"
+            (focusEvent)="clearFieldError('menuTypeId')"></app-form-input>
+
+          <app-form-input label="Employee Name" type="dropdown" [options]="employeeOptions" formControlName="employeeId"
+            [searchable]="true" [required]="true" [showRequired]="fieldValidationErrors['employeeId']"
+            [validation]="!!validationErrors['employeeId']" [validationError]="validationErrors['employeeId']"
+            (focusEvent)="clearFieldError('employeeId')"></app-form-input>
+
+          <app-form-input label="Android Active" type="dropdown" [options]="androidActiveOptions"
+            formControlName="androidActive"></app-form-input>
+
+          <app-form-input label="User Group" type="dropdown" [options]="userGroupOptions" formControlName="userGroupId"
+            [searchable]="true" [required]="true" [showRequired]="fieldValidationErrors['userGroupId']"
+            [validation]="!!validationErrors['userGroupId']" [validationError]="validationErrors['userGroupId']"
+            (focusEvent)="clearFieldError('userGroupId')"></app-form-input>
+
+          <!-- Status Toggle -->
+          <div class="flex flex-col mt-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <button type="button" (click)="toggleStatus()" [class.bg-green-500]="userForm.get('status')?.value"
+              [class.bg-red-500]="!userForm.get('status')?.value"
+              class="toggle-switch relative inline-flex items-center h-8 rounded-full w-20 transition-colors duration-300">
+              <span class="sr-only">Toggle user status</span>
+              <span [class.translate-x-12]="userForm.get('status')?.value"
+                [class.translate-x-1]="!userForm.get('status')?.value"
+                class="inline-block h-6 w-6 transform rounded-full bg-white shadow-lg transition-transform duration-300"></span>
+              <span class="absolute left-1.5 text-[10px] font-semibold text-white transition-opacity duration-300"
+                [class.opacity-100]="userForm.get('status')?.value"
+                [class.opacity-0]="!userForm.get('status')?.value">Active</span>
+              <span class="absolute right-1.5 text-[10px] font-semibold text-white transition-opacity duration-300"
+                [class.opacity-100]="!userForm.get('status')?.value"
+                [class.opacity-0]="userForm.get('status')?.value">Inactive</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ===== Company Allocation Panel ===== -->
+      <div [style.display]="isLargeScreen || activeTab === 1 ? '' : 'none'"
+        class="bg-white rounded-lg shadow-sm border border-blue-300 p-3 relative transition-opacity"
+        [class.opacity-50]="isCompanyDisabled">
+        <div *ngIf="isCompanyDisabled"
+          class="absolute inset-0 z-10 rounded-lg cursor-not-allowed flex items-end justify-center pb-4">
+          <span class="text-xs text-gray-500 font-medium bg-white/80 px-2 py-1 rounded">Not available for this user type</span>
+        </div>
+
+        <div class="flex items-center justify-between w-full gap-2 px-3 py-3 mb-3 bg-blue-600 rounded-lg">
+          <div class="flex items-center gap-2 min-w-0">
+            <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+            <span class="text-sm sm:text-base font-semibold text-white truncate">Company Allocation</span>
+          </div>
+          <span class="text-xs text-white font-medium bg-white/20 px-2 rounded-full shrink-0 ml-2">
+            {{ getSelectedCompaniesCount() }} Selected
+          </span>
+        </div>
+
+        <div class="mb-2 flex justify-end">
+          <input type="text" [(ngModel)]="companySearchText" [ngModelOptions]="{standalone: true}"
+            placeholder="Search companies..."
+            class="w-full sm:max-w-60 px-3 py-1.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+        </div>
+
+        <div class="overflow-auto max-h-[420px] sm:max-h-[450px]">
+          <table class="w-full border-collapse border border-gray-200">
+            <thead>
+              <tr class="bg-blue-600 sticky top-0">
+                <th class="px-2 py-1.5 text-left text-xs font-semibold text-white uppercase border border-blue-500">
+                  Company</th>
+                <th class="px-2 py-1.5 text-center text-xs font-semibold text-white border border-blue-500 w-12">
+                  <input type="checkbox" [checked]="allCompaniesSelected" (change)="toggleAllCompanies($event)"
+                    class="h-3.5 w-3.5 cursor-pointer" />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let company of getFilteredCompanies(); let i = index"
+                class="hover:bg-blue-100 transition-colors" [class.bg-white]="!company.selected && i % 2 === 0"
+                [class.bg-gray-50]="!company.selected && i % 2 !== 0" [class.bg-blue-200]="company.selected">
+                <td class="px-2 py-1.5 text-xs sm:text-sm border border-gray-200"
+                  [class.text-blue-800]="company.selected" [class.text-gray-700]="!company.selected">
+                  {{ company.companyName }}
+                </td>
+                <td class="px-2 py-1.5 text-center border border-gray-200">
+                  <input type="checkbox" [checked]="company.selected"
+                    (change)="onCompanySelectionChange(companyAllocations.indexOf(company), $event)"
+                    class="h-3.5 w-3.5 cursor-pointer" />
+                </td>
+              </tr>
+              <tr *ngIf="getFilteredCompanies().length === 0">
+                <td colspan="2" class="px-2 py-1.5 text-center text-gray-400 text-sm border border-gray-200">
+                  No companies found
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ===== Project Allocation Panel ===== -->
+      <div [style.display]="isLargeScreen || activeTab === 2 ? '' : 'none'"
+        class="bg-white rounded-lg shadow-sm border border-blue-300 p-3 relative transition-opacity"
+        [class.opacity-50]="isProjectDisabled">
+        <div *ngIf="isProjectDisabled"
+          class="absolute inset-0 z-10 rounded-lg cursor-not-allowed flex items-end justify-center pb-4">
+          <span class="text-xs text-gray-500 font-medium bg-white/80 px-2 py-1 rounded">Not available for this user type</span>
+        </div>
+
+        <div class="flex items-center gap-2 px-3 justify-between w-full py-3 mb-3 bg-blue-600 rounded-lg">
+          <div class="flex items-center gap-2 min-w-0">
+            <svg class="w-5 h-5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+            </svg>
+            <span class="text-sm sm:text-base font-semibold text-white truncate">Project Allocation</span>
+          </div>
+          <span class="text-xs text-white font-medium bg-white/20 px-2 rounded-full shrink-0 ml-2">
+            {{ getSelectedProjectsCount() }} Selected
+          </span>
+        </div>
+
+        <div class="mb-2 flex justify-end">
+          <input type="text" [(ngModel)]="projectSearchText" [ngModelOptions]="{standalone: true}"
+            placeholder="Search projects..."
+            class="w-full sm:max-w-60 px-3 py-1.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+        </div>
+
+        <div class="overflow-auto max-h-[420px] sm:max-h-[450px]">
+          <table class="w-full border-collapse border border-gray-200">
+            <thead>
+              <tr class="bg-blue-600 sticky top-0">
+                <th class="px-2 py-1.5 text-left text-xs font-semibold text-white uppercase border border-blue-500">
+                  Project</th>
+                <th class="px-2 py-1.5 text-center text-xs font-semibold text-white border border-blue-500 w-12">
+                  <input type="checkbox" [checked]="allProjectsSelected" (change)="toggleAllProjects($event)"
+                    class="h-3.5 w-3.5 cursor-pointer" />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let project of getFilteredProjects(); let i = index"
+                class="hover:bg-blue-100 transition-colors" [class.bg-white]="!project.selected && i % 2 === 0"
+                [class.bg-gray-50]="!project.selected && i % 2 !== 0" [class.bg-blue-200]="project.selected">
+                <td class="px-2 py-1.5 text-xs sm:text-sm border border-gray-200"
+                  [class.text-blue-800]="project.selected" [class.text-gray-700]="!project.selected">
+                  {{ project.projectName }}
+                </td>
+                <td class="px-2 py-1.5 text-center border border-gray-200">
+                  <input type="checkbox" [checked]="project.selected"
+                    (change)="onProjectSelectionChange(projectAllocations.indexOf(project), $event)"
+                    class="h-3.5 w-3.5 cursor-pointer" />
+                </td>
+              </tr>
+              <tr *ngIf="getFilteredProjects().length === 0">
+                <td colspan="2" class="px-2 py-1.5 text-center text-gray-400 text-sm border border-gray-200">
+                  No projects found
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Delete Confirm Modal -->
+<app-delete-modal [isOpen]="showDeleteModal" [title]="'Confirm Delete User'"
+  [message]="'Are you sure you want to delete this user?'"
+  [warningText]="'This action cannot be undone. The user and all associated permissions will be permanently removed.'"
+  [confirmButtonText]="'Delete User'" [cancelButtonText]="'Cancel'" [deleteStatus]="deleteStatus"
+  [errorMessage]="deleteErrorMessage" (confirm)="confirmDelete()" (cancel)="cancelDelete()"></app-delete-modal>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal [isOpen]="showClearConfirm" title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone." (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"></app-clear-confirm-modal>

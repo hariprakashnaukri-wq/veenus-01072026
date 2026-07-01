@@ -1,0 +1,279 @@
+<app-smart-container [config]="containerConfig">
+
+  <!-- ═══════════════════════════════════════════════════════════ Filter Bar -->
+  <div class="mb-2 p-2 pb-3 bg-white rounded-lg border border-gray-200">
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_0.35fr] gap-4 w-[85%] mx-auto min-w-0">
+
+      <!-- From Date -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">From Date</label>
+        <input type="date" [(ngModel)]="fromDate" [max]="maxDate"
+          class="w-full px-3 py-2 border text-sm! border-gray-300 rounded-md
+                 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <!-- To Date -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">To Date</label>
+        <input type="date" [(ngModel)]="toDate" [max]="maxDate"
+          class="w-full px-3 py-2 border text-sm! border-gray-300 rounded-md
+                 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <!-- Type Dropdown -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">Type</label>
+        <select [(ngModel)]="selectedTypeId"
+          class="w-full px-3 py-2 border text-sm! border-gray-300 rounded-md bg-white
+                 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option *ngFor="let t of typeOptions" [value]="t.value">{{ t.label }}</option>
+        </select>
+      </div>
+
+      <!-- Search Button -->
+      <div class="flex items-end">
+        <button type="button" (click)="onSearch()"
+          class="w-full px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700
+                 focus:outline-none focus:ring-2 focus:ring-blue-500
+                 flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z" />
+          </svg>
+          Search
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ Loading -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-4 text-gray-600">Loading activities summary...</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════ Table Section -->
+  <div *ngIf="!loading && tableRows.length"
+    class="rounded-lg shadow-sm border border-gray-200 md:px-6 md:p-2 md:pb-4 bg-white">
+
+    <!-- Top Bar: Export Buttons -->
+    <div class="flex flex-col lg:flex-row items-center justify-between gap-4 py-2 mb-1.5">
+      <div class="flex justify-start gap-1.5 w-full lg:w-auto overflow-x-auto no-scrollbar rounded-md border-gray-200">
+        <button *ngFor="let btn of exportButtons" (click)="onExport(btn.action)"
+          class="group flex items-center gap-2 md:px-4 px-3 py-2.5 rounded-md
+                 transition-all duration-200 hover:bg-gray-50 active:bg-gray-100 shrink-0">
+          <div class="md:w-6 md:h-6 w-5 h-5 flex items-center justify-center text-gray-500
+                      group-hover:scale-110 transition-all duration-200"
+            [innerHTML]="getIcon(btn.icon)"></div>
+          <span class="text-sm font-medium md:inline hidden transition-colors duration-200
+                       group-hover:font-semibold" [ngClass]="btn.textColor">
+            {{ btn.label }}
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable table wrapper -->
+    <div class="overflow-x-auto border border-gray-300 rounded-lg">
+      <table class="border-collapse text-[12px]" style="min-width: max-content; width: 100%;">
+
+        <!-- Header Row 1: Company | Project | INDENT (span) | INWARD (span) | … -->
+        <thead>
+          <tr class="bg-blue-600 text-white">
+            <th rowspan="2"
+              class="border border-blue-500 px-3 py-2 text-left font-semibold text-[13px] sticky left-0 z-20 bg-blue-600"
+              style="min-width: 140px;">
+              Company
+            </th>
+            <th rowspan="2"
+              class="border border-blue-500 px-3 py-2 text-left font-semibold text-[13px] sticky z-20 bg-blue-600"
+              style="min-width: 200px; left: 140px;">
+              Project
+            </th>
+
+            <!-- One th per typeName, spanning its date count -->
+            <th *ngFor="let tc of typeColumns"
+              [attr.colspan]="tc.dates.length"
+              class="border border-blue-500 px-3 py-2 text-center font-semibold text-[13px] whitespace-nowrap">
+              {{ tc.typeName }}
+            </th>
+          </tr>
+
+          <!-- Header Row 2: date labels per type group -->
+          <tr class="bg-blue-500 text-white">
+            <ng-container *ngFor="let tc of typeColumns">
+              <th *ngFor="let d of tc.dates"
+                class="border border-blue-400 px-2 py-1 text-center font-medium text-[11px] whitespace-nowrap"
+                style="min-width: 52px;">
+                {{ d.label }}
+              </th>
+            </ng-container>
+          </tr>
+        </thead>
+
+        <!-- Body -->
+        <tbody>
+          <ng-container *ngIf="pagedRows.length > 0; else noData">
+            <ng-container *ngFor="let row of pagedRows">
+
+              <!-- Company header row: full-width bold label -->
+              <tr *ngIf="row.kind === 'company'"
+                class="bg-gray-100 border-b border-gray-300">
+                <td [attr.colspan]="2 + totalDateCols"
+                  class="px-4 py-2 text-[13px] font-bold text-gray-800 sticky left-0">
+                  {{ asCompany(row).companyName }}
+                </td>
+              </tr>
+
+              <!-- Project data row -->
+              <ng-container *ngIf="row.kind === 'project'">
+                <ng-container *ngIf="asProject(row) as p">
+                  <tr class="border-b border-gray-200 hover:bg-blue-50 transition-colors">
+
+                    <!-- Empty company cell -->
+                    <td class="border border-gray-200 bg-white sticky left-0 z-10"
+                      style="min-width: 140px;">
+                    </td>
+
+                    <!-- Project name -->
+                    <td class="border border-gray-300 px-3 py-1.5 text-[12px] text-gray-700
+                               align-middle sticky z-10 bg-white"
+                      style="min-width: 200px; left: 140px;">
+                      {{ p.projectName }}
+                    </td>
+
+                    <!-- Tick / cross cells -->
+                    <ng-container *ngFor="let tc of typeColumns; let ti = index">
+                      <td *ngFor="let d of tc.dates; let di = index"
+                        class="border border-gray-200 px-1 py-1.5 text-center"
+                        style="min-width: 52px;">
+                        <span *ngIf="p.dateCells[ti][di] !== null && p.dateCells[ti][di]! >= 1"
+                          class="text-red-500 font-bold text-[14px]">&#10003;</span>
+                        <span *ngIf="p.dateCells[ti][di] === null || p.dateCells[ti][di] === 0"
+                          class="text-blue-400 font-semibold text-[14px]">&#10007;</span>
+                      </td>
+                    </ng-container>
+
+                  </tr>
+                </ng-container>
+              </ng-container>
+
+            </ng-container>
+          </ng-container>
+
+          <ng-template #noData>
+            <tr>
+              <td [attr.colspan]="2 + totalDateCols"
+                class="px-4 py-8 text-center text-gray-500 border border-gray-300">
+                <svg class="w-12 h-12 text-gray-300 mx-auto mb-2" fill="none"
+                  stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                </svg>
+                No data available
+              </td>
+            </tr>
+          </ng-template>
+        </tbody>
+
+      </table>
+    </div>
+
+    <!-- ════════════════════════════════════════════════ Pagination Footer -->
+    <div class="flex md:flex-row flex-col items-center justify-between mt-6 gap-4">
+
+      <!-- Show Entries (desktop) -->
+      <div class="md:flex items-center gap-2 hidden">
+        <span class="text-sm text-gray-600">Show</span>
+        <select [(ngModel)]="entriesPerPage" (change)="onEntriesChange()"
+          class="px-3 py-1.5 border border-gray-300 rounded-md text-sm
+                 focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="25">25</option>
+          <option [value]="50">50</option>
+        </select>
+        <span class="text-sm text-gray-600">Entries</span>
+      </div>
+
+      <!-- Showing X to Y of Z -->
+      <div class="md:text-sm text-gray-600 text-xs">
+        Showing {{ getStartIndex() }} to {{ getEndIndex() }} of {{ tableRows.length }} entries
+      </div>
+
+      <div class="flex flex-row items-center justify-between md:w-auto w-full">
+
+        <!-- Show Entries (mobile) -->
+        <div class="md:hidden items-center gap-2 flex">
+          <span class="text-sm text-gray-600">Show</span>
+          <select [(ngModel)]="entriesPerPage" (change)="onEntriesChange()"
+            class="px-1.5 py-1.5 border border-gray-300 rounded-md text-sm
+                   focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option [value]="5">5</option>
+            <option [value]="10">10</option>
+            <option [value]="25">25</option>
+          </select>
+          <span class="text-sm text-gray-600">Entries</span>
+        </div>
+
+        <!-- Page Controls -->
+        <div class="flex items-center justify-center gap-1">
+          <!-- Previous -->
+          <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
+            class="md:px-4 px-2 py-2 border border-gray-300 rounded-lg
+                   disabled:opacity-50 disabled:cursor-not-allowed
+                   transition-colors flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <!-- Page Numbers (desktop) -->
+          <div class="hidden md:flex items-center gap-1">
+            <button *ngFor="let page of getPageNumbers()"
+              (click)="goToPage(page)"
+              [disabled]="page === '...'"
+              [ngClass]="{
+                'bg-blue-600 text-white border-blue-600': page === currentPage,
+                'cursor-default text-gray-400': page === '...'
+              }"
+              class="px-3 py-2 border border-gray-300 rounded-lg text-sm transition-colors min-w-10">
+              {{ page }}
+            </button>
+          </div>
+
+          <!-- Next -->
+          <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === totalPages"
+            class="md:px-4 px-2 py-2 border border-gray-300 rounded-lg
+                   disabled:opacity-50 disabled:cursor-not-allowed
+                   transition-colors flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ Empty State -->
+  <div *ngIf="!loading && !tableRows.length"
+    class="text-center p-6 text-gray-500">
+    No activities data found for the selected range.
+  </div>
+
+</app-smart-container>
+
+<!-- Export Modal -->
+<app-export-modal
+  [isOpen]="exportModalOpen"
+  [columns]="columns"
+  [exportType]="currentExportType"
+  (close)="exportModalOpen = false"
+  (confirm)="onExportConfirm($event)">
+</app-export-modal>

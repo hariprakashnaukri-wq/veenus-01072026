@@ -1,0 +1,183 @@
+<!-- Alert Modal -->
+<app-alert-modal [isOpen]="showAlertModal" [message]="alertModalMessage" [type]="'error'"
+  (close)="hideAlert()"></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+
+  <!-- Source Section — stacked, full width -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+    <app-form-input
+      label="Project Name"
+      type="dropdown"
+      [(ngModel)]="sourceProjectId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="sourceProjectOptions"
+      [disabled]="sourceProjectsLoading"
+      [showRequired]="fieldErrors['sourceProject']"
+      [searchable]="true"
+      (valueChange)="onSourceProjectChange($event)">
+    </app-form-input>
+
+    <app-form-input
+      label="Site Name"
+      type="dropdown"
+      [(ngModel)]="sourceSiteId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="sourceSiteOptions"
+      [disabled]="sourceSitesLoading || !sourceProjectId"
+      [showRequired]="fieldErrors['sourceSite']"
+      [searchable]="true"
+      (valueChange)="onSourceSiteChange($event)">
+    </app-form-input>
+  </div>
+
+  <!-- Table -->
+  <div class="overflow-x-auto border border-blue-200 rounded-lg mb-1">
+    <table class="w-full text-xs border-collapse">
+      <thead>
+        <tr>
+          <th class="bg-blue-600 text-white px-3 py-1.5 text-left font-semibold border border-blue-500">MHeadItem</th>
+          <th class="bg-blue-600 text-white px-3 py-1.5 text-left font-semibold border border-blue-500">HeadItem</th>
+          <th class="bg-blue-600 text-white px-3 py-1.5 text-center font-semibold border border-blue-500 w-16">
+            Select
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Loading -->
+        <tr *ngIf="tableLoading">
+          <td colspan="3" class="px-3 py-5 text-center text-gray-500">
+            <div class="flex items-center justify-center gap-2">
+              <svg class="animate-spin h-4 w-4 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 12 5.373 12 12h4z"></path>
+              </svg>
+              Loading...
+            </div>
+          </td>
+        </tr>
+        <!-- Empty -->
+        <tr *ngIf="!tableLoading && tableRows.length === 0">
+          <td colspan="3" class="px-3 py-5 text-center text-gray-400 italic">
+            Select a Project and Site to load items.
+          </td>
+        </tr>
+        <!-- Paginated data rows -->
+        <tr *ngFor="let row of paginatedTableRows; let i = index"
+          class="hover:bg-blue-50 transition-colors"
+          [class.bg-white]="i % 2 === 0"
+          [class.bg-gray-50]="i % 2 !== 0">
+          <td class="px-3 py-1 border border-gray-200 text-gray-700 font-medium">{{ row.boqMainHeadName }}</td>
+          <td class="px-3 py-1 border border-gray-200 text-gray-700">{{ row.headItemName }}</td>
+          <td class="px-3 py-1 border border-gray-200 text-center">
+            <input
+              type="checkbox"
+              class="w-3.5 h-3.5 cursor-pointer accent-blue-600"
+              [(ngModel)]="row.selected"
+              [disabled]="isOtherRowSelected(row)" />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <app-pagination
+    *ngIf="tableRows.length > 0"
+    [totalItems]="tableRows.length"
+    [entriesOptions]="[5, 10, 25, 50]"
+    [defaultEntriesPerPage]="10"
+    (pageChange)="onPaginationChange($event)">
+  </app-pagination>
+
+<!-- Destination Section + Prepared By — side by side -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 mb-4">
+    <app-form-input
+      label="Project Name"
+      type="dropdown"
+      [(ngModel)]="destProjectId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="destProjectOptions"
+      [disabled]="destProjectsLoading || !sourceProjectId"
+      [showRequired]="fieldErrors['destProject']"
+      [searchable]="true"
+      (valueChange)="onDestProjectChange($event)">
+    </app-form-input>
+
+    <app-form-input
+      label="Site Name"
+      type="dropdown"
+      [(ngModel)]="destSiteId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="destSiteOptions"
+      [disabled]="destSitesLoading || !destProjectId"
+      [showRequired]="fieldErrors['destSite']"
+      [searchable]="true"
+      (valueChange)="onDestSiteChange($event)">
+    </app-form-input>
+
+    <app-form-input
+      label="Prepared By"
+      type="text"
+      [(ngModel)]="preparedByName"
+      [ngModelOptions]="{ standalone: true }"
+      [readonly]="true">
+    </app-form-input>
+  </div>
+
+<!-- Action Buttons — Desktop -->
+  <div class="items-center gap-3 justify-end hidden md:flex">
+
+    <button
+      type="button"
+      class="px-4 py-1.5 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+      (click)="onClear()"
+      [disabled]="isSaving">
+      <i class="fa-solid fa-eraser"></i>
+      Clear
+    </button>
+
+        <button
+      type="button"
+      class="px-4 py-1.5 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      (click)="onSaveAs()"
+      [disabled]="isSaving">
+      <svg *ngIf="isSaving" class="animate-spin h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 12 5.373 12 12h4z"></path>
+      </svg>
+      <i *ngIf="!isSaving" class="fa-solid fa-floppy-disk"></i>
+      {{ isSaving ? 'Saving...' : 'Save As' }}
+    </button>
+  </div>
+
+  <!-- Action Buttons — Mobile -->
+  <div class="flex items-center justify-center gap-2 w-full md:hidden">
+    <button
+      type="button"
+      class="px-4 py-1.5 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center justify-center gap-2 disabled:opacity-50"
+      (click)="onSaveAs()"
+      [disabled]="isSaving">
+      <i *ngIf="!isSaving" class="fa-solid fa-floppy-disk"></i>
+      {{ isSaving ? 'Saving...' : 'Save As' }}
+    </button>
+
+    <button
+      type="button"
+      class="px-4 py-1.5 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center justify-center gap-2"
+      (click)="onClear()"
+      [disabled]="isSaving">
+      <i class="fa-solid fa-eraser"></i>
+      Clear
+    </button>
+  </div>
+
+</app-smart-container>

@@ -1,0 +1,47 @@
+{
+  "isProduction": false,
+  "clientRequirements": {
+    "showCompanyDropdownInQuoteApproval": false,
+    "_note": "true = Vrindhavana, false = other clients",
+
+    "ShowCompanyDropdownInPOFlow": false,
+    "_showCompanyDropdownInPOFlowNote": "true = Vrindhavana, false = other clients",
+
+    "showBoqFlowInMaterialRequest": false,
+    "_showBoqFlowInMaterialRequestNote": "true = IOS,vrindhavana , false = other clients",
+
+    "showListScreenReqNo": false,
+    "_showListScreenReqNoNote": "true = Vrindhavana, false = other clients",
+
+    "showVrindhavanaPoInvoice": false,
+    "_showVrindhavanaPoInvoiceNote": "true = Vrindhavana, false = other clients",
+
+    "POBillEntryComapnyAPICall": false,
+    "_POBillEntryComapnyAPICallNote": "true = Vrindhavana, false = other clients"
+  },
+  "app": {
+    "companyName": "Prahkurti",
+    "companySubtitle": "Construction",
+    "loginTitle": "Prahkurti",
+    "loginDescription": "<strong>PRAHKURTI CONSTRUCTIONS</strong> is one of the prominent listed contractors based in Coimbatore. Established in 2006, as a professionally managed firm specialising in the execution of civil contracts and allied works. We distinctively differentiate ourselves through our unvarying focus on 3 core values - Customer Centricity, Quality and Transparency. We understand the importance of transparency, communication, and collaboration. We value the trust our clients place in us and strive to maintain open lines of communication throughout the project lifecycle. Our client-centred approach allows us to tailor our services to meet your specific requirements, ensuring your vision is brought to life. To expand our footprint, we have been working round the clock by creating indigenous life spaces and building perpetual customer relationships. Till now, we have catered more than 250 clients and landmarked around 120 projects.",
+    "logoUrl": "./assets/logo.png",
+    "faviconUrl": "./assets/logo.png",
+    "veenusLogo": "./assets/veenus-logo.png",
+    "loginInvertCurve": "./assets/Auth/invertedCurve.svg",
+    "appTitle": "Prahkurti - ERP"
+  },
+  "production": {
+    "baseHref": "/Prahkurti/",
+    "serverUrl": "",
+    "serverPort": "8080",
+    "apiBaseUrl": "/prakruthiAPI",
+    "hubPath": "/maintenanceHub"
+  },
+  "local": {
+    "baseHref": "/",
+    "serverUrl": "http://192.168.0.200",
+    "serverPort": "8080",
+   "apiBaseUrl": "/erpnew",
+    "hubPath": "/maintenanceHub"
+  }
+}

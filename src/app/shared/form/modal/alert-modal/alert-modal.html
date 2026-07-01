@@ -1,0 +1,54 @@
+<div
+  *ngIf="isOpen"
+  class="fixed inset-0 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm transition-opacity duration-300"
+  (click)="onClose()"
+  style="z-index: 99999"
+>
+  <div
+    class="bg-white shadow-2xl w-full max-w-md overflow-hidden animate-slideUp relative"
+    style="border-radius: 20px"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Lottie Animation -->
+    <div class="flex justify-center pt-6 pb-2 animate-fadeIn">
+      <lottie-player
+        src="./assets/Common/error.json"
+        background="transparent"
+        speed="1"
+        style="width: 140px; height: 140px"
+        autoplay
+        loop
+      ></lottie-player>
+    </div>
+
+    <!-- Header -->
+    <div class="px-5 pt-2 pb-2 animate-fadeIn">
+      <div class="flex items-center justify-center">
+        <!-- Title + message -->
+        <div class="mx-auto text-center">
+          <!-- <p class="text-2xl! font-semibold text-gray-900 mb-1">{{ title }}</p> -->
+          <p class="text-xl! text-gray-600">{{ message }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="flex justify-center px-5 py-4 bg-gray-50 animate-fadeIn">
+      <button
+        type="button"
+        (click)="onClose()"
+        class="px-6 py-2 text-white transition-all duration-200 font-medium shadow-md hover:shadow-lg active:scale-95"
+        [style.background]="
+          type === 'error'
+            ? 'linear-gradient(to right, #dc2626, #b91c1c)'
+            : type === 'warning'
+              ? 'linear-gradient(to right, #dc2626, #b91c1c)'
+              : 'linear-gradient(to right, #dc2626, #b91c1c)'
+        "
+        style="border-radius: 25px; font-size: 14px"
+      >
+        Close
+      </button>
+    </div>
+  </div>
+</div>

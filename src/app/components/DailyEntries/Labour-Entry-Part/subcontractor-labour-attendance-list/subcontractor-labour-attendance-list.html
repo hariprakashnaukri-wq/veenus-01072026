@@ -1,0 +1,63 @@
+<app-smart-container [config]="containerConfig">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex justify-center items-center py-16">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-4 text-gray-500 text-sm">Loading attendance records...</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !loading" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+    <div class="flex items-start gap-3">
+      <svg class="h-5 w-5 text-red-400 shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+        <path fill-rule="evenodd"
+          d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+          clip-rule="evenodd" />
+      </svg>
+      <p class="text-sm text-red-700 flex-1">{{ error }}</p>
+      <button (click)="loadList()" class="text-red-400 hover:text-red-600" title="Retry">
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path fill-rule="evenodd"
+            d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+            clip-rule="evenodd" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Data Table -->
+  <app-data-table
+    *ngIf="!loading && !error"
+    [columns]="columns"
+    [data]="tableData"
+    [showPagination]="true"
+    [pageSize]="10"
+    [filterableColumns]="['labourAttendanceNo','projectName','siteName','subContractorName','employeeName']"
+    [showFilterRow]="true"
+    [filterMode]="'external'"
+    [externalFromDate]="fromDate"
+    (externalFromDateChange)="fromDate = $event; onFromDateChange()"
+    [externalToDate]="toDate"
+    (externalToDateChange)="toDate = $event"
+    [externalMaxDate]="maxDate"
+    [externalFilterDropdowns]="filterDropdowns"
+    (externalFilterDropdownSelect)="handleFilterDropdownSelect($event)"
+    (externalFilterDropdownClear)="handleFilterDropdownClear($event)"
+    (filterSearch)="onSearch()"
+    [showViewButton]="true"
+    [showEditButton]="true"
+    [showDeleteButton]="true"
+    (view)="handleView($event)"
+    (edit)="handleEdit($event)"
+    (delete)="onDeleteConfirm($event)"
+  ></app-data-table>
+
+</app-smart-container>
+
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  (close)="onAlertClose()"
+></app-alert-modal>

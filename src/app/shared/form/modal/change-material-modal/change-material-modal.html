@@ -1,0 +1,102 @@
+<div
+  *ngIf="isOpen"
+  class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm transition-opacity duration-300"
+  (click)="handleClose()"
+>
+  <div
+    class="bg-white border-five! shadow-2xl w-full max-w-md max-h-[90vh]  transform transition-all duration-300"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header -->
+    <div
+      class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-2.5 flex items-center justify-between"
+    >
+      <div class="flex items-center gap-4">
+        <!-- Icon -->
+        <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"
+          />
+        </svg>
+
+        <!-- Title -->
+        <span class="text-2xl font-semibold text-white">Material Change</span>
+      </div>
+
+      <!-- Close Button -->
+      <button
+        (click)="handleClose()"
+        class="text-white hover:bg-blue-400 hover:bg-opacity-20 rounded-full p-2 transition-all duration-200 focus:outline-none"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="p-6 space-y-6">
+      <!-- Current Material (Read-only) -->
+      <app-form-input
+        label="Current Material"
+        [(ngModel)]="materialName"
+        [readonly]="true"
+        [required]="true"
+        placeholder="Current material name"
+        type="text"
+        size="md"
+        rounded="md"
+      ></app-form-input>
+
+      <!-- Change To Dropdown with Search -->
+      <app-form-input
+        label="Change To"
+        [(ngModel)]="selectedMaterialId"
+        (valueChange)="onMaterialChange($event)"
+        [options]="materialOptions"
+        [required]="true"
+        [disabled]="materialsLoading"
+        [searchable]="true"
+        [showRequired]="fieldValidationErrors['changedTo']"
+        [validationError]="validationErrors['changedTo']"
+        [validation]="!!validationErrors['changedTo']"
+        placeholder="-- Select New Material --"
+        type="dropdown"
+        size="md"
+        rounded="md"
+        [hideSelectOption]="false"
+      ></app-form-input>
+
+      <!-- Loading Indicator -->
+      <div *ngIf="materialsLoading" class="flex items-center justify-center py-2">
+        <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mr-2"></div>
+        <span class="text-sm text-gray-600">Loading materials...</span>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+      <button
+        (click)="handleClose()"
+        class="px-6 py-2.5 text-gray-700 bg-gray-200 hover:bg-gray-300 font-semibold border-full transition-all duration-200"
+      >
+        Cancel
+      </button>
+      <button
+        (click)="handleUpdate()"
+        [disabled]="materialsLoading"
+        class="px-6 py-2.5 bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 text-white font-semibold border-full hover:shadow-lg transition-all duration-200"
+      >
+        Update Material
+      </button>
+    </div>
+  </div>
+</div>

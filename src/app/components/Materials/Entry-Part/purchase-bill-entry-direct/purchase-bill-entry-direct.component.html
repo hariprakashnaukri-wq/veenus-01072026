@@ -1,0 +1,2309 @@
+<!-- purchase bill entry direct -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<!-- Reusable Entry Form Modal -->
+<app-entry-form-modal
+  [isOpen]="isEntryModalOpen"
+  [config]="entryFormConfig"
+  (closed)="closeEntryModal()"
+  (submitted)="onEntryModalSubmitted($event)"
+  (fieldChanged)="onEntryModalFieldChanged($event)"
+></app-entry-form-modal>
+
+<app-smart-container
+  [config]="containerConfig"
+  [form]="purchaseForm"
+  [isEditMode]="isEditMode"
+  (onClear)="onClearClick()"
+  (onCancel)="onCancel()"
+>
+  <!-- Tab Navigation - Replace the existing tab navigation div -->
+  <div class="border-b border-gray-200 overflow-x-auto overflow-y-hidden lg:overflow-x-hidden mb-6">
+    <!-- Mobile Tab Navigation (visible only on mobile) -->
+    <nav
+      class="flex md:hidden overflow-x-auto overflow-y-hidden scrollbar-hide -mb-px border-b border-gray-200"
+    >
+      <button
+        type="button"
+        (click)="selectTab(0)"
+        class="group relative shrink-0 py-3 px-4 text-center font-medium text-xs transition-all border-b-2 min-w-fit"
+        [ngClass]="{
+          'border-blue-600 text-blue-600 font-semibold': activeTab === 0,
+          'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+            activeTab !== 0,
+        }"
+      >
+        <span class="flex items-center justify-center gap-1.5">
+          <i
+            class="fa-solid fa-file-invoice text-sm transition-colors"
+            [ngClass]="{
+              'text-blue-600': activeTab === 0,
+              'text-gray-500 group-hover:text-gray-700': activeTab !== 0,
+            }"
+          ></i>
+          <span class="whitespace-nowrap">Bill Details</span>
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="selectTab(1)"
+        class="group relative shrink-0 py-3 px-4 text-center font-medium text-xs transition-all border-b-2 min-w-fit"
+        [ngClass]="{
+          'border-blue-600 text-blue-600 font-semibold': activeTab === 1,
+          'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+            activeTab !== 1,
+        }"
+      >
+        <span class="flex items-center justify-center gap-1.5">
+          <i
+            class="fa-solid fa-receipt text-sm transition-colors"
+            [ngClass]="{
+              'text-blue-600': activeTab === 1,
+              'text-gray-500 group-hover:text-gray-700': activeTab !== 1,
+            }"
+          ></i>
+          <span class="whitespace-nowrap">Additional Details</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- Tablet Tab Navigation (visible on tablet only) -->
+    <nav
+      class="hidden md:flex lg:hidden overflow-x-auto overflow-y-hidden -mb-px border-b border-gray-200"
+    >
+      <button
+        type="button"
+        (click)="selectTab(0)"
+        class="group relative flex-1 py-3 px-4 text-center font-medium text-sm transition-all whitespace-nowrap border-b-2"
+        [ngClass]="{
+          'border-blue-600 text-blue-600 font-semibold': activeTab === 0,
+          'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+            activeTab !== 0,
+        }"
+      >
+        <span class="flex items-center justify-center gap-2">
+          <i
+            class="fa-solid fa-file-invoice w-5 h-5 transition-colors"
+            [ngClass]="{
+              'text-blue-600': activeTab === 0,
+              'text-gray-500 group-hover:text-gray-700': activeTab !== 0,
+            }"
+          ></i>
+          Bill Details
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="selectTab(1)"
+        class="group relative flex-1 py-3 px-4 text-center font-medium text-sm transition-all whitespace-nowrap border-b-2"
+        [ngClass]="{
+          'border-blue-600 text-blue-600 font-semibold': activeTab === 1,
+          'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+            activeTab !== 1,
+        }"
+      >
+        <span class="flex items-center justify-center gap-2">
+          <i
+            class="fa-solid fa-receipt w-5 h-5 transition-colors"
+            [ngClass]="{
+              'text-blue-600': activeTab === 1,
+              'text-gray-500 group-hover:text-gray-700': activeTab !== 1,
+            }"
+          ></i>
+          Additional Details
+        </span>
+      </button>
+    </nav>
+
+    <!-- Desktop/Laptop Tab Navigation -->
+    <nav class="hidden lg:flex -mb-px min-w-0 w-full border-b border-gray-200">
+      <button
+        type="button"
+        (click)="selectTab(0)"
+        class="group relative flex-1 py-3 md:py-4 px-3 sm:px-4 md:px-6 text-center font-medium text-xs sm:text-sm transition-all whitespace-nowrap border-b-2"
+        [ngClass]="{
+          'border-blue-600 text-blue-600 font-semibold': activeTab === 0,
+          'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+            activeTab !== 0,
+        }"
+      >
+        <span class="flex items-center justify-center gap-1 sm:gap-2">
+          <i
+            class="fa-solid fa-file-invoice transition-colors"
+            [ngClass]="{
+              'text-blue-600': activeTab === 0,
+              'text-gray-500 group-hover:text-gray-700': activeTab !== 0,
+            }"
+          ></i>
+          Bill Details
+        </span>
+      </button>
+
+      <button
+        type="button"
+        (click)="selectTab(1)"
+        class="group relative flex-1 py-3 md:py-4 px-3 sm:px-4 md:px-6 text-center font-medium text-xs sm:text-sm transition-all whitespace-nowrap border-b-2"
+        [ngClass]="{
+          'border-blue-600 text-blue-600 font-semibold': activeTab === 1,
+          'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+            activeTab !== 1,
+        }"
+      >
+        <span class="flex items-center justify-center gap-1 sm:gap-2">
+          <i
+            class="fa-solid fa-receipt transition-colors"
+            [ngClass]="{
+              'text-blue-600': activeTab === 1,
+              'text-gray-500 group-hover:text-gray-700': activeTab !== 1,
+            }"
+          ></i>
+          Additional Details
+        </span>
+      </button>
+    </nav>
+  </div>
+
+  <style>
+    .scrollbar-hide::-webkit-scrollbar {
+      display: none;
+    }
+    .scrollbar-hide {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+
+  <!-- Header Form - Add responsive classes -->
+  <div *ngIf="activeTab === 0" class="mb-4">
+    <form [formGroup]="purchaseForm" class="p-1 rounded-lg text-sm!">
+      <!-- Row 1 - Responsive Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 mb-3">
+        <app-form-input label="Bill No" formControlName="billNo" [readonly]="true"></app-form-input>
+        <app-form-input
+          label="Entry Date"
+          type="date"
+          formControlName="entryDate"
+          [max]="getCurrentDate()"
+        ></app-form-input>
+        <app-form-input
+          label="Project Name"
+          type="dropdown"
+          [options]="projects"
+          formControlName="projectName"
+          (valueChange)="onProjectChange($event); clearFieldError('projectName')"
+          [required]="true"
+          [searchable]="true"
+          [showRequired]="fieldValidationErrors['projectName']"
+          [validation]="!!validationErrors['projectName']"
+          [validationError]="validationErrors['projectName']"
+        ></app-form-input>
+        <app-form-input
+          label="Site Name"
+          type="dropdown"
+          [options]="sites"
+          formControlName="siteName"
+          (valueChange)="onSiteChange($event); clearFieldError('siteName')"
+          [required]="true"
+          [searchable]="true"
+          [showRequired]="fieldValidationErrors['siteName']"
+          [validation]="!!validationErrors['siteName']"
+          [validationError]="validationErrors['siteName']"
+        ></app-form-input>
+        <app-form-input
+          label="Supplier Name"
+          type="dropdown"
+          [options]="suppliers"
+          formControlName="supplierName"
+          (valueChange)="onSupplierChange($event); clearFieldError('supplierName')"
+          [required]="true"
+          [searchable]="true"
+          [showRequired]="fieldValidationErrors['supplierName']"
+          [validation]="!!validationErrors['supplierName']"
+          [validationError]="validationErrors['supplierName']"
+        ></app-form-input>
+
+        <app-form-input
+          label="Dc No"
+          formControlName="dcNo"
+          [required]="true"
+          [showRequired]="fieldValidationErrors['dcNo']"
+          [validation]="!!validationErrors['dcNo']"
+          [validationError]="validationErrors['dcNo']"
+          (valueChange)="clearFieldError('dcNo')"
+          (focusEvent)="onDcNoFocus($event)"
+          (blurEvent)="onDcNoBlur($event)"
+        ></app-form-input>
+        <app-form-input
+          label="DC Date"
+          type="date"
+          formControlName="dcDate"
+          [max]="getCurrentDate()"
+        ></app-form-input>
+        <app-form-input
+          label="Invoice No"
+          formControlName="invoiceNo"
+          [required]="true"
+          [showRequired]="fieldValidationErrors['invoiceNo']"
+          [validation]="!!validationErrors['invoiceNo']"
+          [validationError]="validationErrors['invoiceNo']"
+          (valueChange)="clearFieldError('invoiceNo')"
+          (focusEvent)="onInvoiceNoFocus($event)"
+          (blurEvent)="onInvoiceNoBlur($event)"
+        ></app-form-input>
+        <app-form-input
+          label="Invoice Date"
+          type="date"
+          formControlName="invoiceDate"
+          [max]="getCurrentDate()"
+        ></app-form-input>
+        <app-form-input
+          label="Billing Type"
+          type="dropdown"
+          [options]="billingTypes"
+          formControlName="billingType"
+        ></app-form-input>
+        <app-form-input
+          label="Company"
+          type="dropdown"
+          formControlName="company"
+          placeholder="--Select--"
+          [required]="true"
+          [options]="companyOptions"
+          [searchable]="false"
+          [showRequired]="fieldValidationErrors['company']"
+          [validation]="!!validationErrors['company']"
+          [validationError]="validationErrors['company']"
+          (valueChange)="onCompanyChange($event)"
+        ></app-form-input>
+      </div>
+    </form>
+  </div>
+
+  <!-- Purchase Bill Items Section (Tab 0) -->
+  <div
+    *ngIf="activeTab === 0"
+    class="md:bg-gray-50 rounded-lg md:border-gray-200 md:shadow-sm mt-2"
+  >
+    <div class="hidden lg:block p-3 rounded-lg mb-3">
+      <style>
+        .bill-items-table {
+          position: relative;
+          border-collapse: separate !important;
+          border-spacing: 0 !important;
+          --col-1-width: 50px;
+          --col-2-width: 200px;
+          --col-3-width: 160px;
+          --col-4-width: 100px;
+        }
+
+        /* Column 1 - S.NO */
+        .bill-items-table th:nth-child(1),
+        .bill-items-table td:nth-child(1) {
+          position: sticky !important;
+          left: 0 !important;
+          z-index: 10;
+          min-width: var(--col-1-width) !important;
+          max-width: var(--col-1-width) !important;
+          width: var(--col-1-width) !important;
+        }
+
+        /* Column 2 - Item Name */
+        .bill-items-table th:nth-child(2),
+        .bill-items-table td:nth-child(2) {
+          position: sticky !important;
+          left: var(--col-1-width) !important;
+          z-index: 10;
+          min-width: var(--col-2-width) !important;
+          max-width: var(--col-2-width) !important;
+          width: var(--col-2-width) !important;
+        }
+
+        /* Column 3 - Description */
+        .bill-items-table th:nth-child(3),
+        .bill-items-table td:nth-child(3) {
+          position: sticky !important;
+          left: calc(var(--col-1-width) + var(--col-2-width)) !important;
+          z-index: 10;
+          min-width: var(--col-3-width) !important;
+          max-width: var(--col-3-width) !important;
+          width: var(--col-3-width) !important;
+        }
+
+        /* Column 4 - Bill Qty */
+        .bill-items-table th:nth-child(4),
+        .bill-items-table td:nth-child(4) {
+          position: sticky !important;
+          left: calc(var(--col-1-width) + var(--col-2-width) + var(--col-3-width)) !important;
+          z-index: 10;
+          min-width: var(--col-4-width) !important;
+          max-width: var(--col-4-width) !important;
+          width: var(--col-4-width) !important;
+        }
+
+        /* Sticky header backgrounds */
+        .bill-items-table thead th:nth-child(1),
+        .bill-items-table thead th:nth-child(2),
+        .bill-items-table thead th:nth-child(3),
+        .bill-items-table thead th:nth-child(4) {
+          background-color: #2563eb !important;
+          z-index: 11 !important;
+        }
+
+        /* Sticky body cell backgrounds */
+        .bill-items-table tbody tr:not(.total-row) td:nth-child(1),
+        .bill-items-table tbody tr:not(.total-row) td:nth-child(2),
+        .bill-items-table tbody tr:not(.total-row) td:nth-child(3),
+        .bill-items-table tbody tr:not(.total-row) td:nth-child(4) {
+          background-color: white !important;
+        }
+
+        /* Hover on sticky cells */
+        .bill-items-table tbody tr:not(.total-row):hover td:nth-child(1),
+        .bill-items-table tbody tr:not(.total-row):hover td:nth-child(2),
+        .bill-items-table tbody tr:not(.total-row):hover td:nth-child(3),
+        .bill-items-table tbody tr:not(.total-row):hover td:nth-child(4) {
+          background-color: #eff6ff !important;
+        }
+
+        /* Total row sticky cells */
+        .bill-items-table tbody tr.total-row td:nth-child(1),
+        .bill-items-table tbody tr.total-row td:nth-child(2),
+        .bill-items-table tbody tr.total-row td:nth-child(3),
+        .bill-items-table tbody tr.total-row td:nth-child(4) {
+          background-color: #f9fafb !important;
+        }
+
+        /* Non-sticky header cells */
+        .bill-items-table thead th {
+          background-color: #2563eb !important;
+          z-index: 10 !important;
+        }
+      </style>
+
+      <!-- Add New Entry Button -->
+      <div class="flex justify-end pr-1 pb-2">
+        <button
+          type="button"
+          (click)="openEntryModal()"
+          class="h-9 px-3 bg-blue-600 text-white text-sm! font-semibold rounded-sm! hover:bg-blue-700 shadow-sm transition-all focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2 tracking-wide"
+        >
+          <i class="fa-solid fa-plus text-xs!"></i>
+          Add New Entry
+        </button>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="bill-items-table w-full border-collapse border border-gray-300">
+          <thead class="bg-blue-600">
+            <tr class="bg-blue-600 border-b border-blue-700">
+              <!-- S.No -->
+              <th
+                class="px-3 py-2 text-center text-sm! font-semibold text-white whitespace-nowrap border-r border-blue-500"
+              >
+                S.No
+              </th>
+
+              <!-- Item Name -->
+              <th
+                class="px-3 py-2 text-left text-sm! font-semibold text-white whitespace-nowrap border-r border-blue-500"
+              >
+                Item Name
+              </th>
+
+              <!-- Description -->
+              <th
+                class="px-3 py-2 text-left text-sm! font-semibold text-white whitespace-nowrap border border-blue-500"
+              >
+                Description
+              </th>
+
+              <!-- Bill Qty -->
+              <th
+                class="px-3 py-2 text-right text-sm! font-semibold text-white whitespace-nowrap border border-blue-500"
+              >
+                Bill Qty
+              </th>
+
+              <!-- Unit -->
+              <th
+                class="px-3 py-2 text-center text-sm! font-semibold text-white whitespace-nowrap w-20 border border-blue-500"
+              >
+                Unit
+              </th>
+
+              <!-- Rate -->
+              <th
+                class="px-3 py-2 text-right text-sm! font-semibold text-white whitespace-nowrap w-28 border border-blue-500"
+              >
+                Rate
+              </th>
+
+              <!-- Amount -->
+              <th
+                class="px-3 py-2 text-right text-sm! font-semibold text-white whitespace-nowrap w-32 border border-blue-500"
+              >
+                Amount
+              </th>
+
+              <!-- Disc % -->
+              <th
+                class="px-1 py-2 text-center text-sm! font-semibold text-white whitespace-nowrap w-20 border border-blue-500"
+              >
+                Disc %
+              </th>
+
+              <!-- Disc Amt -->
+              <th
+                class="px-3 py-2 text-right text-sm! font-semibold text-white whitespace-nowrap w-28 border border-blue-500"
+              >
+                Disc Amt
+              </th>
+
+              <!-- SGST % -->
+              <th
+                class="px-1 py-2 text-center text-sm! font-semibold text-white whitespace-nowrap w-20 border border-blue-500"
+              >
+                SGST %
+              </th>
+
+              <!-- SGST Amt -->
+              <th
+                class="px-3 py-2 text-right text-sm! font-semibold text-white whitespace-nowrap w-28 border border-blue-500"
+              >
+                SGST Amt
+              </th>
+
+              <!-- CGST % -->
+              <th
+                class="px-1 py-2 text-center text-sm! font-semibold text-white whitespace-nowrap w-20 border border-blue-500"
+              >
+                CGST %
+              </th>
+
+              <!-- CGST Amt -->
+              <th
+                class="px-3 py-2 text-right text-sm! font-semibold text-white whitespace-nowrap w-28 border border-blue-500"
+              >
+                CGST Amt
+              </th>
+
+              <!-- IGST % -->
+              <th
+                class="px-1 py-2 text-center text-sm! font-semibold text-white whitespace-nowrap w-20 border border-blue-500"
+              >
+                IGST %
+              </th>
+
+              <!-- IGST Amt -->
+              <th
+                class="px-3 py-2 text-right text-sm! font-semibold text-white whitespace-nowrap w-28 border border-blue-500"
+              >
+                IGST Amt
+              </th>
+
+              <!-- Net Amount -->
+              <th
+                class="px-3 py-2 text-right text-sm! font-semibold text-white whitespace-nowrap w-32 border border-blue-500"
+              >
+                Net Amount
+              </th>
+
+              <!-- Action -->
+              <th class="px-3 py-2 text-center w-10 border border-blue-500"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-blue-100 bg-white">
+            <tr
+              *ngFor="let item of materials; let i = index"
+              class="hover:bg-blue-50/30 transition-colors group"
+            >
+              <!-- S.NO td -->
+              <td
+                class="px-2 py-2 text-center text-xs! text-gray-500 border border-gray-300 border-r border-gray-300"
+              >
+                {{ item.sno }}
+              </td>
+
+              <!-- Item Name -->
+              <td class="md:col-span-2 px-2 py-2 border border-gray-300">
+                <select
+                  [(ngModel)]="item.itemName"
+                  (change)="onItemSelect(item.itemName, i)"
+                  [ngModelOptions]="{ standalone: true }"
+                  class="w-full px-2 py-1 text-sm! border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                >
+                  <option *ngFor="let opt of itemOptions" [value]="opt.value">
+                    {{ opt.label }}
+                  </option>
+                </select>
+              </td>
+
+              <!-- Description -->
+              <td class="px-2 py-2 border border-gray-300">
+                <input
+                  type="text"
+                  [(ngModel)]="item.description"
+                  [ngModelOptions]="{ standalone: true }"
+                  class="w-full px-2 py-1 text-sm! border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                />
+              </td>
+
+              <!-- BillQty -->
+              <td class="px-2 py-2 border border-gray-300">
+                <input
+                  type="text"
+                  [(ngModel)]="item.qty"
+                  [ngModelOptions]="{ standalone: true }"
+                  (focus)="onNumericFieldFocus($event)"
+                  (input)="calculateRow(i)"
+                  (blur)="onTableQtyBlur($event, i)"
+                  (keydown)="blockNonNumeric($event)"
+                  class="w-full px-2 py-1 text-right text-sm! border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                />
+              </td>
+
+              <!-- Unit -->
+              <td class="px-2 py-2 text-center text-xs! text-gray-600 border border-gray-300 w-20">
+                {{ item.unit }}
+              </td>
+
+              <!-- Rate -->
+              <td class="px-2 py-2 text-right border border-gray-300 w-28">
+                <input
+                  type="text"
+                  [(ngModel)]="item.rate"
+                  [ngModelOptions]="{ standalone: true }"
+                  (focus)="onNumericFieldFocus($event)"
+                  (input)="calculateRow(i)"
+                  (blur)="onTableRateBlur($event, i)"
+                  (keydown)="blockNonNumeric($event)"
+                  class="w-full px-2 py-1 text-right text-sm! border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                />
+              </td>
+
+              <!-- Amount -->
+              <td
+                class="px-2 py-2 text-right text-xs! font-semibold text-gray-700 bg-gray-50/30 border border-gray-300 w-32"
+              >
+                {{ item.amount | number: '1.2-2' }}
+              </td>
+
+              <!-- Disc % -->
+              <td class="px-1 py-2 text-center border border-gray-300 w-20">
+                <input
+                  type="text"
+                  [(ngModel)]="item.discPercent"
+                  [ngModelOptions]="{ standalone: true }"
+                  (focus)="onNumericFieldFocus($event)"
+                  (input)="calculateRow(i)"
+                  (blur)="onTableFieldBlur($event, i, 'discPercent')"
+                  (keydown)="blockNonNumeric($event)"
+                  class="w-full px-1 py-1 text-center text-sm! border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                />
+              </td>
+
+              <!-- Disc Amt -->
+              <td class="px-1 py-2 text-center border border-gray-300 w-28">
+                <input
+                  type="text"
+                  [value]="item.discAmount | number: '1.2-2'"
+                  readonly
+                  class="w-full px-1 py-1 text-right text-sm! border border-gray-300 rounded bg-gray-100 text-gray-700"
+                />
+              </td>
+
+              <!-- S-GST % -->
+              <td class="px-1 py-2 text-center border border-gray-300 w-20">
+                <input
+                  type="text"
+                  [(ngModel)]="item.sGstPercent"
+                  [ngModelOptions]="{ standalone: true }"
+                  [disabled]="isSGstDisabled(item)"
+                  (focus)="onNumericFieldFocus($event)"
+                  (input)="calculateRow(i)"
+                  (blur)="onTableFieldBlur($event, i, 'sGstPercent')"
+                  (keydown)="blockNonNumeric($event)"
+                  [ngClass]="{
+                    '!bg-gray-100 !cursor-not-allowed !opacity-60': isSGstDisabled(item),
+                  }"
+                  class="w-full px-1 py-1 text-center text-sm! border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                />
+              </td>
+
+              <!-- S-GST Amt -->
+              <td class="px-1 py-2 text-center border border-gray-300 w-28">
+                <input
+                  type="text"
+                  [value]="item.sGstAmount | number: '1.2-2'"
+                  readonly
+                  class="w-full px-1 py-1 text-right text-sm! border border-gray-300 rounded bg-gray-100 text-gray-700"
+                />
+              </td>
+
+              <!-- C-GST % (always readonly) -->
+              <td class="px-1 py-2 text-center border border-gray-300 w-20">
+                <input
+                  type="text"
+                  [value]="item.cGstPercent | number: '1.2-2'"
+                  readonly
+                  class="w-full px-1 py-1 text-center text-sm! border border-gray-300 rounded bg-gray-100 text-gray-700 cursor-not-allowed"
+                />
+              </td>
+
+              <!-- C-GST Amt -->
+              <td class="px-1 py-2 text-center border border-gray-300 w-28">
+                <input
+                  type="text"
+                  [value]="item.cGstAmount | number: '1.2-2'"
+                  readonly
+                  class="w-full px-1 py-1 text-right text-sm! border border-gray-300 rounded bg-gray-100 text-gray-700"
+                />
+              </td>
+
+              <!-- I-GST % -->
+              <td class="px-1 py-2 text-center border border-gray-300 w-20">
+                <input
+                  type="text"
+                  [(ngModel)]="item.iGstPercent"
+                  [ngModelOptions]="{ standalone: true }"
+                  [disabled]="isIGstDisabled(item)"
+                  (focus)="onNumericFieldFocus($event)"
+                  (input)="calculateRow(i)"
+                  (blur)="onTableFieldBlur($event, i, 'iGstPercent')"
+                  (keydown)="blockNonNumeric($event)"
+                  [ngClass]="{
+                    '!bg-gray-100 !cursor-not-allowed !opacity-60': isIGstDisabled(item),
+                  }"
+                  class="w-full px-1 py-1 text-center text-sm! border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                />
+              </td>
+
+              <!-- I-GST Amt -->
+              <td class="px-1 py-2 text-center border border-gray-300 w-28">
+                <input
+                  type="text"
+                  [value]="item.iGstAmount | number: '1.2-2'"
+                  readonly
+                  class="w-full px-1 py-1 text-right text-sm! border border-gray-300 rounded bg-gray-100 text-gray-700"
+                />
+              </td>
+
+              <!-- NetAmt -->
+              <td
+                class="px-2 py-2 text-right text-xs! font-bold text-blue-700 bg-blue-50/30 border border-gray-300 w-32"
+              >
+                {{ item.netAmt | number: '1.2-2' }}
+              </td>
+
+              <!-- Action -->
+              <td class="px-2 py-2 text-center w-10 border border-gray-300">
+                <button
+                  type="button"
+                  class="w-8 h-8 flex items-center justify-center text-red-600 border border-red-600 rounded hover:bg-red-50 transition mx-auto"
+                  (click)="removeMaterial(i)"
+                >
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Total Row -->
+            <tr
+              *ngIf="materials.length > 0"
+              class="total-row bg-gray-50 font-bold text-xs! text-gray-800 border-t border-gray-300"
+            >
+              <td class="px-2 py-2 border border-gray-300 bg-gray-50"></td>
+              <td class="px-2 py-2 border border-gray-300 bg-gray-50"></td>
+              <td class="px-2 py-2 text-right border border-gray-300 bg-gray-50">Total:</td>
+              <td
+                class="px-2 py-2 text-center border border-gray-300 bg-gray-50"
+                style="
+                  position: sticky;
+                  left: calc(var(--col-1-width) + var(--col-2-width) + var(--col-3-width));
+                  z-index: 5;
+                "
+              >
+                {{ getTotalQty() }}
+              </td>
+              <td colspan="2" class="border border-gray-300"></td>
+              <td class="px-2 py-2 text-right border border-gray-300">
+                {{ getTotalAmount() | number: '1.2-2' }}
+              </td>
+              <td class="border border-gray-300"></td>
+              <td class="px-2 py-2 text-right border border-gray-300">
+                {{ getTotalDiscAmount() | number: '1.2-2' }}
+              </td>
+              <td class="border border-gray-300"></td>
+              <td class="px-2 py-2 text-right border border-gray-300">
+                {{ getTotalSGstAmount() | number: '1.0-2' }}
+              </td>
+              <td class="border border-gray-300"></td>
+              <td class="px-2 py-2 text-right border border-gray-300">
+                {{ getTotalCGstAmount() | number: '1.0-2' }}
+              </td>
+              <td class="border border-gray-300"></td>
+              <td class="px-2 py-2 text-right border border-gray-300">
+                {{ getTotalIGstAmount() | number: '1.0-2' }}
+              </td>
+              <td class="px-2 py-2 text-right font-bold text-gray-800 border border-gray-300">
+                {{ getTotalNetAmount() | number: '1.2-2' }}
+              </td>
+              <td></td>
+            </tr>
+
+            <!-- Empty State -->
+            <tr *ngIf="materials.length === 0">
+              <td colspan="17" class="px-4 py-8 text-center text-gray-500 border border-gray-300">
+                <svg
+                  class="w-12 h-12 text-gray-300 mx-auto"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                  />
+                </svg>
+                <p>No items added yet</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile/Tablet Card View (visible only on mobile/tablet) - CORRECTED VERSION -->
+    <div class="lg:hidden">
+      <!-- Add New Entry Button -->
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg! font-semibold text-gray-700">Bill Items</h3>
+        <button
+          type="button"
+          (click)="openEntryModal()"
+          class="px-3 py-2 bg-blue-600 text-white text-xs! font-semibold rounded hover:bg-blue-700 shadow-sm transition-all flex items-center gap-1.5"
+        >
+          <i class="fa-solid fa-plus text-xs!"></i>
+          <span class="hidden md:inline">Add New Entry</span>
+          <span class="md:hidden">Add</span>
+        </button>
+      </div>
+
+      <!-- Items List - Card Style -->
+      <div class="">
+        <!-- Mobile Header -->
+        <div class="bg-blue-600 text-white px-4 py-2 rounded-t-lg text-sm font-semibold">
+          <div class="flex items-center justify-between">
+            <span>Item List</span>
+            <span class="text-xs bg-blue-700 px-2 py-1 rounded">
+              {{ materials.length }} Item{{ materials.length !== 1 ? 's' : '' }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Item Card -->
+        <div
+          *ngFor="let item of materials; let i = index"
+          class="bg-white border border-gray-200 rounded-b-lg mb-3"
+        >
+          <div class="px-3 py-3">
+            <!-- Card Header -->
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-3">
+                <span
+                  class="text-xs font-bold text-white px-2 py-1 rounded min-w-[32px] text-center flex-shrink-0"
+                  [ngClass]="i % 2 === 0 ? 'bg-blue-600' : 'bg-blue-400'"
+                >
+                  {{ item.sno }}
+                </span>
+                <div class="flex-1 min-w-0">
+                  <span
+                    class="text-sm font-semibold text-gray-800 block truncate"
+                    [title]="item.itemName"
+                  >
+                    {{ item.itemName || 'Material' }}
+                  </span>
+                  <span class="text-xs text-gray-500">{{ item.unit }}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1">
+                <!-- Delete Button -->
+                <button
+                  type="button"
+                  class="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                  (click)="removeMaterial(i)"
+                  title="Delete item"
+                >
+                  <i class="fa-solid fa-trash-can text-sm"></i>
+                </button>
+                <!-- Expand/Collapse -->
+                <button
+                  type="button"
+                  (click)="toggleItemExpand(item)"
+                  class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors"
+                >
+                  <svg
+                    class="w-5 h-5 transition-transform duration-200"
+                    [class.rotate-180]="isItemExpanded(item)"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Quick Summary (Always Visible) -->
+            <div class="grid grid-cols-[1fr_0.8fr_1fr] gap-2 mb-3 text-xs">
+              <div class="bg-blue-50 p-2 rounded">
+                <span class="text-gray-600 block">Qty</span>
+                <span class="font-semibold text-gray-900">{{ item.qty || '0.00' }}</span>
+              </div>
+              <div class="bg-green-50 p-2 rounded">
+                <span class="text-gray-600 block">Rate</span>
+                <span class="font-semibold text-gray-900">{{ item.rate || '0.00' }}</span>
+              </div>
+              <div class="bg-purple-50 p-2 rounded">
+                <span class="text-gray-600 block">Net Amt</span>
+                <span class="font-semibold text-gray-900">{{
+                  item.netAmt.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })
+                }}</span>
+              </div>
+            </div>
+
+            <!-- Collapsible Content -->
+            <div
+              [class.hidden]="!isItemExpanded(item)"
+              class="space-y-3 pt-3 border-t border-gray-200"
+            >
+              <!-- Item Name & Description Row -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <!-- Item Name Dropdown -->
+                <div class="md:col-span-2">
+                  <app-form-input
+                    label="Item Name"
+                    type="dropdown"
+                    [options]="itemOptions"
+                    [(ngModel)]="item.itemName"
+                    [ngModelOptions]="{ standalone: true }"
+                    (valueChange)="onItemSelect($event, i)"
+                    [searchable]="true"
+                    placeholder="--Select Item--"
+                  ></app-form-input>
+                </div>
+              </div>
+
+              <!-- Qty, Rate, Amount Row -->
+              <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <!-- Description -->
+                <div class="md:col-span-2">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Description</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="item.description"
+                    [ngModelOptions]="{ standalone: true }"
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white placeholder-gray-400"
+                    placeholder="-"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Bill Qty</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="item.qty"
+                    [ngModelOptions]="{ standalone: true }"
+                    (focus)="onNumericFieldFocus($event)"
+                    (input)="calculateRow(i)"
+                    (blur)="onTableQtyBlur($event, i)"
+                    (keydown)="blockNonNumeric($event)"
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-right placeholder-gray-400"
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Rate</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="item.rate"
+                    [ngModelOptions]="{ standalone: true }"
+                    (focus)="onNumericFieldFocus($event)"
+                    (input)="calculateRow(i)"
+                    (blur)="onTableRateBlur($event, i)"
+                    (keydown)="blockNonNumeric($event)"
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-right placeholder-gray-400"
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Amount</label>
+                  <input
+                    type="text"
+                    [value]="item.amount | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700 font-semibold"
+                  />
+                </div>
+
+                <!-- Disc % -->
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Disc %</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="item.discPercent"
+                    [ngModelOptions]="{ standalone: true }"
+                    (focus)="onNumericFieldFocus($event)"
+                    (input)="calculateRow(i)"
+                    (blur)="onTableFieldBlur($event, i, 'discPercent')"
+                    (keydown)="blockNonNumeric($event)"
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-right placeholder-gray-400"
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <!-- Disc Amt -->
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Disc Amt</label>
+                  <input
+                    type="text"
+                    [value]="item.discAmount | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+                  />
+                </div>
+
+                <!-- SGST (tablet - shown on md and above) -->
+                <div class="md:block hidden">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">SGST %</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="item.sGstPercent"
+                    [ngModelOptions]="{ standalone: true }"
+                    [disabled]="isSGstDisabled(item)"
+                    (focus)="onNumericFieldFocus($event)"
+                    (input)="calculateRow(i)"
+                    (blur)="onTableFieldBlur($event, i, 'sGstPercent')"
+                    (keydown)="blockNonNumeric($event)"
+                    [ngClass]="{
+                      '!bg-gray-100 !cursor-not-allowed !opacity-60': isSGstDisabled(item),
+                    }"
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-right placeholder-gray-400"
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div class="md:block hidden">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">SGST Amt</label>
+                  <input
+                    type="text"
+                    [value]="item.sGstAmount | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+                  />
+                </div>
+
+                <div class="md:block hidden">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">CGST %</label>
+                  <input
+                    type="text"
+                    [value]="item.cGstPercent | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-center text-gray-700"
+                  />
+                </div>
+
+                <div class="md:block hidden">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">CGST Amt</label>
+                  <input
+                    type="text"
+                    [value]="item.cGstAmount | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+                  />
+                </div>
+
+                <div class="md:block hidden">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">IGST %</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="item.iGstPercent"
+                    [ngModelOptions]="{ standalone: true }"
+                    [disabled]="isIGstDisabled(item)"
+                    (focus)="onNumericFieldFocus($event)"
+                    (input)="calculateRow(i)"
+                    (blur)="onTableFieldBlur($event, i, 'iGstPercent')"
+                    (keydown)="blockNonNumeric($event)"
+                    [ngClass]="{
+                      '!bg-gray-100 !cursor-not-allowed !opacity-60': isIGstDisabled(item),
+                    }"
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-right placeholder-gray-400"
+                    placeholder="0.00"
+                  />
+                </div>
+
+                <div class="md:block hidden">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">IGST Amt</label>
+                  <input
+                    type="text"
+                    [value]="item.iGstAmount | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+                  />
+                </div>
+              </div>
+
+              <!-- Tax Section (Mobile only - shown on screens below md) -->
+              <div class="rounded grid grid-cols-2 space-y-2 md:hidden">
+                <!-- SGST -->
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">SGST %</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="item.sGstPercent"
+                    [ngModelOptions]="{ standalone: true }"
+                    [disabled]="isSGstDisabled(item)"
+                    (focus)="onNumericFieldFocus($event)"
+                    (input)="calculateRow(i)"
+                    (blur)="onTableFieldBlur($event, i, 'sGstPercent')"
+                    (keydown)="blockNonNumeric($event)"
+                    [ngClass]="{
+                      '!bg-gray-100 !cursor-not-allowed !opacity-60': isSGstDisabled(item),
+                    }"
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-right placeholder-gray-400"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">SGST Amt</label>
+                  <input
+                    type="text"
+                    [value]="item.sGstAmount | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+                  />
+                </div>
+
+                <!-- CGST -->
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">CGST %</label>
+                  <input
+                    type="text"
+                    [value]="item.cGstPercent | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-center text-gray-700"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">CGST Amt</label>
+                  <input
+                    type="text"
+                    [value]="item.cGstAmount | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+                  />
+                </div>
+
+                <!-- IGST -->
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">IGST %</label>
+                  <input
+                    type="text"
+                    [(ngModel)]="item.iGstPercent"
+                    [ngModelOptions]="{ standalone: true }"
+                    [disabled]="isIGstDisabled(item)"
+                    (focus)="onNumericFieldFocus($event)"
+                    (input)="calculateRow(i)"
+                    (blur)="onTableFieldBlur($event, i, 'iGstPercent')"
+                    (keydown)="blockNonNumeric($event)"
+                    [ngClass]="{
+                      '!bg-gray-100 !cursor-not-allowed !opacity-60': isIGstDisabled(item),
+                    }"
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-right placeholder-gray-400"
+                    placeholder="0.00"
+                  />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">IGST Amt</label>
+                  <input
+                    type="text"
+                    [value]="item.iGstAmount | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+                  />
+                </div>
+
+                <!-- Net Amount - Highlighted -->
+                <div class="rounded-lg p-2 col-span-1">
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Net Amount</label>
+                  <input
+                    type="text"
+                    [value]="item.netAmt | number: '1.2-2'"
+                    readonly
+                    class="w-full px-2 py-1.5 text-sm border border-purple-300 rounded bg-white text-right text-blue-700 font-bold"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div
+          *ngIf="materials.length === 0"
+          class="text-center py-8 bg-white border border-gray-200 rounded-lg"
+        >
+          <svg
+            class="w-12 h-12 text-gray-300 mx-auto mb-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+            />
+          </svg>
+          <p class="text-gray-500 text-sm">No items added yet</p>
+          <p class="text-gray-400 text-xs mt-1">Tap "Add New Entry" to get started</p>
+        </div>
+
+        <!-- Totals Card -->
+        <div *ngIf="materials.length > 0" class="bg-blue-50 rounded-lg p-3">
+          <p class="text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+            <i class="fa-solid fa-calculator text-blue-600"></i>
+            Totals Summary
+          </p>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex justify-between items-center py-1">
+              <span class="text-gray-600">Total Qty:</span>
+              <span class="font-semibold text-gray-800">{{ getTotalQty() }}</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-gray-600">Total Amount:</span>
+              <span class="font-semibold text-gray-800">{{
+                getTotalAmount() | number: '1.2-2'
+              }}</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-gray-600">Discount Amount:</span>
+              <span class="font-semibold text-gray-800">{{
+                getTotalDiscAmount() | number: '1.2-2'
+              }}</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-gray-600">SGST Amount:</span>
+              <span class="font-semibold text-gray-800">{{
+                getTotalSGstAmount() | number: '1.0-2'
+              }}</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-gray-600">CGST Amount:</span>
+              <span class="font-semibold text-gray-800">{{
+                getTotalCGstAmount() | number: '1.0-2'
+              }}</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-gray-600">IGST Amount:</span>
+              <span class="font-semibold text-gray-800">{{
+                getTotalIGstAmount() | number: '1.0-2'
+              }}</span>
+            </div>
+            <div class="flex justify-between items-center pt-2 border-t-2 border-blue-300">
+              <span class="text-gray-800 font-bold">Net Amount:</span>
+              <span class="font-bold text-blue-700 text-xs!">{{
+                getTotalNetAmount() | number: '1.2-2'
+              }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 1: Additional Details (Same design as Purchase Order) -->
+  <div *ngIf="activeTab === 1" class="space-y-4 hidden lg:block" [formGroup]="purchaseForm">
+    <div class="bg-gray-50 p-4 rounded-lg">
+      <div class="flex flex-row items-center justify-between">
+        <h3 class="text-lg! font-semibold text-gray-700 mb-3">Additional Charges & GST</h3>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+        <!-- Charges Column -->
+        <div class="space-y-3">
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Freight Charges</label>
+            <input
+              type="text"
+              [(ngModel)]="freightCharges"
+              [ngModelOptions]="{ standalone: true }"
+              (focus)="onNumericFieldFocus($event)"
+              (input)="onNumericFieldInput($event, 'freightCharges')"
+              (blur)="onNumericFieldBlur($event, 'freightCharges')"
+              (keydown)="blockNonNumeric($event)"
+              class="w-full px-3 py-2 border border-gray-300 bg-white placeholder:text-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+              placeholder="0.00"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Labour Charges</label>
+            <input
+              type="text"
+              [(ngModel)]="labourCharges"
+              [ngModelOptions]="{ standalone: true }"
+              (focus)="onNumericFieldFocus($event)"
+              (input)="onNumericFieldInput($event, 'labourCharges')"
+              (blur)="onNumericFieldBlur($event, 'labourCharges')"
+              (keydown)="blockNonNumeric($event)"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+              placeholder="0.00"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Other Charges</label>
+            <input
+              type="text"
+              [(ngModel)]="otherCharges"
+              [ngModelOptions]="{ standalone: true }"
+              (focus)="onNumericFieldFocus($event)"
+              (input)="onNumericFieldInput($event, 'otherCharges')"
+              (blur)="onNumericFieldBlur($event, 'otherCharges')"
+              (keydown)="blockNonNumeric($event)"
+              class="w-full px-3 py-2 border border-gray-300 rounded-md bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+              placeholder="0.00"
+            />
+          </div>
+        </div>
+
+        <!-- GST Column -->
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <!-- S-GST % -->
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">S-GST %</label>
+              <input
+                type="text"
+                [(ngModel)]="sGstPercent"
+                [ngModelOptions]="{ standalone: true }"
+                [disabled]="iGstPercent > 0"
+                (focus)="onNumericFieldFocus($event)"
+                (input)="onHeaderSGstInput($event)"
+                (blur)="onNumericFieldBlur($event, 'sGstPercent')"
+                (keydown)="blockNonNumeric($event)"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': iGstPercent > 0,
+                  'bg-white': !(iGstPercent > 0),
+                }"
+                class="w-full px-3 py-2 border border-gray-300 placeholder:text-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+                placeholder="0.00"
+              />
+            </div>
+            <!-- S-GST Amt -->
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">S-GST Amt</label>
+              <input
+                type="text"
+                [value]="
+                  sGstAmount.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })
+                "
+                readonly
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-right text-gray-700"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <!-- C-GST % (Readonly) -->
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">C-GST %</label>
+              <input
+                type="text"
+                [value]="cGstPercent.toFixed(2)"
+                readonly
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-right text-gray-700"
+              />
+            </div>
+            <!-- C-GST Amt -->
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">C-GST Amt</label>
+              <input
+                type="text"
+                [value]="
+                  cGstAmount.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })
+                "
+                readonly
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-right text-gray-700"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <!-- I-GST % -->
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">I-GST %</label>
+              <input
+                type="text"
+                [(ngModel)]="iGstPercent"
+                [ngModelOptions]="{ standalone: true }"
+                [disabled]="sGstPercent > 0 || cGstPercent > 0"
+                (focus)="onNumericFieldFocus($event)"
+                (input)="onHeaderIGstInput($event)"
+                (blur)="onNumericFieldBlur($event, 'iGstPercent')"
+                (keydown)="blockNonNumeric($event)"
+                [ngClass]="{
+                  'bg-gray-100 cursor-not-allowed': sGstPercent > 0 || cGstPercent > 0,
+                  'bg-white': !(sGstPercent > 0 || cGstPercent > 0),
+                }"
+                class="w-full px-3 py-2 border border-gray-300 placeholder:text-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+                placeholder="0.00"
+              />
+            </div>
+            <!-- I-GST Amt -->
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">I-GST Amt</label>
+              <input
+                type="text"
+                [value]="
+                  iGstAmount.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })
+                "
+                readonly
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-right text-gray-700"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Net GST Column -->
+        <div class="space-y-3">
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Net S-GST</label>
+            <input
+              type="text"
+              [value]="
+                netSGstAmount.toLocaleString('en-IN', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              "
+              readonly
+              class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-right text-gray-700"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Net C-GST</label>
+            <input
+              type="text"
+              [value]="
+                netCGstAmount.toLocaleString('en-IN', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              "
+              readonly
+              class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-right text-gray-700"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Net I-GST</label>
+            <input
+              type="text"
+              [value]="
+                netIGstAmount.toLocaleString('en-IN', {
+                  minimumFractionDigits: 2,
+                  maximumFractionDigits: 2,
+                })
+              "
+              readonly
+              class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-right text-gray-700"
+            />
+          </div>
+        </div>
+
+        <!-- TCS/TDS/Discount Column -->
+        <div class="space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">TCS %</label>
+              <input
+                type="text"
+                [(ngModel)]="tcsPercent"
+                [ngModelOptions]="{ standalone: true }"
+                (focus)="onNumericFieldFocus($event)"
+                (input)="onNumericFieldInput($event, 'tcsPercent')"
+                (blur)="onNumericFieldBlur($event, 'tcsPercent')"
+                (keydown)="blockNonNumeric($event)"
+                class="w-full px-3 py-2 border border-gray-300 bg-white placeholder:text-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+                placeholder="0.00"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">TCS Amt</label>
+              <input
+                type="text"
+                [value]="tcsAmount.toFixed(2)"
+                readonly
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-right text-gray-700"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">TDS %</label>
+              <input
+                type="text"
+                [(ngModel)]="tdsPercent"
+                [ngModelOptions]="{ standalone: true }"
+                (focus)="onNumericFieldFocus($event)"
+                (input)="onNumericFieldInput($event, 'tdsPercent')"
+                (blur)="onNumericFieldBlur($event, 'tdsPercent')"
+                (keydown)="blockNonNumeric($event)"
+                class="w-full px-3 py-2 border border-gray-300 bg-white placeholder:text-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+                placeholder="0.00"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">TDS Amt</label>
+              <input
+                type="text"
+                [value]="
+                  tdsAmount.toLocaleString('en-IN', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2,
+                  })
+                "
+                readonly
+                class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-right text-gray-700"
+              />
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <div class="flex flex-col">
+                <label class="block text-sm!! font-medium text-gray-700 mb-1">Discount %</label>
+                <input
+                  type="text"
+                  [(ngModel)]="discountPercent"
+                  [ngModelOptions]="{ standalone: true }"
+                  (focus)="onNumericFieldFocus($event)"
+                  (input)="onNumericFieldInput($event, 'discountPercent')"
+                  (blur)="onNumericFieldBlur($event, 'discountPercent')"
+                  (keydown)="blockNonNumeric($event)"
+                  class="w-full px-3 py-2 border border-gray-300 bg-white placeholder:text-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+                  placeholder="0.00"
+                />
+              </div>
+              <div class="flex flex-col">
+                <label class="block text-sm!! font-medium text-gray-700 mb-1">Discount Amt</label>
+                <input
+                  type="text"
+                  [value]="
+                    discountAmount.toLocaleString('en-IN', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })
+                  "
+                  readonly
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-right text-gray-700"
+                />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="flex flex-col col-span-2">
+                <label class="block text-sm!! font-medium text-gray-700 mb-1">Net Amt</label>
+                <input
+                  type="text"
+                  [value]="netAmtBase.toFixed(2)"
+                  readonly
+                  class="w-full px-3 py-2 border border-gray-300 bg-gray-100 rounded-md placeholder:text-gray-400 text-right text-gray-700 font-bold"
+                />
+              </div>
+            </div>
+            <div class="flex flex-col">
+              <label class="block text-sm!! font-medium text-gray-700 mb-1">
+                E-Way Bill No
+                <span class="text-red-500 text-xs! ml-1">(Required for Value >= 100000)</span>
+              </label>
+
+              <input
+                type="text"
+                [ngModel]="purchaseForm.get('eWayBillNo')?.value"
+                (ngModelChange)="purchaseForm.get('eWayBillNo')?.setValue($event)"
+                [ngModelOptions]="{ standalone: true }"
+                class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white rounded focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400"
+                placeholder="Enter E-Way Bill No"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Totals & Payment Column -->
+        <div class="space-y-3">
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Round Off</label>
+            <input
+              type="text"
+              [(ngModel)]="roundOff"
+              [ngModelOptions]="{ standalone: true }"
+              (focus)="onNumericFieldFocus($event)"
+              (input)="onNumericFieldInput($event, 'roundOff')"
+              (blur)="onNumericFieldBlur($event, 'roundOff')"
+              (keydown)="blockNonNumeric($event)"
+              class="w-full px-3 py-2 border border-gray-300 bg-white placeholder:text-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+              placeholder="0.00"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Advance Amount</label>
+            <input
+              type="text"
+              [value]="advanceAmount.toFixed(2)"
+              readonly
+              class="w-full px-3 py-2 border border-gray-300 bg-gray-100 rounded-md text-right text-gray-700"
+              placeholder="0.00"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Deduction Amount</label>
+            <input
+              type="text"
+              [(ngModel)]="deductionAmount"
+              [ngModelOptions]="{ standalone: true }"
+              (focus)="onNumericFieldFocus($event)"
+              (input)="onNumericFieldInput($event, 'deductionAmount')"
+              (blur)="onNumericFieldBlur($event, 'deductionAmount')"
+              (keydown)="blockNonNumeric($event)"
+              class="w-full px-3 py-2 border border-gray-300 bg-white placeholder:text-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+              placeholder="0.00"
+            />
+          </div>
+
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Net Pay Amount</label>
+            <input
+              type="text"
+              [value]="netAmount.toFixed(2)"
+              readonly
+              class="w-full px-3 py-2 border border-gray-300 bg-gray-100 rounded-md placeholder:text-gray-400 text-right text-gray-700 font-bold"
+            />
+          </div>
+          <div class="flex flex-col">
+            <label class="block text-sm!! font-medium text-gray-700 mb-1">Prepared By</label>
+            <select
+              formControlName="preparedBy"
+              class="w-full px-3 py-2 border border-gray-300 bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="VEENUS">VEENUS</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="flex flex-col">
+          <label class="block text-sm!! font-medium text-gray-700 mb-1">Remarks</label>
+          <textarea
+            formControlName="remarks"
+            rows="2"
+            class="w-full px-3 py-2 border border-gray-300 bg-white rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400"
+            placeholder="Enter remarks..."
+          ></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 1: Additional Details - Mobile/Tablet Version (FIXED) -->
+  <div *ngIf="activeTab === 1" class="space-y-3 lg:hidden" [formGroup]="purchaseForm">
+    <!-- Header -->
+    <div class="px-3 rounded-lg">
+      <h3 class="text-base! font-semibold text-gray-700">Additional Details</h3>
+    </div>
+
+    <!-- Additional Charges Section -->
+    <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg space-y-3">
+      <h4 class="text-sm! font-semibold text-gray-700 flex items-center gap-2">
+        <i class="fa-solid fa-dollar-sign text-amber-600"></i>
+        Additional Charges
+      </h4>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Freight Charges</label>
+          <input
+            type="text"
+            [(ngModel)]="freightCharges"
+            [ngModelOptions]="{ standalone: true }"
+            (focus)="onNumericFieldFocus($event)"
+            (input)="onNumericFieldInput($event, 'freightCharges')"
+            (blur)="onNumericFieldBlur($event, 'freightCharges')"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white placeholder:text-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+            placeholder="0.00"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Labour Charges</label>
+          <input
+            type="text"
+            [(ngModel)]="labourCharges"
+            [ngModelOptions]="{ standalone: true }"
+            (focus)="onNumericFieldFocus($event)"
+            (input)="onNumericFieldInput($event, 'labourCharges')"
+            (blur)="onNumericFieldBlur($event, 'labourCharges')"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white placeholder:text-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+            placeholder="0.00"
+          />
+        </div>
+
+        <div class="col-span-2">
+          <label class="block text-xs font-medium text-gray-700 mb-1">Other Charges</label>
+          <input
+            type="text"
+            [(ngModel)]="otherCharges"
+            [ngModelOptions]="{ standalone: true }"
+            (focus)="onNumericFieldFocus($event)"
+            (input)="onNumericFieldInput($event, 'otherCharges')"
+            (blur)="onNumericFieldBlur($event, 'otherCharges')"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white placeholder:text-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+            placeholder="0.00"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- GST Section -->
+    <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg space-y-3">
+      <h4 class="text-sm! font-semibold text-gray-700 flex items-center gap-2">
+        <i class="fa-solid fa-percent text-green-600"></i>
+        GST Details
+      </h4>
+
+      <!-- S-GST -->
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">SGST %</label>
+          <input
+            type="text"
+            [(ngModel)]="sGstPercent"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="iGstPercent > 0"
+            (focus)="onNumericFieldFocus($event)"
+            (input)="onHeaderSGstInput($event)"
+            (blur)="onNumericFieldBlur($event, 'sGstPercent')"
+            (keydown)="blockNonNumeric($event)"
+            [ngClass]="{
+              'bg-gray-100 cursor-not-allowed': iGstPercent > 0,
+              'bg-white': !(iGstPercent > 0),
+            }"
+            class="w-full px-2 py-1.5 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right text-xs"
+            placeholder="0.00"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">SGST Amt</label>
+          <input
+            type="text"
+            [value]="
+              sGstAmount.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            "
+            readonly
+            class="w-full px-2 py-1.5 border border-gray-300 rounded bg-gray-50 text-right text-gray-700 text-xs"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Net SGST</label>
+          <input
+            type="text"
+            [value]="
+              netSGstAmount.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            "
+            readonly
+            class="w-full px-2 py-1.5 border border-gray-300 rounded bg-gray-50 text-right text-gray-700 font-semibold text-xs"
+          />
+        </div>
+      </div>
+
+      <!-- C-GST -->
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">CGST %</label>
+          <input
+            type="text"
+            [value]="cGstPercent.toFixed(2)"
+            readonly
+            class="w-full px-2 py-1.5 border border-gray-300 rounded bg-gray-50 text-right text-gray-700 text-xs"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">CGST Amt</label>
+          <input
+            type="text"
+            [value]="
+              cGstAmount.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            "
+            readonly
+            class="w-full px-2 py-1.5 border border-gray-300 rounded bg-gray-50 text-right text-gray-700 text-xs"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Net CGST</label>
+          <input
+            type="text"
+            [value]="
+              netCGstAmount.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            "
+            readonly
+            class="w-full px-2 py-1.5 border border-gray-300 rounded bg-gray-50 text-right text-gray-700 font-semibold text-xs"
+          />
+        </div>
+      </div>
+
+      <!-- I-GST -->
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">IGST %</label>
+          <input
+            type="text"
+            [(ngModel)]="iGstPercent"
+            [ngModelOptions]="{ standalone: true }"
+            [disabled]="sGstPercent > 0 || cGstPercent > 0"
+            (focus)="onNumericFieldFocus($event)"
+            (input)="onHeaderIGstInput($event)"
+            (blur)="onNumericFieldBlur($event, 'iGstPercent')"
+            (keydown)="blockNonNumeric($event)"
+            [ngClass]="{
+              'bg-gray-100 cursor-not-allowed': sGstPercent > 0 || cGstPercent > 0,
+              'bg-white': !(sGstPercent > 0 || cGstPercent > 0),
+            }"
+            class="w-full px-2 py-1.5 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right text-xs"
+            placeholder="0.00"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">IGST Amt</label>
+          <input
+            type="text"
+            [value]="
+              iGstAmount.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            "
+            readonly
+            class="w-full px-2 py-1.5 border border-gray-300 rounded bg-gray-50 text-right text-gray-700 text-xs"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-600 mb-1">Net IGST</label>
+          <input
+            type="text"
+            [value]="
+              netIGstAmount.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            "
+            readonly
+            class="w-full px-2 py-1.5 border border-gray-300 rounded bg-gray-50 text-right text-gray-700 font-semibold text-xs"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- TCS/TDS/Discount Section -->
+    <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg space-y-3">
+      <h4 class="text-sm! font-semibold text-gray-700 flex items-center gap-2">
+        <i class="fa-solid fa-calculator text-purple-600"></i>
+        Tax & Discount
+      </h4>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">TCS %</label>
+          <input
+            type="text"
+            [(ngModel)]="tcsPercent"
+            [ngModelOptions]="{ standalone: true }"
+            (focus)="onNumericFieldFocus($event)"
+            (input)="onNumericFieldInput($event, 'tcsPercent')"
+            (blur)="onNumericFieldBlur($event, 'tcsPercent')"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white placeholder:text-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+            placeholder="0.00"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">TCS Amt</label>
+          <input
+            type="text"
+            [value]="tcsAmount.toFixed(2)"
+            readonly
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">TDS %</label>
+          <input
+            type="text"
+            [(ngModel)]="tdsPercent"
+            [ngModelOptions]="{ standalone: true }"
+            (focus)="onNumericFieldFocus($event)"
+            (input)="onNumericFieldInput($event, 'tdsPercent')"
+            (blur)="onNumericFieldBlur($event, 'tdsPercent')"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white placeholder:text-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+            placeholder="0.00"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">TDS Amt</label>
+          <input
+            type="text"
+            [value]="
+              tdsAmount.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            "
+            readonly
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+          />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Discount %</label>
+          <input
+            type="text"
+            [(ngModel)]="discountPercent"
+            [ngModelOptions]="{ standalone: true }"
+            (focus)="onNumericFieldFocus($event)"
+            (input)="onNumericFieldInput($event, 'discountPercent')"
+            (blur)="onNumericFieldBlur($event, 'discountPercent')"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white placeholder:text-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+            placeholder="0.00"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Discount Amt</label>
+          <input
+            type="text"
+            [value]="
+              discountAmount.toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })
+            "
+            readonly
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-gray-700 mb-1">Net Amt</label>
+        <input
+          type="text"
+          [value]="netAmtBase.toFixed(2)"
+          readonly
+          class="w-full px-2 py-1.5 text-sm border-2 border-blue-300 rounded bg-white text-right text-gray-700 font-bold"
+        />
+      </div>
+    </div>
+
+    <!-- Payment Details Section -->
+    <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg space-y-3">
+      <h4 class="text-sm! font-semibold text-gray-700 flex items-center gap-2">
+        <i class="fa-solid fa-money-bill-wave text-blue-600"></i>
+        Payment Details
+      </h4>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Round Off</label>
+          <input
+            type="text"
+            [(ngModel)]="roundOff"
+            [ngModelOptions]="{ standalone: true }"
+            (focus)="onNumericFieldFocus($event)"
+            (input)="onNumericFieldInput($event, 'roundOff')"
+            (blur)="onNumericFieldBlur($event, 'roundOff')"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white placeholder:text-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+            placeholder="0.00"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-700 mb-1">Advance Amount</label>
+          <input
+            type="text"
+            [value]="advanceAmount.toFixed(2)"
+            readonly
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-right text-gray-700"
+          />
+        </div>
+
+        <div class="col-span-2">
+          <label class="block text-xs font-medium text-gray-700 mb-1">Deduction Amount</label>
+          <input
+            type="text"
+            [(ngModel)]="deductionAmount"
+            [ngModelOptions]="{ standalone: true }"
+            (focus)="onNumericFieldFocus($event)"
+            (input)="onNumericFieldInput($event, 'deductionAmount')"
+            (blur)="onNumericFieldBlur($event, 'deductionAmount')"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white placeholder:text-gray-400 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right"
+            placeholder="0.00"
+          />
+        </div>
+
+        <div class="col-span-2">
+          <label class="block text-xs font-medium text-gray-700 mb-1">Net Pay Amount</label>
+          <input
+            type="text"
+            [value]="netAmount.toFixed(2)"
+            readonly
+            class="w-full px-2 py-1.5 text-sm border-2 border-green-300 rounded bg-white text-right text-green-700 font-bold"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- E-Way Bill & Prepared By -->
+    <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg space-y-3">
+      <h4 class="text-sm! font-semibold text-gray-700 flex items-center gap-2">
+        <i class="fa-solid fa-file-invoice text-orange-600"></i>
+        Additional Info
+      </h4>
+
+      <div>
+        <label class="block text-xs font-medium text-gray-700 mb-1">
+          E-Way Bill No
+          <span class="text-red-500 text-xs ml-1">(Required for Value >= 100000)</span>
+        </label>
+        <input
+          type="text"
+          formControlName="eWayBillNo"
+          class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white rounded focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400"
+          placeholder="Enter E-Way Bill No"
+        />
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium text-gray-700 mb-1">Prepared By</label>
+        <input
+          type="text"
+          [value]="purchaseForm.get('preparedBy')?.value || 'VEENUS'"
+          readonly
+          class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 text-gray-700 cursor-not-allowed"
+        />
+      </div>
+    </div>
+
+    <!-- Remarks Section -->
+    <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg">
+      <label class="block text-xs font-medium text-gray-700 mb-1">Remarks</label>
+      <textarea
+        formControlName="remarks"
+        rows="2"
+        class="w-full px-2 py-1.5 text-xs border border-gray-300 bg-white rounded focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400"
+        placeholder="Enter remarks..."
+      ></textarea>
+    </div>
+  </div>
+
+  <div
+    style="
+      margin-top: 12px;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    "
+  >
+    <!-- Left -->
+    <div style="display: flex; align-items: center; gap: 12px">
+      <button
+        type="button"
+        style="
+          padding: 8px 20px;
+          background: #2563eb;
+          color: #fff;
+          border: none;
+          border-radius: 999px;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+        "
+        (click)="goBack()"
+      >
+        <i class="fa-solid fa-arrow-left" style="font-size: 13px"></i>
+        <span style="color: #fff">Back</span>
+      </button>
+
+      <button
+        type="button"
+        *ngIf="!isEditMode && !isApproveMode"
+        style="
+          padding: 8px 20px;
+          background: #fff;
+          color: #374151;
+          border: 1px solid #d1d5db;
+          border-radius: 999px;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+        "
+        (click)="onClearClick()"
+      >
+        <i class="fa-solid fa-eraser" style="font-size: 13px"></i>
+        <span>Clear</span>
+      </button>
+    </div>
+
+    <!-- Right -->
+    <div style="display: flex; align-items: center; gap: 12px">
+      <button
+        type="button"
+        *ngIf="activeTab > 0"
+        style="
+          padding: 8px 20px;
+          background: #fff;
+          color: #374151;
+          border: 1px solid #d1d5db;
+          border-radius: 999px;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+        "
+        (click)="selectTab(activeTab - 1)"
+      >
+        <i class="fa-solid fa-arrow-left" style="font-size: 13px"></i>
+        <span>Previous</span>
+      </button>
+
+      <button
+        type="button"
+        *ngIf="activeTab < 1"
+        style="
+          padding: 8px 20px;
+          background: #2563eb;
+          color: #fff;
+          border: none;
+          border-radius: 999px;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+        "
+        (click)="goToNextTab()"
+      >
+        <span style="color: #fff">Next</span>
+        <i class="fa-solid fa-arrow-right" style="font-size: 13px"></i>
+      </button>
+
+      <ng-container *ngIf="activeTab === 1">
+        <button
+          type="button"
+          *ngIf="!isSaving && isApproveMode"
+          style="
+            padding: 8px 24px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+          "
+          (click)="onSave()"
+        >
+          <i class="fa-solid fa-check-circle" style="font-size: 13px"></i>
+          <span style="color: #fff">Approve</span>
+        </button>
+
+        <button
+          type="button"
+          *ngIf="!isSaving && !isApproveMode && isEditMode"
+          style="
+            padding: 8px 24px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+          "
+          (click)="onSave()"
+        >
+          <i class="fa-solid fa-rotate" style="font-size: 13px"></i>
+          <span style="color: #fff">Update</span>
+        </button>
+
+        <button
+          type="button"
+          *ngIf="!isSaving && !isApproveMode && !isEditMode"
+          style="
+            padding: 8px 24px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+          "
+          (click)="onSave()"
+        >
+          <i class="fa-solid fa-floppy-disk" style="font-size: 13px"></i>
+          <span style="color: #fff">Save</span>
+        </button>
+
+        <button
+          type="button"
+          *ngIf="isSaving"
+          disabled
+          style="
+            padding: 8px 24px;
+            background: #2563eb;
+            color: #fff;
+            border: none;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: not-allowed;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 120px;
+            opacity: 0.6;
+          "
+        >
+          <i class="fa-solid fa-spinner fa-spin" style="font-size: 13px"></i>
+          <span style="color: #fff">Processing...</span>
+        </button>
+      </ng-container>
+    </div>
+  </div>
+</app-smart-container>
+
+<!-- Material Creation Modal -->
+<div
+  *ngIf="isMaterialModalOpen"
+  class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
+  (click)="closeMaterialModal()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden relative flex flex-col"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Modal Header -->
+    <div class="bg-blue-600 px-4 py-2.5 flex items-center justify-between shrink-0">
+      <div class="text-base font-semibold text-white tracking-wide flex items-center gap-2">
+        <i class="fa-solid fa-boxes-stacked text-blue-300 text-sm!"></i>
+        <span>Material Creation</span>
+      </div>
+      <button
+        class="text-white hover:bg-blue-400 hover:bg-opacity-20 p-1.5 rounded-full transition-colors focus:outline-none"
+        (click)="closeMaterialModal()"
+        type="button"
+        title="Close"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+    <!-- Modal Body -->
+    <div class="p-4 overflow-auto flex-1">
+      <app-material-creation
+        [isModalMode]="true"
+        (onSaveSuccess)="onMaterialSaved()"
+        (onCancel)="closeMaterialModal()"
+      ></app-material-creation>
+    </div>
+  </div>
+</div>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

@@ -1,0 +1,28 @@
+<app-smart-container [config]="containerConfig">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="d-flex justify-content-center align-items-center" style="min-height: 400px">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="!loading && error" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        {{ error }}
+    </div>
+
+    <!-- Data Table -->
+    <app-data-table *ngIf="!loading && !error" [columns]="columns" [data]="inwardPendingData"
+        [customActions]="customActions" (customAction)="onCustomAction($event)" [showFilterRow]="false"
+        [showPagination]="true" [pageSize]="10" [showViewButton]="false" [showEditButton]="false"
+        [showDeleteButton]="false" [externalModalControl]="true"></app-data-table>
+</app-smart-container>
+
+<!-- Material List Modal -->
+<app-material-list-wo-model [isOpen]="materialListModalOpen" [woId]="selectedWoId" [woData]="selectedWoData"
+    (closeModal)="closeMaterialListModal()"></app-material-list-wo-model>
+
+<!-- Pending Details Modal -->
+<app-pending-details-wo-model [isOpen]="detailsModalOpen" [woId]="selectedWoId" [woData]="selectedWoData"
+    (closeModal)="closeDetailsModal()"></app-pending-details-wo-model>

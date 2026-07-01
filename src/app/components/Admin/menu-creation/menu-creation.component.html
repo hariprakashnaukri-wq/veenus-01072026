@@ -1,0 +1,360 @@
+<!-- Alert Modal -->
+<div
+  class="fixed inset-0 bg-black/20 bg-opacity-50 flex items-center justify-center z-9999 backdrop-blur-md"
+  *ngIf="showAlertModal"
+  (click)="hideAlert()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-xl p-6 sm:p-8 w-[90%] max-w-[380px] text-center relative"
+    (click)="$event.stopPropagation()"
+  >
+    <button
+      class="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl font-bold leading-none"
+      (click)="hideAlert()"
+      type="button"
+    >
+      <svg class="w-6 h-6 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    <div class="flex justify-center mb-4">
+      <lottie-player
+        src="./assets/Common/error.json"
+        background="transparent"
+        speed="1"
+        style="width: 120px; height: 120px"
+        autoplay
+        loop
+      ></lottie-player>
+    </div>
+    <p class="text-gray-700 text-sm sm:text-base mt-2 mb-6">{{ alertModalMessage }}</p>
+    <button
+      type="button"
+      class="mt-2 bg-red-600 text-white px-6 sm:px-8 py-2.5 rounded hover:bg-red-700 transition font-medium text-sm"
+      (click)="hideAlert()"
+    >
+      Close
+    </button>
+  </div>
+</div>
+
+<app-smart-container [config]="containerConfig">
+  <div class="bg-white rounded-lg shadow-md p-3 sm:p-4 md:p-6 lg:p-8 border">
+    <form>
+      <!-- Row 1: dropdowns + action buttons -->
+      <!-- Mobile: 1 col stack | sm(640): 2 cols (dropdowns side-by-side, buttons span 2) | lg(1024): 3 cols all in one row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] gap-3 sm:gap-4 mb-4 items-end">
+
+        <!-- User Dropdown -->
+        <div class="w-full">
+          <app-form-input
+            label="Select User"
+            type="dropdown"
+            [(ngModel)]="selectedUserId"
+            (valueChange)="onUserChange($event)"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="--Select--"
+            [required]="true"
+            [showRequired]="fieldValidationErrors['selectedUser']"
+            [validation]="!!validationErrors['selectedUser']"
+            [validationError]="validationErrors['selectedUser']"
+            [options]="userOptions"
+            [searchable]="true"
+          ></app-form-input>
+        </div>
+
+        <!-- User Group Dropdown -->
+        <div class="w-full">
+          <app-form-input
+            label="User Group"
+            type="dropdown"
+            [(ngModel)]="selectedUserGroupId"
+            (valueChange)="onUserGroupChange($event)"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="--Select--"
+            [options]="userGroupOptions"
+            [searchable]="true"
+          ></app-form-input>
+        </div>
+
+        <!-- Action Buttons -->
+        <!-- On sm: spans both columns, left-aligned | On lg: auto column, right-aligned -->
+        <div class="flex items-center gap-2 sm:col-span-2 lg:col-span-1 lg:items-end lg:pb-0.5">
+          <!-- List -->
+          <button
+            type="button"
+            class="flex-1 sm:flex-none px-3 py-2 bg-gray-600 text-white font-medium rounded hover:bg-gray-700 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center justify-center gap-1.5 h-[38px] min-w-[72px]"
+            (click)="onList()"
+          >
+            <i class="fa-solid fa-list text-xs"></i>
+            <span class="text-sm">List</span>
+          </button>
+
+          <!-- Save -->
+          <button
+            type="button"
+            class="flex-1 sm:flex-none px-3 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center justify-center gap-1.5 h-[38px] min-w-[72px]"
+            (click)="saveMenuRights()"
+          >
+            <i class="fa-solid fa-floppy-disk text-xs"></i>
+            <span class="text-sm">Save</span>
+          </button>
+
+          <!-- Clear -->
+          <button
+            type="button"
+            class="flex-1 sm:flex-none px-3 py-2 border border-gray-300 text-gray-700 font-medium rounded hover:bg-gray-50 transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center justify-center gap-1.5 h-[38px] min-w-[72px]"
+            (click)="onClearClick()"
+          >
+            <i class="fa-solid fa-eraser text-xs"></i>
+            <span class="text-sm">Clear</span>
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Search -->
+    <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end mb-3">
+      <div class="flex items-center gap-2 w-full sm:w-auto">
+        <span class="text-sm text-gray-600 whitespace-nowrap">Search :</span>
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="onSearchChange()"
+          placeholder="Type Something..."
+          class="flex-1 sm:flex-none px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 sm:w-56 md:w-72 lg:w-80 placeholder:text-gray-400"
+          [disabled]="menuRights.length === 0"
+        />
+      </div>
+    </div>
+
+    <!-- Menu Permissions Table -->
+    <div class="mt-2">
+      <div class="overflow-x-auto rounded-lg border border-gray-200">
+        <table class="w-full min-w-[600px] border-collapse">
+          <thead>
+            <tr class="bg-blue-600">
+              <th class="px-2 sm:px-3 md:px-4 py-2 md:py-3 text-left text-xs md:text-sm font-semibold text-white border-b border-blue-500 whitespace-nowrap w-12 md:w-16">
+                S.NO
+              </th>
+              <th class="px-2 sm:px-3 md:px-4 py-2 md:py-3 text-left text-xs md:text-sm font-semibold text-white border-b border-blue-500 whitespace-nowrap">
+                MODULE NAME
+              </th>
+              <th class="px-2 sm:px-3 md:px-4 py-2 md:py-3 text-left text-xs md:text-sm font-semibold text-white border-b border-blue-500 whitespace-nowrap">
+                SUBMODULE NAME
+              </th>
+              <th class="px-2 sm:px-3 md:px-4 py-2 md:py-3 text-left text-xs md:text-sm font-semibold text-white border-b border-blue-500 whitespace-nowrap">
+                MENU NAME
+              </th>
+              <!-- Add -->
+              <th class="px-2 sm:px-3 md:px-4 py-2 md:py-3 text-center text-xs md:text-sm font-semibold text-white border-b border-blue-500 whitespace-nowrap w-16 md:w-20">
+                <div class="flex items-center justify-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    (change)="toggleAllColumn('A')"
+                    [checked]="isAllSelected('A')"
+                    class="w-4 h-4 rounded border-white focus:ring-2 focus:ring-white cursor-pointer"
+                  />
+                  <span>Add</span>
+                </div>
+              </th>
+              <!-- Edit -->
+              <th class="px-2 sm:px-3 md:px-4 py-2 md:py-3 text-center text-xs md:text-sm font-semibold text-white border-b border-blue-500 whitespace-nowrap w-16 md:w-20">
+                <div class="flex items-center justify-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    (change)="toggleAllColumn('E')"
+                    [checked]="isAllSelected('E')"
+                    class="w-4 h-4 rounded border-white focus:ring-2 focus:ring-white cursor-pointer"
+                  />
+                  <span>Edit</span>
+                </div>
+              </th>
+              <!-- Delete -->
+              <th class="px-2 sm:px-3 md:px-4 py-2 md:py-3 text-center text-xs md:text-sm font-semibold text-white border-b border-blue-500 whitespace-nowrap w-16 md:w-24">
+                <div class="flex items-center justify-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    (change)="toggleAllColumn('D')"
+                    [checked]="isAllSelected('D')"
+                    class="w-4 h-4 rounded border-white focus:ring-2 focus:ring-white cursor-pointer"
+                  />
+                  <span>Delete</span>
+                </div>
+              </th>
+              <!-- View -->
+              <th class="px-2 sm:px-3 md:px-4 py-2 md:py-3 text-center text-xs md:text-sm font-semibold text-white border-b border-blue-500 whitespace-nowrap w-16 md:w-20">
+                <div class="flex items-center justify-center gap-1.5">
+                  <input
+                    type="checkbox"
+                    (change)="toggleAllColumn('V')"
+                    [checked]="isAllSelected('V')"
+                    class="w-4 h-4 rounded border-white focus:ring-2 focus:ring-white cursor-pointer"
+                  />
+                  <span>View</span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <!-- Loading -->
+            <tr *ngIf="isLoadingMenuRights">
+              <td colspan="8" class="px-4 py-12 text-center">
+                <div class="flex flex-col items-center justify-center gap-3">
+                  <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+                  <span class="text-sm text-gray-500">Loading menu rights...</span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- No Data -->
+            <tr *ngIf="!isLoadingMenuRights && paginatedMenuRights.length === 0">
+              <td colspan="8" class="px-4 py-10 text-center">
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <svg class="w-10 h-10 md:w-12 md:h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                  </svg>
+                  <span class="text-sm text-gray-500 font-medium">No data available</span>
+                  <span class="text-xs text-gray-400">
+                    {{ searchTerm ? 'No results found for your search' : 'Click "List" to load menu rights' }}
+                  </span>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Data Rows -->
+            <tr
+              *ngFor="let menuRight of paginatedMenuRights; let i = index"
+              class="border-b border-gray-200 hover:bg-blue-50/30 transition-colors"
+            >
+              <td class="px-2 sm:px-3 md:px-4 py-2 md:py-2.5 text-xs md:text-sm text-gray-700 border-b border-gray-100 text-center">
+                {{ (currentPage - 1) * entriesPerPage + i + 1 }}
+              </td>
+              <td class="px-2 sm:px-3 md:px-4 py-2 md:py-2.5 text-xs md:text-sm text-gray-700 border-b border-gray-100 max-w-[120px] md:max-w-none">
+                <span class="block truncate md:whitespace-normal" [title]="menuRight.moduleName">
+                  {{ menuRight.moduleName }}
+                </span>
+              </td>
+              <td class="px-2 sm:px-3 md:px-4 py-2 md:py-2.5 text-xs md:text-sm text-gray-700 border-b border-gray-100 max-w-[120px] md:max-w-none">
+                <span class="block truncate md:whitespace-normal" [title]="menuRight.subModuleName">
+                  {{ menuRight.subModuleName }}
+                </span>
+              </td>
+              <td class="px-2 sm:px-3 md:px-4 py-2 md:py-2.5 text-xs md:text-sm text-gray-700 border-b border-gray-100 max-w-[140px] md:max-w-none">
+                <span class="block truncate md:whitespace-normal" [title]="menuRight.menuName">
+                  {{ menuRight.menuName }}
+                </span>
+              </td>
+              <td class="px-2 sm:px-3 md:px-4 py-2 md:py-2.5 text-center border-b border-gray-100">
+                <input type="checkbox"
+                  class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                  [(ngModel)]="menuRight.allowAdd" [ngModelOptions]="{ standalone: true }" />
+              </td>
+              <td class="px-2 sm:px-3 md:px-4 py-2 md:py-2.5 text-center border-b border-gray-100">
+                <input type="checkbox"
+                  class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                  [(ngModel)]="menuRight.allowEdit" [ngModelOptions]="{ standalone: true }" />
+              </td>
+              <td class="px-2 sm:px-3 md:px-4 py-2 md:py-2.5 text-center border-b border-gray-100">
+                <input type="checkbox"
+                  class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                  [(ngModel)]="menuRight.allowDelete" [ngModelOptions]="{ standalone: true }" />
+              </td>
+              <td class="px-2 sm:px-3 md:px-4 py-2 md:py-2.5 text-center border-b border-gray-100">
+                <input type="checkbox"
+                  class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                  [(ngModel)]="menuRight.allowView" [ngModelOptions]="{ standalone: true }" />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Footer -->
+      <div
+        *ngIf="!isLoadingMenuRights && filteredMenuRights.length > 0"
+        class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mt-4 sm:mt-6"
+      >
+        <!-- Left: Entries selector + showing info -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs sm:text-sm text-gray-600">Show</span>
+            <select
+              [(ngModel)]="entriesPerPage"
+              (change)="onEntriesChange()"
+              class="px-2 sm:px-3 py-1.5 border border-gray-300 rounded-md text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option [value]="5">5</option>
+              <option [value]="10">10</option>
+              <option [value]="25">25</option>
+              <option [value]="100">100</option>
+            </select>
+            <span class="text-xs sm:text-sm text-gray-600">Entries</span>
+          </div>
+          <div class="text-xs sm:text-sm text-gray-600">
+            Showing {{ getStartIndex() }} to {{ getEndIndex() }} of {{ filteredMenuRights.length }} entries
+          </div>
+        </div>
+
+        <!-- Right: Page navigation -->
+        <div class="flex items-center justify-center sm:justify-end gap-1">
+          <!-- Previous -->
+          <button
+            (click)="goToPage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+            class="px-2 sm:px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            aria-label="Previous page"
+          >
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <!-- Page numbers — hidden on mobile to save space, shown on sm+ -->
+          <div class="hidden sm:flex items-center gap-1">
+            <button
+              *ngFor="let page of getPageNumbers()"
+              (click)="goToPage(page)"
+              [disabled]="isEllipsis(page)"
+              [ngClass]="{
+                'bg-blue-600 text-white border-blue-600': isCurrentPage(page),
+                'cursor-default text-gray-400': isEllipsis(page)
+              }"
+              class="px-2.5 sm:px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg text-xs sm:text-sm hover:bg-gray-50 transition-colors min-w-[32px] sm:min-w-[40px] text-center"
+            >
+              {{ page }}
+            </button>
+          </div>
+
+          <!-- Mobile: current page indicator -->
+          <span class="sm:hidden px-3 py-1.5 text-xs text-gray-600 border border-gray-300 rounded-lg">
+            {{ currentPage }} / {{ getTotalPages() }}
+          </span>
+
+          <!-- Next -->
+          <button
+            (click)="goToPage(currentPage + 1)"
+            [disabled]="currentPage === getTotalPages()"
+            class="px-2 sm:px-3 py-1.5 sm:py-2 border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            aria-label="Next page"
+          >
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

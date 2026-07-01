@@ -1,0 +1,36 @@
+/* Custom Override for Material Head Data Table Header */
+::ng-deep app-data-table>div>.grid {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 16px !important;
+    grid-template-columns: 1fr !important;
+    /* Reset grid cols if display flex fails (fallback) */
+}
+
+/* 1. Export Icons Section */
+::ng-deep app-data-table>div>.grid>div:first-child {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    padding-bottom: 4px;
+    /* Scrollbar spacing */
+}
+
+/* 2. Search Section */
+::ng-deep app-data-table>div>.grid>div:last-child {
+    width: 100% !important;
+    max-width: 100% !important;
+    display: flex !important;
+    justify-content: flex-start !important;
+    /* Move search to left */
+    padding-left: 2px !important;
+}
+
+/* Ensure the Search Input container doesn't get squeezed */
+::ng-deep app-data-table>div>.grid>div:last-child>div {
+    width: 100%;
+    max-width: 400px;
+}

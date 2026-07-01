@@ -1,0 +1,443 @@
+<style>
+  .rpt-tbl {
+    table-layout: fixed;
+  }
+
+  .rpt-tbl th,
+  .rpt-tbl td {
+    padding: 7px 8px !important;
+    border: 1px solid #e2e8f0;
+    font-size: 12px;
+    text-align: left;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .rpt-tbl tbody tr:nth-child(even) {
+    background-color: #eff6ff;
+  }
+
+  .rpt-tbl tbody tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px dotted #ddd;
+    font-size: 12px;
+    min-height: 24px;
+  }
+
+  .meta-row:last-child {
+    border-bottom: none;
+  }
+
+  @media print {
+    @page {
+      size: A4;
+      margin: 10mm;
+    }
+
+    .sig-footer-page {
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+  }
+</style>
+
+<div class="flex justify-center p-3 font-[Verdana,Helvetica,Arial,sans-serif]">
+  <div class="w-full max-w-[900px]">
+    <div class="flex flex-row justify-between items-center">
+      <!-- back btn -->
+      <div
+        (click)="goBack()"
+        class="px-3 hover:cursor-pointer py-2.5 border-full bg-blue-600 text-white font-medium hover:bg-blue-700 transition flex items-center justify-center gap-2 text-sm"
+      >
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back</span>
+      </div>
+
+      <!-- Export Bar -->
+      <div class="flex justify-end items-center gap-2 mb-3">
+        <!-- PDF Button -->
+        <button
+          (click)="print()"
+          class="inline-flex items-center gap-1.5 px-3.5! py-1.5! border-[1.5px]! border-[#D14747] border-full cursor-pointer transition-colors duration-150 group hover:bg-[#D14747]"
+          title="Export PDF"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 32 32"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M11.5756 20.5557C11.3179 20.5557 11.1443 20.5809 11.0547 20.6061V22.2555C11.1611 22.2808 11.2941 22.2878 11.4776 22.2878C12.1483 22.2878 12.5613 21.9489 12.5613 21.3762C12.5613 20.8637 12.2057 20.5557 11.5756 20.5557ZM16.4582 20.5725C16.1781 20.5725 15.9961 20.5977 15.8883 20.6229V24.2775C15.9961 24.3027 16.1697 24.3027 16.3266 24.3027C17.4706 24.3111 18.2155 23.681 18.2155 22.348C18.2239 21.1858 17.5448 20.5725 16.4582 20.5725Z"
+              class="fill-[#D14747] group-hover:fill-white transition-colors"
+            />
+            <path
+              d="M19.6034 2.80029H8.40154C7.65881 2.80029 6.9465 3.09534 6.42131 3.62053C5.89612 4.14572 5.60107 4.85803 5.60107 5.60076V28.0045C5.60107 28.7472 5.89612 29.4595 6.42131 29.9847C6.9465 30.5099 7.65881 30.805 8.40154 30.805H25.2043C25.9471 30.805 26.6594 30.5099 27.1846 29.9847C27.7098 29.4595 28.0048 28.7472 28.0048 28.0045V11.2017L19.6034 2.80029ZM13.2996 22.6696C12.8669 23.0757 12.2284 23.2577 11.4849 23.2577C11.3407 23.2604 11.1965 23.252 11.0536 23.2325V25.2292H9.80177V19.7179C10.3667 19.6339 10.9375 19.5955 11.5087 19.6031C12.2886 19.6031 12.8431 19.7515 13.2169 20.0498C13.5726 20.3326 13.8134 20.7961 13.8134 21.3422C13.812 21.8911 13.63 22.3546 13.2996 22.6696ZM18.6302 24.5669C18.0421 25.0556 17.1474 25.288 16.0538 25.288C15.3985 25.288 14.935 25.246 14.62 25.204V19.7193C15.1851 19.6371 15.7558 19.5983 16.3269 19.6031C17.3868 19.6031 18.0758 19.7935 18.6134 20.1996C19.1945 20.6309 19.5586 21.3184 19.5586 22.3055C19.5586 23.3739 19.1679 24.1118 18.6302 24.5669ZM23.8041 20.6813H21.659V21.9569H23.6641V22.9847H21.659V25.2306H20.3903V19.6451H23.8041V20.6813ZM19.6034 12.6019H18.2032V5.60076L25.2043 12.6019H19.6034Z"
+              class="fill-[#D14747] transition-colors group-hover:fill-white"
+            />
+          </svg>
+          <span
+            class="text-[13px]! group-hover:text-white font-semibold text-[#D14747] transition-colors"
+            >PDF</span
+          >
+        </button>
+
+        <!-- Print Button -->
+        <button
+          (click)="printInvoice()"
+          class="inline-flex items-center gap-1.5 px-3.5! py-1.5! border-[1.5px]! border-[#1e3a8a] border-full cursor-pointer transition-colors duration-150 group hover:bg-[#1e3a8a]"
+          title="Print Invoice"
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M6 9V2H18V9"
+              class="stroke-[#1e3a8a] group-hover:stroke-white transition-colors"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M6 18H4C3.46957 18 2.96086 17.7893 2.58579 17.4142C2.21071 17.0391 2 16.5304 2 16V11C2 10.4696 2.21071 9.96086 2.58579 9.58579C2.96086 9.21071 3.46957 9 4 9H20C20.5304 9 21.0391 9.21071 21.4142 9.58579C21.7893 9.96086 22 10.4696 22 11V16C22 16.5304 21.7893 17.0391 21.4142 17.4142C21.0391 17.7893 20.5304 18 20 18H18"
+              class="stroke-[#1e3a8a] group-hover:stroke-white transition-colors"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+            <path
+              d="M18 14H6V22H18V14Z"
+              class="stroke-[#1e3a8a] group-hover:stroke-white transition-colors"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+          <span
+            class="text-[13px]! group-hover:text-white font-semibold text-[#1e3a8a] transition-colors"
+            >Print</span
+          >
+        </button>
+      </div>
+    </div>
+
+    <!-- Report Container -->
+    <div #reportContainer class="border rounded-lg px-4 py-2 pb-4 bg-white mt-3">
+      <!-- Title -->
+      <div class="text-base font-bold text-[#1e3a8a] text-center my-3! uppercase tracking-wider">
+        MATERIAL QUOTATION
+      </div>
+
+      <!-- Header -->
+      <div
+        class="grid grid-cols-[190px_2fr_2fr] gap-3! items-start mb-2! rounded-md border border-[#e2e8f0] px-2.5! py-2!"
+      >
+        <div class="flex justify-center items-center w-full overflow-hidden">
+          <img
+            *ngIf="quoteData?.logoBase64"
+            [src]="quoteData.logoBase64"
+            alt="Logo"
+            class="max-w-full max-h-[160px] object-contain"
+          />
+        </div>
+
+        <div class="flex flex-col min-w-0">
+          <div class="text-[14px] font-bold text-[#1e3a8a] mb-0.5 uppercase">
+            {{ quoteData.CompanyName || 'N/A' }}
+          </div>
+          <div class="text-[12px] leading-snug whitespace-pre-line break-words">
+            {{ quoteData.CompanyAddress || '' }}
+          </div>
+          <div *ngIf="quoteData.GSTNO" class="text-[12px] leading-snug break-words">
+            GSTIN: {{ quoteData.GSTNO }}
+          </div>
+          <div *ngIf="quoteData.CompanyPhone" class="text-[12px] leading-snug break-words">
+            Ph.No: {{ quoteData.CompanyPhone }}
+          </div>
+          <div *ngIf="quoteData.CompanyEmail" class="text-[12px] leading-snug break-words">
+            Email: {{ quoteData.CompanyEmail }}
+          </div>
+        </div>
+
+        <div class="flex flex-col min-w-0 overflow-hidden">
+          <!-- <div
+            class="relative text-[14px]! font-bold uppercase text-[#1e3a8a] pb-0.5 mb-0.5 inline-block after:content-[''] after:absolute after:left-0 after:bottom-0 after:w-[70%] after:h-0.5 after:bg-[#1e3a8a]"
+          >
+            Supplier Information
+          </div> -->
+             <div class="text-[10px] mb-0.5 uppercase">Supplier Information</div>
+          <div
+            class="text-[14px]! font-bold text-[#1e3a8a] uppercase break-words whitespace-normal max-w-full"
+          >
+            {{ quoteData.SupplierName }}
+          </div>
+          <div class="text-[12px]! leading-snug whitespace-pre-line break-words">
+            {{ quoteData.AddressLine1 }}
+          </div>
+          <div *ngIf="quoteData.SupPhone" class="text-[12px]! leading-snug break-words">
+            Ph.No: {{ quoteData.SupPhone }}
+          </div>
+          <div *ngIf="quoteData.email" class="text-[12px]! leading-snug break-words">
+            Email: {{ quoteData.email }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Address Grid -->
+      <div class="grid grid-cols-3 gap-2.5! mb-2!">
+        <div class="border border-[#e2e8f0] rounded-md px-2.5! py-2! bg-white">
+          <div class="text-[10px] font-bold text-[#1e3a8a] uppercase">Delivery Address</div>
+          <p class="text-[12px] leading-snug mt-0.5 whitespace-pre-line break-words">
+            {{ quoteData.deliveryAddress }}
+          </p>
+        </div>
+
+        <div class="border border-[#e2e8f0] rounded-md px-2.5! py-2! bg-white">
+          <div class="text-[10px] font-bold text-[#1e3a8a] uppercase">Billing Address</div>
+          <p class="text-[12px] leading-snug mt-0.5 whitespace-pre-line break-words">
+            {{ quoteData.billingAddress || '' }}
+          </p>
+        </div>
+
+        <div class="px-2.5! py-2! rounded-[5px]! bg-white border border-[#e2e8f0]">
+          <div class="text-[10px]! font-bold text-[#1e3a8a] uppercase pb-1!">Quote Info</div>
+          <div class="meta-row text-[10px]!">
+            <span>Quote No:</span>
+            <strong class="font-normal text-[10px]!">{{
+              quoteData.QuoteNo || quoteData.PurchaseOrdNo
+            }}</strong>
+          </div>
+          <div class="meta-row text-[10px]!">
+            <span>Date:</span>
+            <strong class="font-normal text-[10px]!">{{ quoteData.QuoteDate | date }}</strong>
+          </div>
+          <div *ngIf="quoteData.DeliveryDate" class="meta-row text-[10px]!">
+            <span>Delivery Date:</span>
+            <strong class="font-normal text-[10px]!">{{ quoteData.DeliveryDate | date }}</strong>
+          </div>
+          <div *ngIf="quoteData.paymode" class="meta-row text-[10px]!">
+            <span>Mode of Payment:</span>
+            <strong class="font-normal text-[10px]!">{{ quoteData.paymode }}</strong>
+          </div>
+          <div *ngIf="quoteData.payterms" class="meta-row text-[10px]!">
+            <span>Terms of Payment:</span>
+            <strong class="font-normal text-[10px]!">{{ quoteData.payterms }}</strong>
+          </div>
+          <div *ngIf="quoteData.ContactPerson" class="meta-row text-[10px]!">
+            <span>Contact Person:</span>
+            <strong class="font-normal text-[10px]!">{{ quoteData.ContactPerson }}</strong>
+          </div>
+          <div *ngIf="quoteData.ContactNo" class="meta-row text-[10px]!">
+            <span>Contact No:</span>
+            <strong class="font-normal text-[10px]!">{{ quoteData.ContactNo }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items Table (with summary rows built in — replaces old separate summary block) -->
+      <div class="overflow-x-auto mb-2.5!">
+        <table class="rpt-tbl w-full border-collapse border border-[#e2e8f0]">
+          <thead class="bg-[#1e3a8a] text-white">
+            <tr>
+              <th style="width: 6%">SI No.</th>
+              <th style="width: 42%">Description of Goods</th>
+              <th style="width: 10%" class="text-center!">GST</th>
+              <th style="width: 10%; white-space: nowrap" class="text-right!">Quantity</th>
+              <th style="width: 12%; white-space: nowrap" class="text-right!">Rate</th>
+              <th style="width: 8%" class="text-center!">Unit</th>
+              <th style="width: 12%; white-space: nowrap" class="text-right!">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Item rows -->
+            <tr *ngFor="let item of quoteData.items; let i = index">
+              <td style="text-align: center">{{ i + 1 }}</td>
+              <td>{{ item.MaterialName }}</td>
+              <td style="text-align: center">{{ item.Tax ?? 0 }}%</td>
+              <td style="text-align: right; white-space: nowrap; font-size: 11px">
+                {{ formatINR(item.Qty) }}
+              </td>
+              <td style="text-align: right; white-space: nowrap; font-size: 11px">
+                {{ formatINR(item.Rate) }}
+              </td>
+              <td style="text-align: center">{{ item.Unit }}</td>
+              <td style="text-align: right; white-space: nowrap; font-size: 11px">
+                {{ formatINR(item['Amount']) }}
+              </td>
+            </tr>
+
+            <!-- Items subtotal (sum of all Net Amount, before charges/taxes) -->
+            <tr>
+              <td colspan="6" style="border-right: none"></td>
+              <td style="text-align: right; font-size: 11px; font-weight: 600">
+                {{ formatINR(itemsSubtotal()) }}
+              </td>
+            </tr>
+
+            <!-- Optional charges -->
+            <tr *ngIf="quoteData.FrieghtCharges">
+              <td colspan="6" style="text-align: right; font-style: italic; border-right: none">
+                Freight Charges
+              </td>
+              <td style="text-align: right; font-size: 11px">
+                {{ formatINR(quoteData.FrieghtCharges) }}
+              </td>
+            </tr>
+            <tr *ngIf="quoteData.LabCharges">
+              <td colspan="6" style="text-align: right; font-style: italic; border-right: none">
+                Labour Charges
+              </td>
+              <td style="text-align: right; font-size: 11px">
+                {{ formatINR(quoteData.LabCharges) }}
+              </td>
+            </tr>
+            <tr *ngIf="quoteData.OtherCharges">
+              <td colspan="6" style="text-align: right; font-style: italic; border-right: none">
+                Other Charges
+              </td>
+              <td style="text-align: right; font-size: 11px">
+                {{ formatINR(quoteData.OtherCharges) }}
+              </td>
+            </tr>
+
+            <!-- Tax rows -->
+            <tr *ngIf="quoteData.NetCGSTAmount">
+              <td colspan="6" style="text-align: right; font-style: italic; border-right: none">
+                Input Cgst
+              </td>
+              <td style="text-align: right; font-size: 11px">
+                {{ formatINR(quoteData.NetCGSTAmount) }}
+              </td>
+            </tr>
+            <tr *ngIf="quoteData.NetSGSTAmount">
+              <td colspan="6" style="text-align: right; font-style: italic; border-right: none">
+                Input Sgst
+              </td>
+              <td style="text-align: right; font-size: 11px">
+                {{ formatINR(quoteData.NetSGSTAmount) }}
+              </td>
+            </tr>
+            <tr *ngIf="quoteData.NetIGSTAmount">
+              <td colspan="6" style="text-align: right; font-style: italic; border-right: none">
+                Input Igst
+              </td>
+              <td style="text-align: right; font-size: 11px">
+                {{ formatINR(quoteData.NetIGSTAmount) }}
+              </td>
+            </tr>
+
+            <!-- Round off -->
+            <tr *ngIf="quoteData.RoundOff">
+              <td colspan="6" style="text-align: right; font-style: italic; border-right: none">
+                Rounded Off
+              </td>
+              <td style="text-align: right; font-size: 11px">
+                {{ formatINR(quoteData.RoundOff) }}
+              </td>
+            </tr>
+
+            <!-- Grand total -->
+            <tr>
+              <td colspan="6" style="text-align: right; font-weight: 700; border-right: none">
+                Net Amount
+              </td>
+              <td style="text-align: right; font-size: 12px; font-weight: 700">
+                {{ quoteData.currency }} {{ formatINR(grandTotalValue()) }}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Amount in words (kept outside the table, directly below it) -->
+      <div class="mb-2.5! text-[12px] font-semibold text-[#222] px-1!">
+        {{ grandTotalInWords() }}
+      </div>
+
+      <!-- Notes -->
+      <div
+        *ngIf="quoteData.remarks"
+        class="rounded-md px-4! py-3! mb-2.5! bg-white border border-[#e2e8f0]"
+      >
+        <div class="text-[13px] font-bold mb-1.5! text-[#222]">Notes:</div>
+        <div
+          class="text-[12px] font-medium leading-relaxed text-[#444] whitespace-pre-line break-words"
+        >
+          {{ quoteData.remarks }}
+        </div>
+      </div>
+
+      <!-- Terms & Conditions -->
+      <div
+        *ngIf="quoteData.TermsAndCondition?.length"
+        class="bg-[#fffbeb] border border-[#fde68a] rounded-md px-3.5! py-3! mb-2.5!"
+      >
+        <div class="text-[10px] font-bold text-[#92400e] uppercase mb-2">
+          Terms &amp; Conditions
+        </div>
+        <div
+          *ngFor="let term of quoteData.TermsAndCondition; let i = index"
+          class="flex items-start text-[12px] py-1.5! border-b border-dashed border-[#fde68a] last:border-b-0"
+        >
+          <span class="flex-shrink-0 w-6 font-medium">{{ i + 1 }}.</span>
+          <span class="flex-grow min-w-0 leading-snug break-words [word-break:break-word]">{{
+            term.termsCond
+          }}</span>
+        </div>
+      </div>
+
+      <!-- Signature + Footer: always pinned to the end of the page -->
+      <div class="sig-footer-page">
+        <!-- Signature Section -->
+        <div
+          class="grid grid-cols-3 gap-6! px-4! py-2.5! mb-4! items-end bg-white border border-[#e2e8f0] rounded-md"
+        >
+          <div class="flex flex-col justify-end items-center text-center">
+            <div class="min-h-[28px] flex flex-col justify-end items-center w-full">
+              <span class="text-[12px]">{{ quoteData.CreatedBy?.trim() || '-' }}</span>
+            </div>
+            <div class="w-4/5 h-px bg-[#333] my-1!"></div>
+            <div class="text-[12px] font-semibold text-[#222]">Prepared By</div>
+          </div>
+
+          <div class="flex flex-col justify-end items-center text-center">
+            <div class="min-h-[28px] flex flex-col justify-end items-center w-full">
+              <span class="text-[12px]">{{ quoteData.verifiedby?.trim() || '-' }}</span>
+            </div>
+            <div class="w-4/5 h-px bg-[#333] my-1!"></div>
+            <div class="text-[12px] font-semibold text-[#222]">Verified By</div>
+          </div>
+
+          <div class="flex flex-col justify-end items-center text-center">
+            <div class="min-h-[28px] flex flex-col justify-end items-center w-full">
+              <span class="text-[12px]">{{ quoteData.approvedby?.trim() || '-' }}</span>
+            </div>
+            <div class="w-4/5 h-px bg-[#333] my-1!"></div>
+            <div class="text-[12px] font-semibold text-[#222]">Approved By</div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div
+          class="flex justify-between items-center px-3! py-2! text-[10px]! font-semibold text-black bg-white border border-[#e2e8f0] rounded-md!"
+        >
+          <div class="text-left">Subject to Coimbatore Jurisdiction</div>
+          <div class="text-center!">This is a Computer Generated Document</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,334 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="materialTransferForm" (ngSubmit)="isEditMode ? onUpdate() : onSave()">
+    <!-- Row 1: Request No, Request Date, From Project, To Project -->
+    <div class="grid grid-cols-2 md:grid-cols-[1fr_1fr_1fr_1fr] gap-2 md:gap-4 mb-4">
+      <app-form-input
+        label="Transfer Request No"
+        type="text"
+        formControlName="requestNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Request Date"
+        type="date"
+        formControlName="requestDate"
+        [max]="maxDate"
+        (valueChange)="clearFieldError('requestDate')"
+      ></app-form-input>
+
+      <app-form-input
+        label="From Project"
+        type="dropdown"
+        formControlName="fromProjectName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="fromProjectOptions"
+        [disabled]="fromProjectsLoading"
+        [showRequired]="fieldValidationErrors['fromProjectName']"
+        [validation]="!!validationErrors['fromProjectName']"
+        [validationError]="validationErrors['fromProjectName']"
+        [searchable]="true"
+        (valueChange)="clearFieldError('fromProjectName')"
+      ></app-form-input>
+
+      <app-form-input
+        label="From Site"
+        type="dropdown"
+        formControlName="fromSiteName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="fromSiteOptions"
+        [disabled]="fromSitesLoading || !materialTransferForm.get('fromProjectName')?.value"
+        [showRequired]="fieldValidationErrors['fromSiteName']"
+        [validation]="!!validationErrors['fromSiteName']"
+        [validationError]="validationErrors['fromSiteName']"
+        [searchable]="true"
+        (valueChange)="clearFieldError('fromSiteName')"
+      ></app-form-input>
+
+      <app-form-input
+        label="To Project"
+        type="dropdown"
+        formControlName="toProjectName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="toProjectOptions"
+        [showRequired]="fieldValidationErrors['toProjectName']"
+        [validation]="!!validationErrors['toProjectName']"
+        [validationError]="validationErrors['toProjectName']"
+        [searchable]="true"
+        (valueChange)="clearFieldError('toProjectName')"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 2: Material Entry Row -->
+    <div class="md:bg-gray-50 md:p-4! pb-3 p-1 rounded-lg mb-4">
+      <div
+        class="grid grid-cols-2 md:grid-cols-[1fr_0.6fr_0.7fr_1fr_1fr_1fr_0.2fr] lg:grid-cols-[1fr_1fr_1fr_1fr_1fr_1fr_0.2fr] gap-2 md:gap-4 mb-3"
+      >
+        <span class="text-xl mb-2 font-semibold md:hidden">Entry</span>
+        <div class="col-span-2 flex items-end gap-1.5">
+          <div class="flex-1 min-w-0">
+            <app-form-input
+              label="Item Name"
+              type="dropdown"
+              [(ngModel)]="materialName"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="--Select--"
+              [required]="true"
+              [options]="materialOptions"
+              [searchable]="true"
+              [showRequired]="fieldValidationErrors['materialName']"
+              [validation]="!!validationErrors['materialName']"
+              [validationError]="validationErrors['materialName']"
+              (valueChange)="onMaterialNameChange($event); clearFieldError('materialName')"
+              class="flex-1"
+            ></app-form-input>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Unit</label>
+          <input
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-sm! focus:outline-0"
+            [(ngModel)]="materialUnit"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="-"
+            readonly
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Stock Qty</label>
+          <input
+            type="text"
+            class="w-full px-2 py-2 border text-right border-gray-300 rounded-lg bg-gray-100 text-sm! focus:outline-0"
+            [(ngModel)]="materialStockQty"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="0.00"
+            readonly
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Transfer Qty <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            inputmode="decimal"
+            placeholder="0.00"
+            [value]="displayQty"
+            (focus)="onQtyFocus()"
+            (blur)="onQtyBlur()"
+            (input)="onQtyInput($event); qtyValidated = false"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-3 py-2 border text-right rounded-lg focus:outline-none focus:ring-2 transition-all text-sm! placeholder:text-gray-400"
+            [ngClass]="{
+              'border-red-500 ring-2 ring-red-500': qtyValidated,
+              'border-gray-300 focus:ring-blue-500': !qtyValidated,
+            }"
+            autocomplete="off"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
+          <input
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500!"
+            [(ngModel)]="materialRemarks"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="-"
+          />
+        </div>
+
+        <div class="flex items-end justify-end md:justify-normal gap-2">
+          <!-- Eraser: always left on mobile, normal flow on desktop -->
+          <button
+            type="button"
+            class="md:w-auto px-3 py-2.5 text-sm! bg-red-500 text-white hover:bg-red-600 transition font-medium border-five md:order-2"
+            (click)="clearMaterialFields()"
+            title="Clear entry fields"
+          >
+            <i class="fa-solid fa-eraser"></i>
+          </button>
+
+          <!-- Plus: right side on mobile via order, normal flow on desktop -->
+          <button
+            type="button"
+            class="md:w-auto px-3 py-2.5 text-sm! bg-blue-600 text-white hover:bg-green-700 transition font-medium border-five order-last md:order-1"
+            (click)="addMaterialToTable()"
+          >
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Materials Table using EntryTable Component -->
+      <app-entry-table
+        [data]="materials"
+        [columns]="materialTableColumns"
+        [actions]="materialTableActions"
+        [showSerialNo]="true"
+        [serialNoHeader]="'S.NO'"
+        [noDataMessage]="'No materials added yet'"
+        [trackByField]="'materialId'"
+        [tableSize]="'normal'"
+        [showPagination]="true"
+        [defaultEntriesPerPage]="10"
+        [entriesOptions]="[5, 10, 25, 50]"
+        (actionClick)="onMaterialAction($event)"
+        (valueChange)="onMaterialValueChange($event)"
+      ></app-entry-table>
+    </div>
+
+    <!-- Row 3: Remarks and Prepared By -->
+    <!-- <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div></div>
+
+      <div class="w-[50%] justify-self-end">
+        <app-form-input
+          label="Prepared By"
+          type="text"
+          formControlName="createdBy"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div> -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="md:w-[75%] w-full justify-self-start">
+        <app-form-input
+          label="Remarks"
+          type="textarea"
+          formControlName="generalRemarks"
+          placeholder="Enter remarks"
+          [rows]="3"
+          [titleCase]="true"
+        ></app-form-input>
+      </div>
+
+      <div class="w-[50%] justify-self-end">
+        <app-form-input
+          label="Prepared By"
+          type="text"
+          formControlName="createdBy"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="mt-8">
+      <!-- Desktop Buttons - Right Aligned (Corner) -->
+      <div class="items-center gap-3 justify-end mt-6 md:flex hidden">
+        <button
+          type="button"
+          class="px-6 py-2.5 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+          (click)="isVerifyMode || isEditMode || isApprovalMode ? onCancel() : onClearClick()"
+        >
+          <i
+            class="fa-solid"
+            [ngClass]="isVerifyMode || isEditMode || isApprovalMode ? 'fa-arrow-left' : 'fa-eraser'"
+          ></i>
+          {{ isVerifyMode || isEditMode || isApprovalMode ? 'Back' : 'Clear' }}
+        </button>
+
+        <button
+          type="button"
+          class="px-8 py-2.5 text-white font-medium border-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 flex items-center gap-2 shadow-md"
+          [ngClass]="
+            isVerifyMode || isApprovalMode
+              ? 'bg-green-600 hover:bg-green-700 focus:ring-green-500'
+              : 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500'
+          "
+          (click)="
+            isApprovalMode
+              ? onApprove()
+              : isVerifyMode
+                ? onVerify()
+                : isEditMode
+                  ? onUpdate()
+                  : onSave()
+          "
+        >
+          <i
+            class="fa-solid"
+            [ngClass]="{
+              'fa-floppy-disk': !isEditMode && !isVerifyMode && !isApprovalMode,
+              'fa-rotate': isEditMode && !isVerifyMode && !isApprovalMode,
+              'fa-check-circle': isVerifyMode || isApprovalMode,
+            }"
+          ></i>
+          {{
+            isApprovalMode ? 'Approve' : isVerifyMode ? 'Verify' : isEditMode ? 'Update' : 'Save'
+          }}
+        </button>
+      </div>
+
+      <!-- Mobile Buttons - Centered -->
+      <div class="flex flex-row sm:flex-row gap-3 w-full md:hidden justify-center">
+        <button
+          type="button"
+          class="w-full sm:w-auto px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center justify-center gap-2"
+          (click)="isVerifyMode || isEditMode || isApprovalMode ? onCancel() : onClearClick()"
+        >
+          <i
+            class="fa-solid"
+            [ngClass]="isVerifyMode || isEditMode || isApprovalMode ? 'fa-arrow-left' : 'fa-eraser'"
+          ></i>
+          {{ isVerifyMode || isEditMode || isApprovalMode ? 'Back' : 'Clear' }}
+        </button>
+
+        <button
+          type="button"
+          class="w-full sm:w-auto px-3 py-2 text-white font-medium border-full transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 flex items-center justify-center gap-2 shadow-md"
+          [ngClass]="
+            isVerifyMode || isApprovalMode
+              ? 'bg-green-600 hover:bg-green-700 focus:ring-green-500'
+              : 'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500'
+          "
+          (click)="
+            isApprovalMode
+              ? onApprove()
+              : isVerifyMode
+                ? onVerify()
+                : isEditMode
+                  ? onUpdate()
+                  : onSave()
+          "
+        >
+          <i
+            class="fa-solid"
+            [ngClass]="{
+              'fa-floppy-disk': !isEditMode && !isVerifyMode && !isApprovalMode,
+              'fa-rotate': isEditMode && !isVerifyMode && !isApprovalMode,
+              'fa-check-circle': isVerifyMode || isApprovalMode,
+            }"
+          ></i>
+          {{
+            isApprovalMode ? 'Approve' : isVerifyMode ? 'Verify' : isEditMode ? 'Update' : 'Save'
+          }}
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

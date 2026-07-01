@@ -1,0 +1,11 @@
+<!-- <app-maintenance-banner /> -->
+
+<main class="main bg-gray-50 min-h-screen">
+  <router-outlet></router-outlet>
+</main>
+
+<ng-container *ngIf="successModalService.visible()">
+  <app-success-modal (close)="onModalClose()"></app-success-modal>
+</ng-container>
+
+<app-toast></app-toast>

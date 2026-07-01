@@ -1,0 +1,221 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+<app-smart-container
+  [config]="containerConfig"
+  [form]="projectForm"
+  [isEditMode]="isEditMode"
+  (onSave)="onSave()"
+  (onCancel)="onCancel()"
+  (onClear)="onClearClick()"
+>
+  <form [formGroup]="projectForm" class="max-w-7xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-3">
+      <app-form-input
+        label="Project Name"
+        type="text"
+        formControlName="projectName"
+        placeholder="Enter project name"
+        [required]="true"
+        [titleCase]="true"
+        [validation]="
+          projectForm.get('projectName')?.invalid && projectForm.get('projectName')?.touched
+        "
+        [validationError]="getError('projectName')"
+        (valueChange)="clearFieldError('projectName')"
+        [showRequired]="
+          !!(projectForm.get('projectName')?.invalid && projectForm.get('projectName')?.touched)
+        "
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Prefix"
+        labelHelper="(Only 5 alphabets)"
+        type="text"
+        formControlName="prefix"
+        placeholder="Enter prefix"
+        [required]="true"
+        [lettersOnly]="true"
+        [maxlength]="5"
+        [validation]="projectForm.get('prefix')?.invalid && projectForm.get('prefix')?.touched"
+        [validationError]="getError('prefix')"
+        (valueChange)="clearFieldError('prefix')"
+        [showRequired]="
+          !!(projectForm.get('prefix')?.invalid && projectForm.get('prefix')?.touched)
+        "
+      ></app-form-input>
+
+      <app-form-input
+        label="Start Date"
+        type="date"
+        formControlName="date"
+        [validation]="projectForm.get('date')?.invalid && projectForm.get('date')?.touched"
+        [validationError]="getError('date')"
+        (valueChange)="clearFieldError('date')"
+        [showRequired]="!!(projectForm.get('date')?.invalid && projectForm.get('date')?.touched)"
+      ></app-form-input>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-3">
+      <app-form-input
+        label="Company Name"
+        type="dropdown"
+        formControlName="companyID"
+        [required]="true"
+        [options]="companyOptions"
+        [searchable]="true"
+        [validation]="
+          projectForm.get('companyID')?.invalid && projectForm.get('companyID')?.touched
+        "
+        [validationError]="getError('companyID')"
+        (valueChange)="clearFieldError('companyID')"
+        [showRequired]="
+          !!(projectForm.get('companyID')?.invalid && projectForm.get('companyID')?.touched)
+        "
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Incharge"
+        type="dropdown"
+        formControlName="projectInchargeID"
+        [required]="true"
+        [options]="projectInchargeOptions"
+        [searchable]="true"
+        [validation]="
+          projectForm.get('projectInchargeID')?.invalid &&
+          projectForm.get('projectInchargeID')?.touched
+        "
+        [validationError]="getError('projectInchargeID')"
+        (valueChange)="clearFieldError('projectInchargeID')"
+        [showRequired]="
+          !!(
+            projectForm.get('projectInchargeID')?.invalid &&
+            projectForm.get('projectInchargeID')?.touched
+          )
+        "
+      ></app-form-input>
+
+      <app-form-input
+        label="Building Type"
+        type="dropdown"
+        formControlName="typeofWorkID"
+        [required]="true"
+        [options]="workTypeOptions"
+        [searchable]="true"
+        [validation]="
+          projectForm.get('typeofWorkID')?.invalid && projectForm.get('typeofWorkID')?.touched
+        "
+        [validationError]="getError('typeofWorkID')"
+        (valueChange)="clearFieldError('typeofWorkID')"
+        [showRequired]="
+          !!(projectForm.get('typeofWorkID')?.invalid && projectForm.get('typeofWorkID')?.touched)
+        "
+      ></app-form-input>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-3">
+      <app-form-input
+        label="City"
+        type="dropdown"
+        formControlName="cityID"
+        placeholder="--- Select ---"
+        [required]="true"
+        [options]="cityOptions"
+        [searchable]="true"
+        [validation]="projectForm.get('cityID')?.invalid && projectForm.get('cityID')?.touched"
+        [validationError]="getError('cityID')"
+        (valueChange)="clearFieldError('cityID')"
+        [showRequired]="
+          !!(projectForm.get('cityID')?.invalid && projectForm.get('cityID')?.touched)
+        "
+      ></app-form-input>
+      <app-form-input
+        label="Contact Person"
+        [customPattern]="'[a-zA-Z .-]'"
+        type="text"
+        [titleCase]="true"
+        formControlName="contactPerson"
+        placeholder="Enter contact person"
+        [required]="true"
+        [validation]="
+          projectForm.get('contactPerson')?.invalid && projectForm.get('contactPerson')?.touched
+        "
+        [validationError]="getError('contactPerson')"
+        (valueChange)="clearFieldError('contactPerson')"
+        [showRequired]="
+          !!(projectForm.get('contactPerson')?.invalid && projectForm.get('contactPerson')?.touched)
+        "
+      ></app-form-input>
+
+      <app-form-input
+        label="Contact No"
+        type="tel"
+        [uppercase]="true"
+        formControlName="contactNo"
+        placeholder="Enter contact number"
+        [required]="true"
+        [phoneOnly]="true"
+        [validation]="
+          projectForm.get('contactNo')?.invalid && projectForm.get('contactNo')?.touched
+        "
+        [validationError]="getError('contactNo')"
+        (valueChange)="clearFieldError('contactNo')"
+        [showRequired]="
+          !!(projectForm.get('contactNo')?.invalid && projectForm.get('contactNo')?.touched)
+        "
+      ></app-form-input>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-3">
+      <app-form-input
+        label="Project Address"
+        type="textarea"
+        [titleCase]="true"
+        formControlName="projectAddress"
+        placeholder="Enter address"
+        [required]="true"
+        [rows]="4"
+        [validation]="
+          projectForm.get('projectAddress')?.invalid && projectForm.get('projectAddress')?.touched
+        "
+        [validationError]="getError('projectAddress')"
+        (valueChange)="clearFieldError('projectAddress')"
+        [showRequired]="
+          !!(
+            projectForm.get('projectAddress')?.invalid && projectForm.get('projectAddress')?.touched
+          )
+        "
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Status"
+        type="dropdown"
+        formControlName="projectStatus"
+        [required]="true"
+        [options]="projectStatuses"
+        [searchable]="true"
+        [validation]="
+          projectForm.get('projectStatus')?.invalid && projectForm.get('projectStatus')?.touched
+        "
+        [validationError]="getError('projectStatus')"
+        (valueChange)="clearFieldError('projectStatus')"
+        [showRequired]="
+          !!(projectForm.get('projectStatus')?.invalid && projectForm.get('projectStatus')?.touched)
+        "
+      ></app-form-input>
+    </div>
+    <!-- Action Buttons -->
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

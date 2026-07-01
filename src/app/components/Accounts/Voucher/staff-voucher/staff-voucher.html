@@ -1,0 +1,762 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- Add Account Name Modal                                                     -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<div *ngIf="showAccountNameModal" class="fixed inset-0 z-[9999] flex items-center justify-center">
+  <!-- Backdrop -->
+  <div
+    class="absolute inset-0 bg-black/40 backdrop-blur-sm"
+    (click)="onAccountNameModalClose()"
+  ></div>
+
+  <!-- Modal Panel -->
+  <div class="relative bg-white rounded-xl shadow-2xl w-full max-w-2xl mx-4">
+    <!-- Header -->
+    <div class="flex items-center justify-between px-5 py-3 bg-blue-600">
+      <h6 class="text-base font-semibold text-white flex items-center gap-2">
+        <i class="fa-solid fa-user-plus text-sm"></i>
+        Add Account Name
+      </h6>
+      <button
+        type="button"
+        (click)="onAccountNameModalClose()"
+        class="text-white/80 hover:text-white transition"
+      >
+        <i class="fa-solid fa-xmark text-lg"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="px-5 py-5 space-y-4">
+      <!-- Is Primary checkbox -->
+      <div class="flex items-center gap-3 p-3 bg-gray-50 rounded-lg border border-gray-200">
+        <input
+          type="checkbox"
+          id="isPrimary"
+          [(ngModel)]="accountNameModal.isPrimary"
+          [ngModelOptions]="{ standalone: true }"
+          class="w-4 h-4 accent-blue-600 cursor-pointer"
+        />
+        <label
+          for="isPrimary"
+          class="text-sm font-semibold text-gray-700 cursor-pointer select-none"
+        >
+          Is Primary
+        </label>
+        <span class="ml-auto text-xs text-gray-400 italic">
+          {{ accountNameModal.isPrimary ? 'All fields visible' : 'Only Account Name required' }}
+        </span>
+      </div>
+
+      <!-- Fields -->
+      <div
+        class="grid grid-cols-1 gap-4"
+        [ngClass]="accountNameModal.isPrimary ? 'md:grid-cols-3' : ''"
+      >
+        <!-- Enter Account Name -->
+        <div class="flex flex-col gap-1">
+          <app-form-input
+            type="text"
+            label="Enter Account Name"
+            [(ngModel)]="accountNameModal.accountName"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="Enter account name"
+            [required]="true"
+          ></app-form-input>
+        </div>
+
+        <!-- Account Group Dropdown (only when Is Primary) -->
+        <ng-container *ngIf="accountNameModal.isPrimary">
+          <div class="flex flex-col gap-1">
+            <app-form-input
+              type="dropdown"
+              label="Account Group"
+              [(ngModel)]="accountNameModal.accountGroup"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="-- Select --"
+              [options]="accountGroupOptions"
+              [searchable]="true"
+            ></app-form-input>
+          </div>
+
+          <!-- Account Sub Group Dropdown -->
+          <div class="flex flex-col gap-1">
+            <app-form-input
+              type="dropdown"
+              label="Account Sub Group"
+              [(ngModel)]="accountNameModal.accountSubGroup"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="-- Select --"
+              [options]="accountSubGroupOptions"
+              [searchable]="true"
+            ></app-form-input>
+          </div>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="flex items-center justify-end gap-3 px-5 py-4 border-t border-gray-100 bg-gray-50">
+      <button
+        type="button"
+        (click)="onAccountNameModalClose()"
+        class="px-4 py-2 text-sm font-medium text-gray-600 border border-gray-300 border-full hover:bg-gray-100 transition"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        [disabled]="isAccountNameSaving"
+        (click)="onAccountNameModalSave()"
+        class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <i *ngIf="!isAccountNameSaving" class="fa-solid fa-floppy-disk text-sm"></i>
+        <i *ngIf="isAccountNameSaving" class="fa-solid fa-spinner fa-spin text-sm"></i>
+        {{ isAccountNameSaving ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- /Add Account Name Modal -->
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="voucherForm">
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- ROW 1 — Header Fields (4-col grid)                                   -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+
+    <!-- Row 1a: Voc No · Voc Type · Entry Date · Staff Name -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-3">
+      <app-form-input
+        label="Voc No"
+        type="text"
+        formControlName="vocNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Voc Type"
+        type="dropdown"
+        formControlName="vocType"
+        [required]="true"
+        [options]="vocTypeOptions"
+        [disabled]="isViewMode"
+        [showRequired]="fieldValidationErrors['vocType']"
+        [validation]="!!validationErrors['vocType']"
+        [validationError]="validationErrors['vocType']"
+        (valueChange)="clearFieldError('vocType')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Entry Date"
+        type="date"
+        formControlName="entryDate"
+        [required]="true"
+        [max]="maxDate"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Staff Name"
+        type="dropdown"
+        formControlName="staffName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="staffNameOptions"
+        [searchable]="true"
+        [disabled]="isViewMode"
+        [showRequired]="fieldValidationErrors['staffName']"
+        [validation]="!!validationErrors['staffName']"
+        [validationError]="validationErrors['staffName']"
+        (valueChange)="clearFieldError('staffName')"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 1b: Mode · Account Type · Account Name (with +/-) · Name Through -->
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_1fr] gap-4 mb-3">
+      <app-form-input
+        label="Mode"
+        type="dropdown"
+        formControlName="mode"
+        [required]="true"
+        [options]="modeOptions"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Account Type"
+        type="dropdown"
+        formControlName="accountType"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="accountTypeOptions"
+        [disabled]="isViewMode"
+        [showRequired]="fieldValidationErrors['accountType']"
+        [validation]="!!validationErrors['accountType']"
+        [validationError]="validationErrors['accountType']"
+        (valueChange)="onAccountTypeChange($event); clearFieldError('accountType')"
+      ></app-form-input>
+
+      <!-- Account Name with + / - buttons -->
+      <div class="flex flex-col">
+        <label class="text-sm font-semibold text-gray-600 mb-1">
+          Account Name <span class="text-red-500">*</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <div class="flex-1">
+            <app-form-input
+              type="dropdown"
+              formControlName="accountName"
+              placeholder="--Select--"
+              [options]="accountNameOptions"
+              [searchable]="true"
+              [disabled]="isViewMode || !voucherForm.get('accountType')?.value"
+              [showRequired]="fieldValidationErrors['accountName']"
+              (valueChange)="onAccountNameChange($event); clearFieldError('accountName')"
+            ></app-form-input>
+          </div>
+          <button
+            type="button"
+            [disabled]="!isStaffSalary || isViewMode"
+            (click)="onAddAccountName()"
+            class="px-3 py-2 bg-blue-600 text-white text-sm font-bold rounded hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center"
+            title="Add new Account Name (Staff only)"
+          >
+            +
+          </button>
+          <button
+            type="button"
+            [disabled]="!voucherForm.get('accountName')?.value || isViewMode"
+            (click)="onClearAccountName()"
+            class="px-3 py-2 bg-red-500 text-white text-sm font-bold rounded hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center"
+            title="Delete selected Account Name"
+          >
+            −
+          </button>
+        </div>
+        <span *ngIf="validationErrors['accountName']" class="text-xs text-red-500 mt-0.5">
+          {{ validationErrors['accountName'] }}
+        </span>
+      </div>
+
+      <app-form-input
+        label="Name Through"
+        type="text"
+        formControlName="nameThrough"
+        placeholder="Derived from Account Name"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <div class="flex flex-col">
+        <label class="text-sm font-semibold text-gray-600 mb-1">
+          Amount <span class="text-red-500">*</span>
+        </label>
+        <input
+          type="text"
+          inputmode="decimal"
+          formControlName="amount"
+          placeholder="0.00"
+          (focus)="onAmountFocus($event)"
+          (input)="onAmountInput($event)"
+          (blur)="onAmountBlur($event)"
+          (keydown)="blockNonNumeric($event)"
+          [attr.readonly]="activePaymentTab === 'sitewise' ? '' : null"
+          [class.bg-gray-100]="isViewMode || activePaymentTab === 'sitewise'"
+          [class.cursor-not-allowed]="isViewMode || activePaymentTab === 'sitewise'"
+          [ngClass]="fieldValidationErrors['amount'] ? 'border-red-400' : 'border-gray-300'"
+          class="px-2 py-2 text-sm text-right border rounded placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+        />
+        <span *ngIf="fieldValidationErrors['amount']" class="text-xs text-red-500 mt-0.5">
+          {{ validationErrors['amount'] || 'Required' }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Cheque Fields -->
+    <div
+      *ngIf="isChequeMode"
+      class="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_0.5fr] gap-4 mb-3 p-4 bg-yellow-50 border border-yellow-200 rounded-lg"
+    >
+      <app-form-input
+        label="Cheque No"
+        type="text"
+        formControlName="chequeNo"
+        placeholder="Enter cheque number"
+        [required]="true"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Cheque Date"
+        type="date"
+        formControlName="chequeDate"
+        [required]="true"
+        [max]="maxDate"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Bank Name"
+        type="dropdown"
+        formControlName="bankName"
+        placeholder="--Select Bank--"
+        [required]="true"
+        [options]="bankOptions"
+        [searchable]="true"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <div class="flex flex-col items-start justify-end">
+        <div class="flex items-center pb-2 gap-1">
+          <input
+            type="checkbox"
+            formControlName="acPayee"
+            [attr.disabled]="isViewMode ? true : null"
+            class="w-4 h-4 accent-blue-600 cursor-pointer"
+          />
+          <span class="text-sm font-medium text-gray-700">A/C Payee</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- ROW 2 — Payment Type Tabs                                             -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div class="border-b border-gray-200 mb-4">
+      <nav class="flex -mb-px">
+        <button
+          type="button"
+          (click)="onTabChange('direct')"
+          class="flex-1 text-center py-2.5 border-b-2 text-sm font-medium transition"
+          [ngClass]="
+            activePaymentTab === 'direct'
+              ? 'border-blue-600 text-blue-600 font-semibold'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+          "
+        >
+          <i class="fa-solid fa-building mr-1.5"></i>
+          Direct Payment / Office
+        </button>
+        <button
+          type="button"
+          (click)="onTabChange('sitewise')"
+          class="flex-1 text-center py-2.5 border-b-2 text-sm font-medium transition"
+          [ngClass]="
+            activePaymentTab === 'sitewise'
+              ? 'border-blue-600 text-blue-600 font-semibold'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+          "
+        >
+          <i class="fa-solid fa-map-location-dot mr-1.5"></i>
+          Site Wise Payment
+        </button>
+      </nav>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- ROW 3 — Tab Content                                                   -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+
+    <!-- Direct Payment — Narration + Pay For + Prepared By -->
+    <div *ngIf="activePaymentTab === 'direct'" class="mb-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="md:w-[75%] w-full justify-self-start">
+          <label class="block text-sm font-semibold text-gray-600 mb-1">Narration</label>
+          <textarea
+            rows="4"
+            formControlName="narration"
+            placeholder="Enter narration / description for this payment voucher"
+            [class.bg-gray-100]="isViewMode"
+            [class.cursor-not-allowed]="isViewMode"
+            [class.resize-none]="isViewMode"
+            class="w-full px-3 py-2 text-sm text-gray-700 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+          ></textarea>
+        </div>
+
+        <div class="w-full md:w-[50%] justify-self-end flex flex-col gap-4">
+          <app-form-input
+            label="Pay For"
+            type="dropdown"
+            formControlName="payFor"
+            placeholder="--Select--"
+            [required]="true"
+            [options]="payForOptions"
+            [disabled]="isViewMode"
+            [showRequired]="fieldValidationErrors['payFor']"
+            [validation]="!!validationErrors['payFor']"
+            [validationError]="validationErrors['payFor']"
+            (valueChange)="clearFieldError('payFor')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Prepared By"
+            type="text"
+            [(ngModel)]="preparedBy"
+            [ngModelOptions]="{ standalone: true }"
+            [readonly]="true"
+          ></app-form-input>
+        </div>
+      </div>
+    </div>
+
+    <!-- Site Wise Payment Tab -->
+    <div *ngIf="activePaymentTab === 'sitewise'" class="mb-6">
+      <!-- Add New Entry Row — hidden in view mode -->
+      <div *ngIf="!isViewMode" class="bg-gray-50 p-4 rounded-lg mb-4">
+        <div
+          class="grid grid-cols-1 md:grid-cols-[1.5fr_1.5fr_1.4fr_1fr_0.9fr_1fr_1fr_0.6fr] gap-4 items-end"
+        >
+          <!-- Project Name -->
+          <app-form-input
+            label="Project Name"
+            type="dropdown"
+            [(ngModel)]="newRow.projectName"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="--Select Project--"
+            [required]="true"
+            [options]="newRowProjectOptions"
+            [searchable]="true"
+            [showRequired]="newRowErrors['projectName']"
+            [validation]="!!newRowErrors['projectName']"
+            [validationError]="newRowErrors['projectName'] ? 'Required' : ''"
+            (valueChange)="onNewRowProjectChange($event)"
+          ></app-form-input>
+
+          <!-- Site Name -->
+          <app-form-input
+            label="Site Name"
+            type="dropdown"
+            [(ngModel)]="newRow.siteName"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="--Select Site--"
+            [required]="true"
+            [options]="newRowSiteOptions"
+            [searchable]="true"
+            [showRequired]="newRowErrors['siteName']"
+            [validation]="!!newRowErrors['siteName']"
+            [validationError]="newRowErrors['siteName'] ? 'Required' : ''"
+            (valueChange)="onNewRowSiteChange($event); newRowErrors['siteName'] = false"
+          ></app-form-input>
+
+          <!-- Payment Type -->
+          <app-form-input
+            label="Payment Type"
+            type="dropdown"
+            [(ngModel)]="newRow.paymentType"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="--Select--"
+            [required]="true"
+            [options]="paymentTypeOptions"
+            [searchable]="false"
+            [showRequired]="newRowErrors['paymentType']"
+            [validation]="!!newRowErrors['paymentType']"
+            [validationError]="newRowErrors['paymentType'] ? 'Required' : ''"
+            (valueChange)="newRow.paymentType = $event; newRowErrors['paymentType'] = false"
+          ></app-form-input>
+
+          <!-- Amount -->
+          <app-form-input
+            label="Amount"
+            type="text"
+            [(ngModel)]="newRow.amount"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="0.00"
+            [required]="true"
+            [textAlign]="'right'"
+            [showRequired]="newRowErrors['amount']"
+            [validation]="!!newRowErrors['amount']"
+            [validationError]="newRowErrors['amount'] ? 'Required' : ''"
+            (valueChange)="onNewRowAmountInput($event)"
+            (blur)="onNewRowAmountBlur()"
+            (keydownEvent)="blockNonNumeric($event, true)"
+          ></app-form-input>
+
+          <!-- TDS % -->
+          <app-form-input
+            label="TDS %"
+            type="text"
+            [(ngModel)]="newRow.tdsPercent"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="0.00"
+            [textAlign]="'right'"
+            (valueChange)="onNewRowTdsInput($event)"
+            (blur)="onNewRowTdsBlur()"
+            (keydownEvent)="blockNonNumeric($event, true)"
+          ></app-form-input>
+
+          <!-- TDS Amount (Read-only) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">TDS Amount</label>
+            <input
+              type="text"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-0 text-right text-gray-600 font-medium"
+              [value]="formatIndian(newRow.tdsAmount)"
+              readonly
+            />
+          </div>
+
+          <!-- Net Amount (Read-only) -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Net Amount</label>
+            <input
+              type="text"
+              class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-0 text-right text-gray-600 font-medium"
+              [value]="formatIndian(newRow.netAmount)"
+              readonly
+            />
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex items-end gap-2">
+            <button
+              type="button"
+              (click)="addSiteWiseRow()"
+              class="w-auto px-3 py-2.5 text-sm! bg-blue-600 text-white hover:bg-blue-700 transition font-medium border-five"
+              title="Add Row"
+            >
+              <i class="fa-solid fa-plus"></i>
+            </button>
+            <button
+              type="button"
+              (click)="clearNewRow()"
+              class="w-auto px-3 py-2.5 text-sm! bg-red-500 text-white hover:bg-red-600 transition font-medium border-five"
+              title="Clear Fields"
+            >
+              <i class="fa-solid fa-eraser"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Site Wise Table -->
+      <div class="overflow-x-auto border border-gray-300 rounded-lg">
+        <table class="w-full border-collapse text-xs">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              <th class="px-3 py-2 border text-center w-10">S.No</th>
+              <th class="px-3 py-2 border text-left min-w-32">Project Name</th>
+              <th class="px-3 py-2 border text-left min-w-32">Site Name</th>
+              <th class="px-3 py-2 border text-left w-24">Payment Type</th>
+              <th class="px-3 py-2 border text-right w-28">Amount</th>
+              <th class="px-3 py-2 border text-right w-20">TDS %</th>
+              <th class="px-3 py-2 border text-right w-28">TDS Amount</th>
+              <th class="px-3 py-2 border text-right w-28">Net Amount</th>
+              <th *ngIf="!isViewMode" class="px-3 py-2 border text-center w-20">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Data rows -->
+            <tr *ngFor="let row of siteWiseRows; let i = index" class="hover:bg-gray-50">
+              <td class="px-2 py-1.5 border text-center text-gray-700">{{ i + 1 }}</td>
+              <td class="px-3 py-1.5 border text-gray-700">{{ row.projectName }}</td>
+              <td class="px-3 py-1.5 border text-gray-700">{{ row.siteName }}</td>
+              <td class="px-3 py-1.5 border text-gray-700">
+                {{ getPaymentTypeName(row.paymentType) }}
+              </td>
+              <td class="px-1 py-1 border text-right text-gray-700">
+                <input
+                  *ngIf="!isViewMode"
+                  type="text"
+                  inputmode="decimal"
+                  class="w-full text-right px-2 py-0.5 text-xs border border-gray-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400"
+                  [value]="
+                    editingAmountRowId === row.id ? row.amount || '' : formatIndian(row.amount)
+                  "
+                  (focus)="onRowInputFocus($event, row.id)"
+                  (input)="onRowAmountInput(row, $event)"
+                  (blur)="onRowAmountBlur(row, $event)"
+                  (keydown.enter)="$any($event.target).blur()"
+                />
+                <span *ngIf="isViewMode">{{ formatIndian(row.amount) }}</span>
+              </td>
+              <td class="px-1 py-1 border text-right text-gray-700">
+                <input
+                  *ngIf="!isViewMode"
+                  type="text"
+                  inputmode="decimal"
+                  class="w-full text-right px-2 py-0.5 text-xs border border-gray-300 rounded bg-white focus:outline-none focus:ring-1 focus:ring-blue-400 focus:border-blue-400"
+                  [value]="row.tdsPercent.toFixed(2)"
+                  (focus)="onRowInputFocus($event)"
+                  (input)="onRowTdsInput(row, $event)"
+                  (blur)="onRowTdsBlur(row, $event)"
+                  (keydown)="blockNonNumeric($event)"
+                  (keydown.enter)="$any($event.target).blur()"
+                />
+                <span *ngIf="isViewMode">{{ row.tdsPercent.toFixed(2) }}</span>
+              </td>
+              <td class="px-3 py-1.5 border text-right text-gray-700">
+                {{ formatIndian(row.tdsAmount) }}
+              </td>
+              <td class="px-3 py-1.5 border text-right font-semibold text-gray-700">
+                {{ formatIndian(row.netAmount) }}
+              </td>
+              <td *ngIf="!isViewMode" class="px-3 py-1.5 border text-center">
+                <button
+                  type="button"
+                  (click)="removeSiteWiseRow(row.id)"
+                  class="text-red-500 hover:text-red-600 transition-colors p-1 rounded hover:bg-red-50"
+                  title="Remove Row"
+                >
+                  <i class="fa-solid fa-trash-can text-sm!"></i>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Empty state -->
+            <tr *ngIf="siteWiseRows.length === 0">
+              <td
+                [colSpan]="isViewMode ? 8 : 9"
+                class="px-4 py-12 text-center text-gray-500 text-sm"
+              >
+                No site wise payment rows added yet.<br />
+                <span class="text-xs">Use the form above to add rows.</span>
+              </td>
+            </tr>
+
+            <!-- Totals row -->
+            <tr *ngIf="siteWiseRows.length > 0" class="bg-blue-50 font-semibold text-xs">
+              <td colspan="4" class="px-3 py-2 border text-right text-blue-700">TOTALS</td>
+              <td class="px-3 py-2 border text-right text-blue-700">
+                {{ formatIndian(totalSiteAmount) }}
+              </td>
+              <td class="px-3 py-2 border"></td>
+              <td class="px-3 py-2 border text-right text-blue-700">
+                {{ formatIndian(totalSiteTds) }}
+              </td>
+              <td class="px-3 py-2 border text-right text-blue-700">
+                {{ formatIndian(totalSiteNet) }}
+              </td>
+              <td *ngIf="!isViewMode" class="border"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Narration + Pay For + Prepared By below table -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div class="md:w-[75%] w-full justify-self-start">
+          <label class="block text-sm font-semibold text-gray-600 mb-1">Narration</label>
+          <textarea
+            rows="3"
+            formControlName="narration"
+            placeholder="Enter narration / description for this payment voucher"
+            [class.bg-gray-100]="isViewMode"
+            [class.cursor-not-allowed]="isViewMode"
+            [class.resize-none]="isViewMode"
+            class="w-full px-3 py-2 text-sm text-gray-700 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+          ></textarea>
+        </div>
+
+        <div class="w-full md:w-[50%] justify-self-end flex flex-col gap-4">
+          <app-form-input
+            label="Pay For"
+            type="dropdown"
+            formControlName="payFor"
+            placeholder="--Select--"
+            [required]="true"
+            [options]="payForOptions"
+            [disabled]="isViewMode"
+            [showRequired]="fieldValidationErrors['payFor']"
+            [validation]="!!validationErrors['payFor']"
+            [validationError]="validationErrors['payFor']"
+            (valueChange)="clearFieldError('payFor')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Prepared By"
+            type="text"
+            [(ngModel)]="preparedBy"
+            [ngModelOptions]="{ standalone: true }"
+            [readonly]="true"
+          ></app-form-input>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- Action Buttons                                                        -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div class="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
+      <div class="flex items-center gap-3">
+        <!-- Exit button only in view mode -->
+        <button
+          *ngIf="isViewMode"
+          type="button"
+          class="px-4 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+          (click)="onExit()"
+        >
+          <i class="fa-solid fa-times"></i>
+          Exit
+        </button>
+
+        <!-- Back button only in approve mode -->
+        <button
+          *ngIf="isApproveMode"
+          type="button"
+          class="px-4 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+          (click)="onBack()"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          Back
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Clear: entry mode only -->
+        <button
+          *ngIf="!isViewMode && !isEditMode && !isApproveMode && !isVerifyMode"
+          type="button"
+          class="px-4 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+          (click)="onClearClick()"
+        >
+          <i class="fa-solid fa-eraser"></i> Clear
+        </button>
+
+        <!-- Save: create mode -->
+        <button
+          *ngIf="!isViewMode && !isEditMode && !isApproveMode && !isVerifyMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onSave()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Saving...' : 'Save' }}
+        </button>
+
+        <!-- Update / Approve / Verify -->
+        <button
+          *ngIf="isEditMode || isApproveMode || isVerifyMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onUpdate()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{
+            isLoading ? 'Saving...' : isApproveMode ? 'Approve' : isVerifyMode ? 'Verify' : 'Update'
+          }}
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

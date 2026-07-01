@@ -1,0 +1,288 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  type="error"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+  <!-- ── Tab Navigation ────────────────────────────────────────────────────── -->
+  <div class="mb-6">
+    <div class="bg-gray-50 rounded-lg p-1 inline-flex gap-1">
+      <button
+        (click)="switchTab('pending')"
+        [class]="
+          activeTab === 'pending'
+            ? 'bg-blue-600 text-white shadow-sm px-6 py-2 border-full font-semibold text-sm transition-all duration-200 flex items-center gap-2'
+            : 'text-gray-600 hover:text-gray-900 px-6 py-2 border-full font-medium text-sm transition-all duration-200 flex items-center gap-2 hover:bg-white/50 border'
+        "
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <span>To be Approved</span>
+        <span
+          *ngIf="pendingData.length > 0"
+          [class]="
+            activeTab === 'pending'
+              ? 'bg-blue-100 text-blue-600 px-2.5 py-0.5 border-full text-xs font-semibold'
+              : 'bg-gray-200 text-gray-600 px-2.5 py-0.5 border-full text-xs font-semibold'
+          "
+          >{{ pendingData.length }}</span
+        >
+      </button>
+
+      <button
+        (click)="switchTab('verified')"
+        [class]="
+          activeTab === 'verified'
+            ? 'bg-blue-600 text-white shadow-sm px-6 py-2 border-full font-semibold text-sm transition-all duration-200 flex items-center gap-2'
+            : 'text-gray-600 hover:text-gray-900 px-6 py-2 border-full font-medium text-sm transition-all duration-200 flex items-center gap-2 hover:bg-white/50 border'
+        "
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <span>Approved List</span>
+        <span
+          *ngIf="approvedData.length > 0"
+          [class]="
+            activeTab === 'verified'
+              ? 'bg-blue-100 text-blue-600 px-2.5 py-0.5 border-full text-xs font-semibold'
+              : 'bg-gray-200 text-gray-600 px-2.5 py-0.5 border-full text-xs font-semibold'
+          "
+          >{{ approvedData.length }}</span
+        >
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Approved Filter (verified tab only) ───────────────────────────────── -->
+  <div
+    *ngIf="activeTab === 'verified'"
+    class="mb-4 p-2 pb-3 bg-white rounded-lg border border-gray-200"
+  >
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_0.55fr] gap-4 w-[80%] mx-auto min-w-0">
+      <!-- From Date -->
+      <div class="min-w-0">
+        <label class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
+        <input
+          type="date"
+          class="w-full px-3 py-2 border text-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          [(ngModel)]="fromDate"
+          [max]="maxDate"
+          (change)="onFromDateChange()"
+        />
+      </div>
+
+      <!-- To Date -->
+      <div class="min-w-0">
+        <label class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
+        <input
+          type="date"
+          class="w-full px-3 py-2 border text-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          [(ngModel)]="toDate"
+          [min]="fromDate"
+        />
+      </div>
+
+      <!-- Project Dropdown -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">Project</label>
+        <div class="relative" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="w-full px-3 py-2 text-left border border-gray-300 rounded-md! bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center overflow-hidden"
+            (click)="toggleProjectDropdown($event)"
+          >
+            <span class="text-sm! truncate flex-1 min-w-0 block">
+              {{ filterProjectName || '--ALL--' }}
+            </span>
+            <svg
+              class="w-5 h-5 text-gray-400 flex-none ml-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+
+          <div
+            *ngIf="projectDropdownOpen"
+            class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 text-sm! overflow-hidden"
+          >
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-200">
+              <input
+                type="text"
+                class="w-full px-3 py-1.5 text-sm! border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                [(ngModel)]="projectSearchText"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="Search projects..."
+                autocomplete="off"
+                (click)="$event.stopPropagation()"
+              />
+            </div>
+            <div class="overflow-y-auto max-h-48">
+              <button
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none font-medium"
+                [class.bg-blue-100]="!filterProjectId"
+                (click)="clearProjectSelection()"
+              >
+                <span class="text-gray-600">--ALL--</span>
+              </button>
+              <button
+                *ngFor="let project of projects | filter: projectSearchText : 'label'"
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none"
+                [class.bg-blue-100]="filterProjectName === project.label"
+                (click)="selectProject(project.label)"
+              >
+                <span class="truncate block">{{ project.label }}</span>
+              </button>
+              <div
+                *ngIf="(projects | filter: projectSearchText : 'label').length === 0"
+                class="px-3 py-2 text-sm! text-gray-500 text-center italic"
+              >
+                No projects found
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Button -->
+      <div class="flex items-end min-w-0">
+        <button
+          type="button"
+          class="w-full px-3 py-2 bg-blue-600 text-white border-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-center gap-2"
+          (click)="onSearch()"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z"
+            />
+          </svg>
+          <span>Search</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Loading ───────────────────────────────────────────────────────────── -->
+  <div *ngIf="currentLoading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div
+        class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"
+      ></div>
+      <p class="mt-4 text-gray-600">
+        Loading {{ activeTab === 'pending' ? 'pending approvals' : 'approved list' }}...
+      </p>
+    </div>
+  </div>
+
+  <!-- ── Error ─────────────────────────────────────────────────────────────── -->
+  <div
+    *ngIf="currentError && !currentLoading"
+    class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded"
+  >
+    <div class="flex items-center gap-3">
+      <i class="fa-solid fa-circle-exclamation text-red-500"></i>
+      <p class="text-sm text-red-700 flex-1">{{ currentError }}</p>
+      <button
+        type="button"
+        (click)="activeTab === 'pending' ? loadPendingList() : loadApprovedList()"
+        class="text-red-500 hover:text-red-700 text-sm font-medium"
+      >
+        <i class="fa-solid fa-rotate-right mr-1"></i> Retry
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Pending Table ─────────────────────────────────────────────────────── -->
+  <app-data-table
+    *ngIf="!currentLoading && !currentError && activeTab === 'pending'"
+    [columns]="pendingColumns"
+    [data]="pendingData"
+    [customActions]="[
+      {
+        type: 'approve',
+        label: 'Approve',
+        icon: 'verify',
+        colorClass: 'text-green-600 hover:bg-green-50',
+        tooltip: 'Approve',
+      },
+      {
+        type: 'delete',
+        label: 'Delete',
+        icon: 'delete-action',
+        colorClass: 'text-red-600 hover:bg-red-50',
+        tooltip: 'Delete',
+      },
+    ]"
+    [showViewButton]="true"
+    [showEditButton]="false"
+    [showDeleteButton]="false"
+    [showTotalRow]="true"
+    [columnTotals]="currentColumnTotals"
+    [showPagination]="true"
+    [pageSize]="10"
+    [showFilterRow]="false"
+    [externalModalControl]="true"
+    (view)="handleView($event)"
+    (delete)="handleDelete($event)"
+    (customAction)="handleCustomAction($event)"
+  ></app-data-table>
+
+  <!-- ── Approved Table ────────────────────────────────────────────────────── -->
+<app-data-table
+  *ngIf="!currentLoading && !currentError && activeTab === 'verified'"
+  [columns]="approvedColumns"
+  [data]="approvedData"
+  [customActions]="[
+    { type: 'revert', label: 'Revert', icon: 'revert', colorClass: 'text-orange-500 hover:bg-orange-50', tooltip: 'Revert Approval' }
+  ]"
+  [showViewButton]="true"
+  [showEditButton]="false"
+  [showDeleteButton]="false"
+  [showTotalRow]="true"
+  [columnTotals]="currentColumnTotals"
+  [showPagination]="true"
+  [pageSize]="10"
+  [showFilterRow]="false"
+  [externalModalControl]="true"
+  (view)="handleView($event)"
+  (customAction)="handleCustomAction($event)"
+></app-data-table>
+</app-smart-container>
+
+
+<!-- Revert Modal -->
+<app-revert-modal
+  [isOpen]="showRevertModal"
+  [type]="'revert'"
+  [itemDetails]="revertDetails"
+  [status]="revertStatus"
+  [responseMessage]="revertMessage"
+  (confirm)="confirmRevert()"
+  (cancel)="closeRevertModal()"
+></app-revert-modal>

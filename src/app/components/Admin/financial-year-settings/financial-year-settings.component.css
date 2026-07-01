@@ -1,0 +1,401 @@
+.action-buttons .sub-btn mat-icon {
+    font-size: 12px;
+    width: 12px;
+    height: 12px;
+    line-height: 12px;
+}
+
+.action-buttons .sub-btn{
+    gap: 6px;
+    width: 32px;
+    height: 28px;
+    padding: 0;
+    border-radius: 4px;
+}
+
+.pagination-right {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.professional-alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 10px;
+    margin: 0 auto 20px;
+    max-width: 600px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    animation: slideInDown 0.4s ease-out;
+    position: relative;
+    border: none;
+}
+
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Success Alert */
+.professional-alert.alert-success {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    border-left: 4px solid #28a745;
+}
+
+.professional-alert.alert-success .alert-icon {
+    color: #155724;
+}
+
+.professional-alert.alert-success .alert-message {
+    color: #155724;
+}
+
+.professional-alert.alert-success .alert-close {
+    color: #155724;
+}
+
+/* Danger Alert */
+.professional-alert.alert-danger {
+    background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+    border-left: 4px solid #dc3545;
+}
+
+.professional-alert.alert-danger .alert-icon {
+    color: #721c24;
+}
+
+.professional-alert.alert-danger .alert-message {
+    color: #721c24;
+}
+
+.professional-alert.alert-danger .alert-close {
+    color: #721c24;
+}
+
+/* Alert Icon */
+.alert-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.6);
+}
+
+.alert-success .alert-icon {
+    animation: successPulse 2s ease-in-out infinite;
+}
+
+.alert-danger .alert-icon {
+    animation: dangerShake 0.5s ease-in-out;
+}
+
+@keyframes successPulse {
+    0%, 100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+}
+
+@keyframes dangerShake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-5px);
+    }
+    75% {
+        transform: translateX(5px);
+    }
+}
+
+/* Alert Content */
+.alert-content {
+    flex: 1;
+}
+
+.alert-message {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+/* Alert Close Button */
+.alert-close {
+    background: none;
+    border: none;
+    padding: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+    flex-shrink: 0;
+}
+
+.alert-close:hover {
+    background: rgba(0, 0, 0, 0.1);
+    transform: rotate(90deg);
+}
+
+.alert-close:active {
+    transform: rotate(90deg) scale(0.9);
+}
+
+.info-page {
+    display: grid;
+    grid-template-columns: 1fr auto 0fr;
+    align-items: center;
+    gap: 12px;
+}
+
+.inf-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-self: start;
+}
+
+
+.table-container {
+    overflow-x: auto;
+    overflow-y: visible;
+    width: 100%;
+    max-height: none;
+    border: none;
+    display: block;
+}
+
+.data-table {
+    table-layout: auto;
+    width: 100%;
+    min-width: 800px;
+}
+
+.data-table td:nth-child(6) { 
+    word-wrap: break-word;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    max-width: 300px;
+    vertical-align: top;
+}
+
+
+.data-table td {
+
+    vertical-align: top;
+    padding: 8px 12px;
+}
+
+/* Modal Materials Table Styles - Now using global styles from styles.css */
+
+
+.action-buttons[_ngcontent-ng-c3942134689] .sub-btn[_ngcontent-ng-c3942134689] {
+    width: 32px;
+    height: 28px;
+    padding: 0;
+    border-radius: 4px;
+}
+
+/* Professional Alert Modal Styles */
+.professional-alert-modal {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.professional-alert-modal .modal-header {
+  /* background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%); */
+  background: #DC3545;
+  color: #fff;
+  border: none;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.professional-alert-modal .alert-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.professional-alert-modal .alert-icon-wrapper i {
+  font-size: 18px;
+  color: #fff;
+  animation: pulse-icon 2s ease-in-out infinite;
+}
+
+@keyframes pulse-icon {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+}
+
+.professional-alert-modal .modal-title {
+  font-size: 20px;
+  font-weight: 500;
+  margin: 0;
+  flex: 1;
+  letter-spacing: 0.3px;
+}
+
+.professional-alert-modal .btn-close {
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+  transition: opacity 0.2s;
+}
+
+.professional-alert-modal .btn-close:hover {
+  opacity: 1;
+}
+
+.professional-alert-modal .modal-body {
+  padding: 15px;
+  background: #fff;
+}
+
+.professional-alert-modal .alert-message {
+  font-size: 19px;
+  line-height: 1.6;
+  color: #2c3e50;
+  margin: 0;
+  text-align: center;
+}
+
+.professional-alert-modal .modal-footer {
+  border: none;
+  padding: 0px 30px 21px;
+  background: #fff;
+  justify-content: center;
+  /* gap: 15px; */
+}
+
+.professional-alert-modal .alert-close-btn {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  border: none;
+  padding: 7px 25px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.professional-alert-modal .alert-close-btn:hover {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+}
+
+.professional-alert-modal .alert-close-btn:active {
+  transform: translateY(0);
+}
+
+.professional-alert-modal .btn-secondary {
+  background: #6c757d;
+  border: none;
+  padding: 7px 25px;
+  border-radius: 8px;
+  font-weight: 500;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.professional-alert-modal .btn-secondary:hover {
+  background: #5a6268;
+  transform: translateY(-2px);
+}
+
+.professional-alert-modal .btn-secondary:active {
+  transform: translateY(0);
+}
+
+/* Lower z-index for filter section dropdowns to not overlap header menu */
+.searchable-dropdown-container {
+  z-index: 100 !important;
+}
+
+.filter-section .searchable-dropdown-container {
+  z-index: 100 !important;
+}
+
+.filter-section app-searchable-dropdown {
+  z-index: 100 !important;
+}
+
+.data-table th:nth-child(6), .data-table td:nth-child(6) {
+    width: 30px;
+    white-space: nowrap;
+}
+
+/* Override action-buttons justify-content for this component */
+.action-buttons {
+    justify-content: center !important;
+}
+
+/* Global modal body scrollbar */
+.modal-body {
+  padding: 12px;
+  max-height: calc(90vh - 80px);
+  overflow-y: scroll !important;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: #888 #f1f1f1;
+}
+
+/* Remove scrollbar ONLY from delete/alert modals */
+.professional-alert-modal .modal-body {
+  overflow-y: visible !important;
+  max-height: none !important;
+  padding: 15px;
+}
+
+/* Reduce checkbox-group width */
+.filter-group.checkbox-group {
+  min-width: auto !important;
+  width: auto !important;
+}
+
+/* Button group in filter section - matching opening stock pattern */
+.filter-group.button-group {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  min-width: auto !important;
+  flex-direction: row !important;
+}
+
+.filter-group.button-group .sub-btn {
+  margin: 0;
+}

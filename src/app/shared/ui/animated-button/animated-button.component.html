@@ -1,0 +1,202 @@
+<!-- Main container with hover effects -->
+<div class="inline-block poppinsFont " [class.block]="fullWidth" [class.w-full]="fullWidth" (mouseenter)="onMouseEnter()"
+  (mouseleave)="onMouseLeave()">
+
+  <!-- Button Element -->
+  <button *ngIf="shouldRenderAsButton; else linkTemplate" [type]="type" [disabled]="disabled" 
+    [class]="baseClasses" [ngStyle]="buttonStyles" (click)="onButtonClick($event)">
+    <ng-container *ngTemplateOutlet="buttonContent"></ng-container>
+  </button>
+
+  <!-- Link Template -->
+  <ng-template #linkTemplate>
+    <a [routerLink]="disabled ? null : href" [class]="baseClasses" [ngStyle]="buttonStyles"
+      [attr.aria-disabled]="disabled" (click)="onButtonClick($event)">
+      <ng-container *ngTemplateOutlet="buttonContent"></ng-container>
+    </a>
+  </ng-template>
+
+  <!-- Button Content Template -->
+  <ng-template #buttonContent>
+    <!-- Full Width Layout -->
+    <ng-container *ngIf="fullWidth; else compactLayout" class="grid grid-cols-[0.7fr_1fr]">
+      <!-- Left side content -->
+      <div class="flex items-center ">
+        <!-- Icon -->
+        <div *ngIf="icon" class="mr-2 flex items-center">
+          <ng-container *ngTemplateOutlet="icon"></ng-container>
+        </div>
+
+        <!-- Animated Text -->
+        <div class="relative overflow-hidden tracking-tighter" [style.height.px]="config.textHeight">
+          <div class="flex flex-col" [style.transform]="getTextTransform()"
+            style="transition: transform 0.3s ease-in-out">
+            <span class=" font-[400] poppinsFont" [style.height.px]="config.textHeight" [style.line-height.px]="config.textHeight">
+              {{ text }}
+            </span>
+            <span class=" font-[400] poppinsFont" [style.height.px]="config.textHeight" [style.line-height.px]="config.textHeight">
+              {{ text }}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right side icons -->
+      <div class="flex items-center">
+        <!-- Default Arrow Icon -->
+        <div *ngIf="showArrow && !arrowIcon"
+          class="relative flex items-center justify-center overflow-hidden rounded-full"
+          [class]="config.iconContainer" [ngStyle]="getIconContainerStyles()">
+          <div class="absolute inset-0 flex items-center" [style.transform]="getIconTransformX()"
+            style="transition: transform 0.3s ease-in-out">
+            <div class="flex items-center justify-center shrink-0" [style.width.px]="config.iconSpacing" style="height: 100%">
+              <svg [class]="config.iconSize + ' shrink-0'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6" />
+              </svg>
+            </div>
+            <div class="flex items-center justify-center shrink-0" [style.width.px]="config.iconSpacing" style="height: 100%">
+              <svg [class]="config.iconSize + ' shrink-0'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Arrow Icon using ng-icons -->
+        <div *ngIf="arrowIcon" class="relative flex items-center justify-center overflow-hidden rounded-full"
+          [class]="config.iconContainer + (showArrow ? ' ml-2' : '')" [ngStyle]="getIconContainerStyles()">
+          <div class="absolute inset-0 flex items-center" [style.transform]="getIconTransformX()"
+            style="transition: transform 0.3s ease-in-out">
+            <div class="flex items-center justify-center" [style.width.px]="config.iconSpacing" style="height: 100%">
+              <ng-icon [name]="arrowIcon" [class]="config.iconSize + ' shrink-0'"></ng-icon>
+            </div>
+            <div class="flex items-center justify-center" [style.width.px]="config.iconSpacing" style="height: 100%">
+              <ng-icon [name]="arrowIcon" [class]="config.iconSize + ' shrink-0'"></ng-icon>
+            </div>
+          </div>
+        </div>
+
+        <!-- Download Icon - FIXED: Properly sized SVG -->
+        <div *ngIf="isDownloadBtn" class="relative flex items-center justify-center overflow-hidden rounded-full"
+          [class]="config.iconContainer + (showArrow || arrowIcon ? ' ml-2' : '')"
+          [ngStyle]="getIconContainerStyles()">
+          <div class="absolute inset-0 flex flex-col" [style.transform]="getIconTransformY()"
+            style="transition: transform 0.3s ease-in-out">
+            <div class="flex items-center justify-center" [style.height.px]="config.iconSpacing">
+              <svg [class]="config.iconSize" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g clip-path="url(#clip0_4_1503)">
+                <path d="M12.5 16.383L8.961 12.845L9.669 12.125L12 14.456V5.80597H13V14.456L15.33 12.126L16.039 12.845L12.5 16.383ZM7.116 19.806C6.65533 19.806 6.271 19.652 5.963 19.344C5.655 19.036 5.50067 18.6513 5.5 18.19V15.767H6.5V18.19C6.5 18.344 6.564 18.4853 6.692 18.614C6.82 18.7426 6.961 18.8066 7.115 18.806H17.885C18.0383 18.806 18.1793 18.742 18.308 18.614C18.4367 18.486 18.5007 18.3446 18.5 18.19V15.767H19.5V18.19C19.5 18.6506 19.346 19.035 19.038 19.343C18.73 19.651 18.3453 19.8053 17.884 19.806H7.116Z" fill="currentColor"/>
+                </g>
+                <defs>
+                <clipPath id="clip0_4_1503">
+                <rect width="24" height="24" fill="white" transform="matrix(0 1 -1 0 24 0.305969)"/>
+                </clipPath>
+                </defs>
+              </svg>
+            </div>
+            <div class="flex items-center justify-center" [style.height.px]="config.iconSpacing">
+              <svg [class]="config.iconSize" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g clip-path="url(#clip0_4_1503_copy)">
+                <path d="M12.5 16.383L8.961 12.845L9.669 12.125L12 14.456V5.80597H13V14.456L15.33 12.126L16.039 12.845L12.5 16.383ZM7.116 19.806C6.65533 19.806 6.271 19.652 5.963 19.344C5.655 19.036 5.50067 18.6513 5.5 18.19V15.767H6.5V18.19C6.5 18.344 6.564 18.4853 6.692 18.614C6.82 18.7426 6.961 18.8066 7.115 18.806H17.885C18.0383 18.806 18.1793 18.742 18.308 18.614C18.4367 18.486 18.5007 18.3446 18.5 18.19V15.767H19.5V18.19C19.5 18.6506 19.346 19.035 19.038 19.343C18.73 19.651 18.3453 19.8053 17.884 19.806H7.116Z" fill="currentColor"/>
+                </g>
+                <defs>
+                <clipPath id="clip0_4_1503_copy">
+                <rect width="24" height="24" fill="white" transform="matrix(0 1 -1 0 24 0.305969)"/>
+                </clipPath>
+                </defs>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Compact Layout Template -->
+    <ng-template #compactLayout>
+      <div class="flex items-center justify-center">
+        <!-- Icon -->
+        <div *ngIf="icon" class="mr-2 flex items-center">
+          <ng-container *ngTemplateOutlet="icon"></ng-container>
+        </div>
+
+        <!-- Animated Text -->
+        <div class="relative overflow-hidden tracking-tighter" [style.height.px]="config.textHeight">
+          <div class="flex flex-col" [style.transform]="getTextTransform()"
+            style="transition: transform 0.3s ease-in-out">
+            <span class="block poppinsFont" [style.height.px]="config.textHeight" [style.line-height.px]="config.textHeight">
+              {{ text }}
+            </span>
+            <span class="block poppinsFont" [style.height.px]="config.textHeight" [style.line-height.px]="config.textHeight">
+              {{ text }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Default Arrow Icon -->
+        <div *ngIf="showArrow && !arrowIcon"
+          class="relative ml-2 flex items-center justify-center overflow-hidden rounded-full"
+          [class]="config.iconContainer" [ngStyle]="getIconContainerStyles()">
+          <div class="absolute inset-0 flex items-center" [style.transform]="getIconTransformX()"
+            style="transition: transform 0.3s ease-in-out">
+            <div class="flex items-center justify-center shrink-0" [style.width.px]="config.iconSpacing" style="height: 100%">
+              <svg [class]="config.iconSize + ' shrink-0'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6" />
+              </svg>
+            </div>
+            <div class="flex items-center justify-center shrink-0" [style.width.px]="config.iconSpacing" style="height: 100%">
+              <svg [class]="config.iconSize + ' shrink-0'" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m9 18 6-6-6-6" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Arrow Icon using ng-icons -->
+        <div *ngIf="arrowIcon" class="relative ml-2 flex items-center justify-center overflow-hidden rounded-full"
+          [class]="config.iconContainer" [ngStyle]="getIconContainerStyles()">
+          <div class="absolute inset-0 flex items-center" [style.transform]="getIconTransformX()"
+            style="transition: transform 0.3s ease-in-out">
+            <div class="flex items-center justify-center" [style.width.px]="config.iconSpacing" style="height: 100%">
+              <ng-icon [name]="arrowIcon" [class]="config.iconSize + ' shrink-0'"></ng-icon>
+            </div>
+            <div class="flex items-center justify-center" [style.width.px]="config.iconSpacing" style="height: 100%">
+              <ng-icon [name]="arrowIcon" [class]="config.iconSize + ' shrink-0'"></ng-icon>
+            </div>
+          </div>
+        </div>
+
+        <!-- Download Icon - FIXED: Properly sized SVG and removed width constraint -->
+        <div *ngIf="isDownloadBtn" class="relative ml-2 flex items-center justify-center overflow-hidden rounded-full"
+          [class]="config.iconContainer" [ngStyle]="getIconContainerStyles()">
+          <div class="absolute inset-0 flex flex-col" [style.transform]="getIconTransformY()"
+            style="transition: transform 0.3s ease-in-out">
+            <div class="flex items-center justify-center" [style.height.px]="config.iconSpacing">
+              <svg [class]="config.iconSize" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g clip-path="url(#clip0_4_1503_compact)">
+                <path d="M12.5 16.383L8.961 12.845L9.669 12.125L12 14.456V5.80597H13V14.456L15.33 12.126L16.039 12.845L12.5 16.383ZM7.116 19.806C6.65533 19.806 6.271 19.652 5.963 19.344C5.655 19.036 5.50067 18.6513 5.5 18.19V15.767H6.5V18.19C6.5 18.344 6.564 18.4853 6.692 18.614C6.82 18.7426 6.961 18.8066 7.115 18.806H17.885C18.0383 18.806 18.1793 18.742 18.308 18.614C18.4367 18.486 18.5007 18.3446 18.5 18.19V15.767H19.5V18.19C19.5 18.6506 19.346 19.035 19.038 19.343C18.73 19.651 18.3453 19.8053 17.884 19.806H7.116Z" fill="currentColor"/>
+                </g>
+                <defs>
+                <clipPath id="clip0_4_1503_compact">
+                <rect width="24" height="24" fill="white" transform="matrix(0 1 -1 0 24 0.305969)"/>
+                </clipPath>
+                </defs>
+              </svg>
+            </div>
+            <div class="flex items-center justify-center" [style.height.px]="config.iconSpacing">
+              <svg [class]="config.iconSize" viewBox="0 0 24 25" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <g clip-path="url(#clip0_4_1503_compact_copy)">
+                <path d="M12.5 16.383L8.961 12.845L9.669 12.125L12 14.456V5.80597H13V14.456L15.33 12.126L16.039 12.845L12.5 16.383ZM7.116 19.806C6.65533 19.806 6.271 19.652 5.963 19.344C5.655 19.036 5.50067 18.6513 5.5 18.19V15.767H6.5V18.19C6.5 18.344 6.564 18.4853 6.692 18.614C6.82 18.7426 6.961 18.8066 7.115 18.806H17.885C18.0383 18.806 18.1793 18.742 18.308 18.614C18.4367 18.486 18.5007 18.3446 18.5 18.19V15.767H19.5V18.19C19.5 18.6506 19.346 19.035 19.038 19.343C18.73 19.651 18.3453 19.8053 17.884 19.806H7.116Z" fill="currentColor"/>
+                </g>
+                <defs>
+                <clipPath id="clip0_4_1503_compact_copy">
+                <rect width="24" height="24" fill="white" transform="matrix(0 1 -1 0 24 0.305969)"/>
+                </clipPath>
+                </defs>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </ng-template>
+  </ng-template>
+</div>

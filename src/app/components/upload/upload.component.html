@@ -1,0 +1,40 @@
+<section class="upload">
+  <div class="container">
+      <div class="row">
+          <div class="col-lg-12">
+              <div class="up-box">
+                  <h5>
+                      Drag & Drop
+                  </h5>
+                  <div class="file-drop-area" [class.is-active]="isActive">
+                      <input class="file-input" type="file" multiple (change)="onFileSelected($event)"
+                          (dragenter)="onDragEnter($event)" (dragleave)="onDragLeave($event)" (drop)="onDrop($event)"
+                          (focus)="onFocus($event)" (blur)="onBlur($event)" />
+                  </div>
+              </div>
+
+          </div>
+
+          <div class="col-lg-12">
+
+              <div class="up-box">
+                  <div class="file-upload-container">
+                      <h5>Files Converted to Base64 ( Multiple )</h5>
+
+                      <input type="file" class="form-control" [multiple]="true"
+                          accept=".png,.jpeg,.jpg,.pdf,.doc,.docx" (change)="onFileSelected($event)" />
+
+                      <div class="preview" *ngIf="filesBase64.length > 0">
+                          <div *ngFor="let file of filesBase64; let i = index" class="file-item">
+                              <div class="file-save">
+                                  <p><b>{{ file.name }}</b> ({{ file.size }} KB)</p>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+
+              </div>
+          </div>
+      </div>
+  </div>
+</section>

@@ -1,0 +1,429 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="requisitionForm">
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- ROW 1 — Requisition No · Requisition Date · Staff Name · Location    -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="Requisition No"
+        type="text"
+        formControlName="requisitionNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Requisition Date"
+        type="date"
+        formControlName="requisitionDate"
+        [required]="true"
+        [max]="maxDate"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Staff Name"
+        type="dropdown"
+        formControlName="staffName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="staffOptions"
+        [searchable]="true"
+        [disabled]="isViewMode"
+        [showRequired]="fieldValidationErrors['staffName']"
+        [validation]="!!validationErrors['staffName']"
+        [validationError]="validationErrors['staffName']"
+        (valueChange)="onStaffChange($event); clearFieldError('staffName')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Location"
+        type="dropdown"
+        formControlName="location"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="projectOptions"
+        [searchable]="true"
+        [disabled]="isViewMode"
+        [showRequired]="fieldValidationErrors['location']"
+        [validation]="!!validationErrors['location']"
+        [validationError]="validationErrors['location']"
+        (valueChange)="onLocationChange($event); clearFieldError('location')"
+      ></app-form-input>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- TYPE TABS — mirrors Direct Payment / Site Wise tab style              -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+<div class="border-b border-gray-200 mb-4">
+  <nav class="flex -mb-px">
+    <button
+      *ngFor="let type of requisitionTypeOptions"
+      type="button"
+      (click)="!isViewMode ? onTypeChange(type.requisitionTypeValue) : null"
+      class="flex-1 text-center! py-2.5 border-b-2 text-sm font-medium transition"
+      [ngClass]="{
+        'border-blue-600 text-blue-600 font-semibold':
+          selectedTypeValue === type.requisitionTypeValue && !isViewMode,
+        'border-blue-400 text-blue-400 cursor-not-allowed ':
+          selectedTypeValue === type.requisitionTypeValue && isViewMode,
+        'border-0 text-gray-500 cursor-pointer hover:text-gray-700 hover:border-gray-300':
+          selectedTypeValue !== type.requisitionTypeValue && !isViewMode,
+        'border-transparent text-gray-400 cursor-not-allowed ':
+          selectedTypeValue !== type.requisitionTypeValue && isViewMode
+      }"
+    >
+      <i
+        class="fa-solid mr-1.5"
+        [ngClass]="{
+          'fa-calendar-days': type.requisitionTypeValue === 'L',
+          'fa-calendar-check': type.requisitionTypeValue === 'C',
+          'fa-briefcase': type.requisitionTypeValue === 'O',
+          'fa-hand': type.requisitionTypeValue === 'P',
+        }"
+      ></i>
+      {{ type.requisitionType }}
+    </button>
+  </nav>
+
+  <!-- Type validation error -->
+  <span
+    *ngIf="validationErrors['requisitionType']"
+    class="text-xs text-red-500 mt-1 block px-1"
+  >
+    {{ validationErrors['requisitionType'] }}
+  </span>
+</div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- LEAVE SECTION — Shown for Leave (L) and Compensate Leave (C)         -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div *ngIf="isLeaveSection" class="mb-5 grid grid-cols-2 gap-4">
+      <!-- Reason -->
+      <div class="mb-4">
+        <label class="block text-sm font-semibold text-gray-600 mb-1">
+          Reason
+          <span class="text-red-500">*</span>
+        </label>
+        <textarea
+          rows="3"
+          formControlName="leaveReason"
+          placeholder="Enter reason for leave"
+          [class.bg-gray-100]="isViewMode"
+          [class.cursor-not-allowed]="isViewMode"
+          [class.resize-none]="isViewMode"
+          [class.border-red-400]="fieldValidationErrors['leaveReason']"
+          (input)="clearFieldError('leaveReason')"
+          class="w-full px-3 py-2 text-sm text-gray-700 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+        ></textarea>
+        <span *ngIf="validationErrors['leaveReason']" class="text-xs text-red-500 mt-0.5 block">
+          {{ validationErrors['leaveReason'] }}
+        </span>
+      </div>
+
+      <!-- Period Dates + Total Days + Previous Leave -->
+      <div class="grid grid-cols-2 gap-4">
+        <app-form-input
+          label="Period Date From"
+          type="date"
+          formControlName="leaveFromDate"
+          [required]="true"
+          [min]="minDate"
+          [disabled]="isViewMode"
+          [showRequired]="fieldValidationErrors['leaveFromDate']"
+          [validation]="!!validationErrors['leaveFromDate']"
+          [validationError]="validationErrors['leaveFromDate']"
+          (valueChange)="clearFieldError('leaveFromDate')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Period Date To"
+          type="date"
+          formControlName="leaveToDate"
+          [required]="true"
+          [min]="requisitionForm.get('leaveFromDate')?.value || minDate"
+          [disabled]="isViewMode"
+          [showRequired]="fieldValidationErrors['leaveToDate']"
+          [validation]="!!validationErrors['leaveToDate']"
+          [validationError]="validationErrors['leaveToDate']"
+          (valueChange)="clearFieldError('leaveToDate')"
+        ></app-form-input>
+
+        <!-- Total Days — read-only, auto-calculated -->
+        <div class="flex flex-col">
+          <label class="text-sm font-semibold text-gray-600 mb-1">Total Days</label>
+          <input
+            type="text"
+            [value]="totalDays"
+            readonly
+            class="px-3 py-2 text-sm text-right text-gray-900 border border-gray-300 rounded bg-gray-100 cursor-not-allowed"
+          />
+        </div>
+
+        <!-- Previous Leave Taken (This Yr) — Leave type only -->
+        <div *ngIf="showPreviousLeave" class="flex flex-col">
+          <label class="text-sm font-semibold text-gray-600 mb-1">
+            Previous Leave Taken
+            <span class="text-xs font-normal text-gray-400">(This Yr)</span>
+          </label>
+          <!-- After -->
+          <input
+            type="text"
+            [(ngModel)]="previousLeaveTaken"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="0"
+            [class.bg-gray-100]="isViewMode"
+            [class.cursor-not-allowed]="isViewMode"
+            [attr.disabled]="isViewMode ? true : null"
+            class="px-3 py-2 text-sm text-right text-gray-700 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- ON DUTY / PERMISSION SECTION — Shown for On Duty (O) & Permission (P)-->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div *ngIf="isOnDutyPermissionSection" class="mb-5">
+      <!-- Time From · Time To · Required Hrs · Required Mins · Total Hrs · Previous Permission -->
+      <div class="grid grid-cols-1 md:grid-cols-6 gap-4 items-end">
+        <app-form-input
+          label="Date"
+          type="date"
+          formControlName="dutyDate"
+          [required]="true"
+          [min]="minDate"
+          [disabled]="isViewMode"
+          [showRequired]="fieldValidationErrors['dutyDate']"
+          [validation]="!!validationErrors['dutyDate']"
+          [validationError]="validationErrors['dutyDate']"
+          (valueChange)="clearFieldError('dutyDate')"
+        ></app-form-input>
+
+        <!-- Time From -->
+        <div class="flex flex-col">
+          <label class="text-sm font-semibold text-gray-600 mb-1">
+            Time From
+            <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="time"
+            formControlName="timeFrom"
+            [class.border-red-400]="fieldValidationErrors['timeFrom']"
+            [class.bg-gray-100]="isViewMode"
+            [class.cursor-not-allowed]="isViewMode"
+            [attr.disabled]="isViewMode ? true : null"
+            (change)="clearFieldError('timeFrom')"
+            class="px-2 py-2 text-sm text-gray-900 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+          />
+          <span *ngIf="validationErrors['timeFrom']" class="text-xs text-red-500 mt-0.5 block">
+            {{ validationErrors['timeFrom'] }}
+          </span>
+        </div>
+
+        <!-- Time To -->
+        <div class="flex flex-col">
+          <label class="text-sm font-semibold text-gray-600 mb-1">
+            Time To
+            <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="time"
+            formControlName="timeTo"
+            [class.border-red-400]="fieldValidationErrors['timeTo']"
+            [class.bg-gray-100]="isViewMode"
+            [class.cursor-not-allowed]="isViewMode"
+            [attr.disabled]="isViewMode ? true : null"
+            (change)="clearFieldError('timeTo')"
+            class="px-2 py-2 text-sm text-gray-900 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+          />
+          <span *ngIf="validationErrors['timeTo']" class="text-xs text-red-500 mt-0.5 block">
+            {{ validationErrors['timeTo'] }}
+          </span>
+        </div>
+
+        <!-- Required Hrs -->
+        <div class="flex flex-col">
+          <label class="text-sm font-semibold text-gray-600 mb-1">Required — Hrs</label>
+          <input
+            type="text"
+            [value]="requiredHrs"
+            readonly
+            class="px-3 py-2 text-sm text-right! text-gray-900 border border-gray-300 rounded bg-gray-100 cursor-not-allowed"
+          />
+        </div>
+
+        <!-- Required Mins -->
+        <div class="flex flex-col">
+          <label class="text-sm font-semibold text-gray-600 mb-1">Required — Mins</label>
+          <input
+            type="text"
+            [value]="requiredMins"
+            readonly
+            class="px-3 py-2 text-sm text-right! text-gray-900 border border-gray-300 rounded bg-gray-100 cursor-not-allowed"
+          />
+        </div>
+
+        <!-- Total Hrs -->
+        <div class="flex flex-col">
+          <label class="text-sm font-semibold text-gray-600 mb-1">Total Hrs</label>
+          <input
+            type="text"
+            [value]="totalHrs"
+            readonly
+            class="px-3 py-2 text-sm text-right! text-gray-900 border border-gray-300 rounded bg-gray-100 cursor-not-allowed"
+          />
+        </div>
+
+        <!-- Previous Permission Taken (This Month) — Permission type only -->
+        <div *ngIf="showPreviousPermission" class="flex flex-col">
+          <label class="text-sm font-semibold text-gray-600 mb-1 leading-tight">
+            Prev. Permission
+            <span class="text-xs font-normal text-gray-400">(This Month)</span>
+          </label>
+          <input
+            type="text"
+            [(ngModel)]="previousPermissionTaken"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="0"
+            [class.bg-gray-100]="isViewMode"
+            [class.cursor-not-allowed]="isViewMode"
+            [attr.disabled]="isViewMode ? true : null"
+            class="px-3 py-2 text-sm text-right! text-gray-700 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+          />
+        </div>
+
+        <!-- Reason spans remaining 3 cols -->
+        <div class="md:col-span-3 flex flex-col">
+          <label class="block text-sm font-semibold text-gray-600 mb-1">
+            Reason
+            <span class="text-red-500">*</span>
+          </label>
+          <textarea
+            rows="2"
+            formControlName="dutyReason"
+            placeholder="Enter reason"
+            [class.bg-gray-100]="isViewMode"
+            [class.cursor-not-allowed]="isViewMode"
+            [class.resize-none]="isViewMode"
+            [class.border-red-400]="fieldValidationErrors['dutyReason']"
+            (input)="clearFieldError('dutyReason')"
+            class="w-full px-3 py-2 text-sm text-gray-700 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+          ></textarea>
+          <span *ngIf="validationErrors['dutyReason']" class="text-xs text-red-500 mt-0.5 block">
+            {{ validationErrors['dutyReason'] }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- No Type Selected — Placeholder                                        -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div *ngIf="!isLeaveSection && !isOnDutyPermissionSection" class="mb-5">
+      <div
+        class="flex flex-col items-center justify-center py-10 border-2 border-dashed border-gray-200 rounded-lg text-gray-400"
+      >
+        <i class="fa-solid fa-circle-info text-2xl mb-2"></i>
+        <p class="text-sm">Select a type above to see the relevant form fields.</p>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <!-- Action Buttons                                                        -->
+    <!-- ══════════════════════════════════════════════════════════════════════ -->
+    <div class="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
+      <div class="flex items-center gap-3">
+        <!-- Back / Exit -->
+        <button
+          type="button"
+          class="px-4 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+          (click)="onExit()"
+        >
+          <i class="fa-solid" [ngClass]="isViewMode ? 'fa-times' : 'fa-arrow-left'"></i>
+          {{ isViewMode ? 'Exit' : 'Back' }}
+        </button>
+
+        <!-- Clear — create mode only -->
+        <button
+          *ngIf="!isViewMode && !isEditMode && !isApproveMode"
+          type="button"
+          class="px-4 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+          (click)="onClearClick()"
+        >
+          <i class="fa-solid fa-eraser"></i> Clear
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <!-- Save — create mode only -->
+        <button
+          *ngIf="!isViewMode && !isEditMode && !isVerifyMode && !isApproveMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onSave()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Saving...' : 'Save' }}
+        </button>
+
+        <!-- Update — edit mode only -->
+        <button
+          *ngIf="isEditMode && !isApproveMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onUpdate()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Saving...' : 'Update' }}
+        </button>
+
+        <!-- Verify — verify mode only -->
+        <button
+          *ngIf="isVerifyMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onVerify()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-circle-check"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Verifying...' : 'Verify' }}
+        </button>
+
+        <!-- Approve — approve mode only -->
+        <button
+          *ngIf="isApproveMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onApprove()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-circle-check"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Approving...' : 'Approve' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

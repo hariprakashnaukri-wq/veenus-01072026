@@ -1,0 +1,41 @@
+<app-smart-container [config]="containerConfig">
+
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-4 text-gray-600">Loading material return list...</p>
+    </div>
+  </div>
+
+ <!-- Data Table -->
+  <app-data-table
+    *ngIf="!loading"
+    [columns]="columns"
+    [data]="returnData"
+    [showViewButton]="true"
+    [showEditButton]="true"
+    [showDeleteButton]="true"
+    [showPagination]="true"
+    [pageSize]="5"
+    [showTotalRow]="false"
+    [filterableColumns]="['returnNo', 'projectName', 'siteName', 'toSupplierName', 'createdName']"
+    [showFilterRow]="true"
+    [filterMode]="'external'"
+    [externalFromDate]="fromDate"
+    (externalFromDateChange)="fromDate = $event; onFromDateChange()"
+    [externalToDate]="toDate"
+    (externalToDateChange)="toDate = $event"
+    [externalMaxDate]="maxDate"
+    [externalFilterDropdowns]="filterDropdowns"
+    (externalFilterDropdownSelect)="handleFilterDropdownSelect($event)"
+    (externalFilterDropdownClear)="handleFilterDropdownClear($event)"
+    (filterSearch)="onSearch()"
+    [viewModalTableConfig]="materialsTableConfig"
+    [viewModalFirstRowConfig]="viewModalFirstRowConfig"
+    (view)="handleView($event)"
+    (edit)="handleEdit($event)"
+    (delete)="onDeleteConfirm($event)">
+  </app-data-table>
+</app-smart-container>

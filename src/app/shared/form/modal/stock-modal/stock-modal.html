@@ -1,0 +1,154 @@
+<div
+  *ngIf="isOpen"
+  class="fixed inset-0 z-99999 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm transition-opacity duration-200"
+  (click)="onBackdropClick($event)"
+>
+  <div
+    class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden transform transition-all duration-300"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header -->
+    <div
+      class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-1.5 flex items-center justify-between"
+    >
+      <div class="flex items-center gap-3">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M20 7L12 3L4 7M20 7L12 11M20 7V17L12 21M12 11L4 7M12 11V21M4 7V17L12 21"
+          />
+        </svg>
+        <span class="text-lg font-bold text-white">Stock List</span>
+      </div>
+
+      <button
+        (click)="closeModal()"
+        class="text-white hover:bg-blue-400 hover:bg-opacity-20 rounded-full p-2 transition-all duration-200 focus:outline-none"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="overflow-y-auto max-h-[calc(90vh-80px)] px-6 py-3 pb-4">
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="mt-6 text-center py-12">
+        <div
+          class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"
+        ></div>
+        <p class="mt-4 text-gray-600 font-medium">Loading stock data...</p>
+      </div>
+
+      <!-- Stock Table -->
+      <div *ngIf="!isLoading && data && data.length > 0" class="mt-1">
+        <!-- <span class="text-base font-semibold text-gray-800 mb-2 flex items-center gap-2">
+          Stock Details
+          <span class="text-sm font-normal text-gray-500">({{ data.length }} items)</span>
+        </span> -->
+
+        <!-- Replace the overflow-x-auto div + table block inside the Stock Table section -->
+        <div class="rounded-md border border-gray-300">
+          <table class="w-full border-collapse" style="table-layout: fixed">
+            <thead>
+              <tr class="bg-blue-600">
+                <th
+                  class="md:px-4 px-2 md:py-1.5 py-0.5 text-[11px] font-semibold text-white border border-blue-500 text-center"
+                  style="width: 45px"
+                >
+                  S.No
+                </th>
+                <th
+                  *ngFor="let header of getTableHeaders()"
+                  class="md:px-4 px-2 md:py-1.5 py-0.5 text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap"
+                  [ngClass]="{
+                    'text-left!': !isQuantityField(header) && !isIdleDaysField(header),
+                    'text-right!': isQuantityField(header),
+                    'text-center!': isIdleDaysField(header),
+                  }"
+                  [style.width]="getColumnWidth(header)"
+                >
+                  {{ formatKey(header) }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let item of data; let i = index"
+                class="border-b border-gray-200 hover:bg-gray-50 transition-colors"
+              >
+                <td
+                  class="md:px-4 px-2 py-0.5 md:py-1.5 text-[11px] md:text-xs text-gray-700 border border-gray-300 text-center font-semibold"
+                  style="width: 45px"
+                >
+                  {{ i + 1 }}
+                </td>
+                <td
+                  *ngFor="let key of getTableHeaders()"
+                  class="md:px-4 px-2 py-0.5 md:py-1.5 text-[11px] md:text-xs border border-gray-300 truncate"
+                  [ngClass]="{
+                    'text-left': !isQuantityField(key) && !isIdleDaysField(key),
+                    'text-right font-semibold': isQuantityField(key),
+                    'text-center': isIdleDaysField(key),
+                    'text-green-600 font-bold': isQuantityField(key) && getValue(item, key) > 0,
+                    'text-red-600 font-bold':
+                      getValue(item, key) === 'Dead Stock' || getValue(item, key) === 'No Usage',
+                    'text-orange-600 font-bold':
+                      isIdleDaysField(key) &&
+                      isNumber(getValue(item, key)) &&
+                      getValue(item, key) > 30,
+                    'text-gray-700':
+                      !isQuantityField(key) &&
+                      getValue(item, key) !== 'Dead Stock' &&
+                      getValue(item, key) !== 'No Usage',
+                  }"
+                  [style.width]="getColumnWidth(key)"
+                  [title]="formatValue(getValue(item, key))"
+                >
+                  {{ formatValue(getValue(item, key)) }}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div
+        *ngIf="!isLoading && (!data || data.length === 0)"
+        class="mt-6 text-center py-8 bg-gray-50 rounded-lg border border-gray-200"
+      >
+        <svg
+          class="w-16 h-16 mx-auto text-gray-300 mb-3"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+          />
+        </svg>
+        <p class="text-gray-500 text-base font-medium">No stock data available</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,716 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container
+  [config]="containerConfig"
+  [form]="transferForm"
+  [isEditMode]="isEditMode"
+  [isPendingMode]="isPendingTransfer"
+  (onSave)="isEditMode ? onUpdate() : onSave()"
+  (onClear)="onClearClick()"
+  (onCancel)="onCancel()"
+>
+  <form [formGroup]="transferForm">
+    <!-- Pattern: same as Inward -->
+    <div class="p-2 mb-4">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4">
+        <!-- Row 1 -->
+        <app-form-input
+          label="Transfer No."
+          type="text"
+          formControlName="transferNo"
+          [readonly]="true"
+          [preserveCase]="true"
+          [selectedLabelClass]="'text-xs'"
+          [value]="transferForm.get('transferNo')?.value"
+          placeholder="Auto Generated"
+        ></app-form-input>
+
+        <app-form-input
+          label="Date"
+          type="date"
+          formControlName="date"
+          [max]="maxDate"
+          (valueChange)="clearFieldError('date')"
+        ></app-form-input>
+
+        <div>
+          <app-form-input
+            label="From Project Name"
+            type="dropdown"
+            formControlName="fromProjectName"
+            [required]="true"
+            [options]="fromProjectOptions"
+            [disabled]="fromProjectsLoading || isEditMode || isTransferRequestPending"
+            [showRequired]="fieldValidationErrors['fromProjectName']"
+            [validation]="!!validationErrors['fromProjectName']"
+            [validationError]="validationErrors['fromProjectName']"
+            [searchable]="true"
+            (valueChange)="onFromProjectChange($event)"
+          ></app-form-input>
+          <p
+            *ngIf="
+              isPendingTransfer &&
+              !isTransferRequestPending &&
+              !transferForm.get('fromProjectName')?.value
+            "
+            class="mt-1 text-[11px] text-amber-600 flex items-center gap-1"
+          >
+            <i class="fa-solid fa-circle-info text-[10px]"></i>
+            Select to load pending transfers
+          </p>
+        </div>
+
+        <div>
+          <app-form-input
+            label="From Site Name"
+            type="dropdown"
+            formControlName="fromSiteName"
+            [required]="true"
+            [options]="siteOptions"
+            [disabled]="sitesLoading || isTransferRequestPending || isEditMode"
+            [showRequired]="fieldValidationErrors['fromSiteName']"
+            [validation]="!!validationErrors['fromSiteName']"
+            [validationError]="validationErrors['fromSiteName']"
+            [searchable]="true"
+            (valueChange)="clearFieldError('fromSiteName')"
+          ></app-form-input>
+          <p
+            *ngIf="
+              isPendingTransfer &&
+              !isTransferRequestPending &&
+              transferForm.get('fromProjectName')?.value &&
+              !transferForm.get('fromSiteName')?.value
+            "
+            class="mt-1 text-[11px] text-amber-600 flex items-center gap-1"
+          >
+            <i class="fa-solid fa-circle-info text-[10px]"></i>
+            Select to load pending transfers
+          </p>
+        </div>
+
+        <!-- Row 2 -->
+        <app-form-input
+          label="Transfer Type"
+          type="dropdown"
+          [options]="transferTypeOptions"
+          formControlName="transferType"
+          [required]="true"
+          [disabled]="isPendingTransfer || isEditMode"
+          [showRequired]="fieldValidationErrors['transferType']"
+          [validation]="!!validationErrors['transferType']"
+          [validationError]="validationErrors['transferType']"
+          (valueChange)="clearFieldError('transferType')"
+        ></app-form-input>
+
+        <app-form-input
+          label="To Project Name"
+          type="dropdown"
+          formControlName="toProjectName"
+          [required]="true"
+          [options]="toProjectOptions"
+          [disabled]="toProjectsLoading || isPendingTransfer || isEditMode"
+          [searchable]="true"
+          [showRequired]="fieldValidationErrors['toProjectName']"
+          [validation]="!!validationErrors['toProjectName']"
+          [validationError]="validationErrors['toProjectName']"
+          (valueChange)="clearFieldError('toProjectName')"
+        ></app-form-input>
+
+        <app-form-input
+          label="No"
+          type="dropdown"
+          formControlName="approvalNo"
+          [options]="approvalNoOptions"
+          [preserveCase]="true"
+          [selectedLabelClass]="'text-xs'"
+          [disabled]="approvalsLoading || isDirectTransfer || isPendingTransfer || isEditMode"
+          [required]="!isDirectTransfer"
+          [showRequired]="fieldValidationErrors['approvalNo']"
+          [validation]="!!validationErrors['approvalNo']"
+          [validationError]="validationErrors['approvalNo']"
+          [searchable]="true"
+        ></app-form-input>
+
+        <app-form-input
+          label="DC No"
+          type="text"
+          formControlName="dcNo"
+          [required]="true"
+          placeholder="0"
+          [showRequired]="fieldValidationErrors['dcNo']"
+          [validation]="!!validationErrors['dcNo']"
+          [validationError]="validationErrors['dcNo']"
+          (valueChange)="clearFieldError('dcNo')"
+          (focusEvent)="onDcNoFocus($event)"
+          (blurEvent)="onDcNoBlur($event)"
+        >
+        </app-form-input>
+      </div>
+    </div>
+
+    <!-- Material Entry Section -->
+    <div class="lg:bg-gray-50 lg:p-4 rounded-lg mb-4">
+
+      <!-- Add Fields Row (only shown for Direct transfer) -->
+      <div
+        *ngIf="isDirectTransfer"
+        class="grid grid-cols-1 gap-3 md:gap-4 mb-3 items-end"
+        [ngClass]="
+          !isDirectTransfer
+            ? 'md:grid-cols-[1fr_0.3fr_0.4fr_0.4fr_0.4fr_0.3fr]'
+            : 'md:grid-cols-[1fr_0.3fr_0.4fr_0.4fr_0.4fr]'
+        "
+      >
+        <!-- Item Name -->
+        <div>
+          <app-form-input
+            label="Item Name"
+            type="dropdown"
+            [(ngModel)]="materialName"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="--Select--"
+            [required]="true"
+            [options]="materialOptions"
+            [searchable]="true"
+            (valueChange)="onMaterialNameChange($event)"
+          ></app-form-input>
+        </div>
+
+        <!-- Unit -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Unit</label>
+          <input
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-0"
+            [(ngModel)]="materialUnit"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="-"
+            readonly
+          />
+        </div>
+
+        <!-- Stock Qty -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Stock Qty</label>
+          <input
+            type="text"
+            placeholder="0.00"
+            [value]="displayStockQty"
+            readonly
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-none text-right"
+          />
+        </div>
+
+        <!-- Bal Qty -->
+        <div *ngIf="!isDirectTransfer">
+          <label class="block text-sm font-medium text-gray-700 mb-1">Bal Qty</label>
+          <input
+            type="text"
+            placeholder="0.00"
+            [value]="balQty"
+            readonly
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-none text-right"
+          />
+        </div>
+
+        <!-- Transfer Qty -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">
+            Transfer Qty <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            inputmode="decimal"
+            placeholder="0.00"
+            [value]="displayRateQty"
+            (focus)="onDirectQtyFocus()"
+            (blur)="onRateQtyBlur()"
+            (input)="onRateQtyInput($event)"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 transition-all placeholder-gray-400 text-right"
+            [ngClass]="{
+              'border-red-500 ring-2 ring-red-500': qtyValidated,
+              'border-gray-300 focus:ring-blue-500': !qtyValidated,
+            }"
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- Add Button -->
+        <div class="flex items-end gap-2">
+          <button
+            type="button"
+            class="w-auto px-3 py-2.5 text-sm! bg-blue-600 text-white hover:bg-blue-700 transition font-medium border-five"
+            (click)="addMaterialToTable()"
+            [disabled]="false"
+            title="Add material to list"
+          >
+            <i class="fa-solid fa-plus mr-1"></i>
+          </button>
+
+          <!-- Clear Icon Button -->
+          <button
+            type="button"
+            class="w-auto px-3 py-2.5 text-sm! bg-red-500 text-white hover:bg-red-600 transition font-medium border-five"
+            (click)="resetMaterialInputFields()"
+            [disabled]="!hasMaterialEntryData()"
+            title="Clear entry fields"
+          >
+            <i class="fa-solid fa-eraser"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Materials Table -->
+      <div class="overflow-x-auto mb-4 bg-white">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead class="bg-blue-600 text-white text-xs">
+            <tr>
+              <!-- Mobile Header -->
+              <th
+                class="md:hidden bg-blue-600 text-white px-4 py-2 text-left text-sm font-semibold"
+                [attr.colspan]="isDirectTransfer ? 9 : 8"
+              >
+                <div class="flex items-center justify-between">
+                  <span>Material List</span>
+                  <span class="text-xs bg-blue-700 px-2 py-1 rounded">
+                    {{ materials.length }} Item{{ materials.length !== 1 ? 's' : '' }}
+                  </span>
+                </div>
+              </th>
+
+              <!-- Desktop Headers -->
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[4%] text-center whitespace-nowrap"
+              >
+                S.No
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[22%] text-left whitespace-nowrap"
+              >
+                Material Name
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[8%] text-center whitespace-nowrap"
+              >
+                Unit
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[10%] text-right whitespace-nowrap"
+              >
+                Stock Qty
+              </th>
+              <th
+                *ngIf="!isDirectTransfer"
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[10%] text-right whitespace-nowrap"
+              >
+                Bal Qty
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[11%] text-right whitespace-nowrap"
+              >
+                Transfer Qty <span class="text-red-400">*</span>
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[10%] text-right whitespace-nowrap"
+              >
+                Rate
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[10%] text-right whitespace-nowrap"
+              >
+                Amount
+              </th>
+              <th
+                *ngIf="isDirectTransfer"
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[4%] text-center whitespace-nowrap"
+              >
+                Actions
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let item of materials; let i = index">
+              <!-- Desktop Row -->
+              <tr class="hidden md:table-row bg-white border-b hover:bg-gray-50">
+                <td class="px-2 py-2 text-sm text-gray-700 border text-center">
+                  {{ i + 1 }}
+                </td>
+                <td class="px-2 py-2 text-sm text-gray-700 border">
+                  {{ item.materialName }}
+                </td>
+                <td class="px-2 py-2 text-sm text-gray-700 border text-center">
+                  {{ item.materialUnit }}
+                </td>
+                <td class="px-2 py-2 text-sm text-gray-700 border text-right">
+                  {{ (item.materialStockQty || 0).toFixed(2) }}
+                </td>
+                <td
+                  *ngIf="!isDirectTransfer"
+                  class="px-2 py-2 text-sm text-gray-700 border text-right"
+                >
+                  {{ (item.balQty || 0).toFixed(2) }}
+                </td>
+                <td class="px-1 py-1 text-sm text-gray-700 border text-right">
+                  <input
+                    type="text"
+                    [(ngModel)]="item.displayQty"
+                    [ngModelOptions]="{ standalone: true }"
+                    (focus)="onTableQtyFocus($event, item)"
+                    (blur)="onTableQtyBlur($event, item)"
+                    (ngModelChange)="onTableQtyInput(item)"
+                    (keydown)="blockNonNumeric($event)"
+                    class="w-full px-1.5 py-1 rounded focus:outline-none text-right text-xs placeholder-gray-400"
+                    [ngClass]="{
+                      'border-0 border-red-500 ring-2 ring-red-500': invalidMaterialNames.has(
+                        item.materialName
+                      ),
+                      'border border-gray-300 focus:ring-2 focus:ring-blue-500':
+                        !invalidMaterialNames.has(item.materialName),
+                    }"
+                    placeholder="0.00"
+                  />
+                </td>
+                <td class="px-1 py-1 text-sm text-gray-700 border text-right">
+                  <input
+                    type="text"
+                    [(ngModel)]="item.displayRate"
+                    [ngModelOptions]="{ standalone: true }"
+                    (focus)="onTableRateFocus($event, item)"
+                    (blur)="onTableRateBlur($event, item)"
+                    (ngModelChange)="onTableRateInput(item)"
+                    (keydown)="blockNonNumeric($event)"
+                    class="w-full px-1.5 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right text-xs placeholder-gray-400"
+                    placeholder="0.00"
+                  />
+                </td>
+                <td class="px-2 py-2 text-sm text-gray-700 border text-right">
+                  {{ (item.amount || 0).toFixed(2) }}
+                </td>
+                <td *ngIf="isDirectTransfer" class="px-2 py-2 border text-center">
+                  <button
+                    type="button"
+                    (click)="removeMaterial(i)"
+                    class="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                    title="Remove"
+                  >
+                    <fa-icon [icon]="icons.trash"></fa-icon>
+                  </button>
+                </td>
+              </tr>
+
+              <!-- Mobile Card Row -->
+              <tr
+                class="md:hidden border-b border-gray-200"
+                [ngClass]="i % 2 === 0 ? 'bg-white' : 'bg-gray-50'"
+              >
+                <td [attr.colspan]="isDirectTransfer ? 9 : 8" class="px-3 py-2">
+                  <!-- Card Header -->
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <span
+                        class="text-xs font-bold text-white px-2 py-1 rounded min-w-[32px] text-center flex-shrink-0"
+                        [ngClass]="i % 2 === 0 ? 'bg-blue-600' : 'bg-blue-400'"
+                      >
+                        {{ i + 1 }}
+                      </span>
+                      <span
+                        class="text-sm font-semibold text-gray-800 truncate max-w-[200px]"
+                        [title]="item.materialName"
+                      >
+                        {{ item.materialName || 'Material' }}
+                      </span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <!-- Delete (only for direct transfer) -->
+                      <button
+                        *ngIf="isDirectTransfer"
+                        type="button"
+                        (click)="removeMaterial(i)"
+                        class="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                        title="Remove"
+                      >
+                        <fa-icon [icon]="icons.trash"></fa-icon>
+                      </button>
+                      <!-- Expand/Collapse -->
+                      <button
+                        type="button"
+                        (click)="toggleMaterialExpand(item)"
+                        class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors"
+                      >
+                        <svg
+                          class="w-5 h-5 transition-transform duration-200"
+                          [class.rotate-180]="isMaterialExpanded(item)"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Collapsible Content -->
+                  <div
+                    [class.hidden]="!isMaterialExpanded(item)"
+                    class="mt-3 pt-3 border-t border-gray-200 space-y-3"
+                  >
+                    <!-- Unit + Stock Qty + Bal Qty -->
+                    <div
+                      [ngClass]="
+                        isDirectTransfer ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2'
+                      "
+                    >
+                      <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Unit</label>
+                        <input
+                          type="text"
+                          class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none"
+                          [value]="item.materialUnit"
+                          readonly
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1"
+                          >Stock Qty</label
+                        >
+                        <input
+                          type="text"
+                          class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none text-right"
+                          [value]="(item.materialStockQty || 0).toFixed(2)"
+                          readonly
+                        />
+                      </div>
+                      <div *ngIf="!isDirectTransfer">
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Bal Qty</label>
+                        <input
+                          type="text"
+                          class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none text-right"
+                          [value]="(item.balQty || 0).toFixed(2)"
+                          readonly
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Transfer Qty + Rate -->
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">
+                          Transfer Qty <span class="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          [(ngModel)]="item.displayQty"
+                          [ngModelOptions]="{ standalone: true }"
+                          (focus)="onTableQtyFocus($event, item)"
+                          (blur)="onTableQtyBlur($event, item)"
+                          (ngModelChange)="onTableQtyInput(item)"
+                          (keydown)="blockNonNumeric($event)"
+                          class="w-full px-2 py-1.5 text-xs border rounded focus:outline-none text-right placeholder-gray-400"
+                          [ngClass]="{
+                            'border-red-500 ring-2 ring-red-500': invalidMaterialNames.has(
+                              item.materialName
+                            ),
+                            'border-gray-300 focus:ring-2 focus:ring-blue-500':
+                              !invalidMaterialNames.has(item.materialName),
+                          }"
+                          placeholder="0.00"
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Rate</label>
+                        <input
+                          type="text"
+                          [(ngModel)]="item.displayRate"
+                          [ngModelOptions]="{ standalone: true }"
+                          (focus)="onTableRateFocus($event, item)"
+                          (blur)="onTableRateBlur($event, item)"
+                          (ngModelChange)="onTableRateInput(item)"
+                          (keydown)="blockNonNumeric($event)"
+                          class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-right placeholder-gray-400"
+                          placeholder="0.00"
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Amount (readonly) -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Amount</label>
+                      <input
+                        type="text"
+                        class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none text-right"
+                        [value]="(item.amount || 0).toFixed(2)"
+                        readonly
+                      />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+
+            <!-- Empty States -->
+            <!-- Pending mode: project not selected yet -->
+            <tr
+              *ngIf="
+                materials.length === 0 &&
+                isPendingTransfer &&
+                !transferForm.get('fromProjectName')?.value
+              "
+            >
+              <td [attr.colspan]="isDirectTransfer ? 9 : 8" class="px-4 py-8 text-center border">
+                <div class="flex flex-col items-center gap-1 text-amber-600">
+                  <i class="fa-solid fa-circle-info text-lg"></i>
+                  <span class="text-sm font-medium"
+                    >Select From Project and From Site to load pending transfer materials</span
+                  >
+                </div>
+              </td>
+            </tr>
+            <!-- Pending mode: project selected but site not selected -->
+            <tr
+              *ngIf="
+                materials.length === 0 &&
+                isPendingTransfer &&
+                transferForm.get('fromProjectName')?.value &&
+                !transferForm.get('fromSiteName')?.value
+              "
+            >
+              <td [attr.colspan]="isDirectTransfer ? 9 : 8" class="px-4 py-8 text-center border">
+                <div class="flex flex-col items-center gap-1 text-amber-600">
+                  <i class="fa-solid fa-circle-info text-lg"></i>
+                  <span class="text-sm font-medium"
+                    >Select From Site to load pending transfer materials</span
+                  >
+                </div>
+              </td>
+            </tr>
+            <!-- Pending mode: both selected but no data -->
+            <tr
+              *ngIf="
+                materials.length === 0 &&
+                isPendingTransfer &&
+                transferForm.get('fromProjectName')?.value &&
+                transferForm.get('fromSiteName')?.value
+              "
+            >
+              <td
+                [attr.colspan]="isDirectTransfer ? 9 : 8"
+                class="px-4 py-8 text-center text-gray-500 border"
+              >
+                No pending transfers found
+              </td>
+            </tr>
+            <!-- Direct transfer: no materials added -->
+            <tr *ngIf="materials.length === 0 && !isPendingTransfer">
+              <td
+                [attr.colspan]="isDirectTransfer ? 9 : 8"
+                class="px-4 py-8 text-center text-gray-500 border"
+              >
+                No materials added yet
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Logistics Section -->
+    <div class="bg-gray-100 rounded-md p-2 mb-4 border border-blue-200 w-full md:w-[85%] xl:w-[70%] mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Vehicle No -->
+        <div class="flex items-center gap-2">
+          <label class="w-24 text-sm font-semibold text-slate-700 shrink-0 whitespace-nowrap"
+            >Vehicle No <span class="text-red-500">*</span></label
+          >
+          <input
+            type="text"
+            formControlName="vehicleName"
+            class="flex-1 min-w-0 px-2 h-7 rounded outline-none text-xs bg-white"
+            placeholder="-"
+            [ngClass]="
+              fieldValidationErrors['vehicleName']
+                ? 'border-1 border-red-500 ring-1 ring-red-500'
+                : 'border border-gray-200 focus:ring-2 focus:ring-blue-100 focus:border-blue-500'
+            "
+            (input)="clearFieldError('vehicleName')"
+          />
+        </div>
+
+        <!-- Transport Cost -->
+        <div class="flex items-center gap-2">
+          <label class="w-28 text-sm font-semibold text-slate-700 shrink-0 whitespace-nowrap"
+            >Transport Cost</label
+          >
+          <input
+            type="text"
+            inputmode="decimal"
+            formControlName="transportAmount"
+            (focus)="onTransportCostFocus($event)"
+            (blur)="onTransportCostBlur()"
+            (input)="onTransportCostInput($event)"
+            (keydown)="blockNonNumeric($event)"
+            class="flex-1 min-w-0 px-2 h-7 border border-gray-200 rounded text-right focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none text-xs bg-white"
+            placeholder="0.00"
+          />
+        </div>
+
+        <!-- Total Cost -->
+        <div class="flex items-center gap-2">
+          <label class="w-24 text-sm font-semibold text-slate-700 shrink-0 whitespace-nowrap"
+            >Total Cost</label
+          >
+          <div
+            class="flex-1 min-w-0 px-2 h-7 border border-gray-200 rounded focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none text-xs bg-white flex items-center justify-end"
+          >
+            <span class="text-slate-700 font-semibold text-sm tracking-wide">
+              {{ transferForm.get('totalAmount')?.value || 0 | currency: ' ' : '' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Section: Remarks & Prepared By -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div class="md:col-span-2">
+        <app-form-input
+          label="Remarks"
+          type="textarea"
+          [titleCase]="true"
+          formControlName="remarks"
+          placeholder="Remarks"
+          [rows]="3"
+        ></app-form-input>
+      </div>
+      <div class="md:col-span-1 md:col-start-4">
+        <app-form-input
+          label="Prepared By"
+          type="text"
+          formControlName="preparedBy"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div>
+
+  </form>
+</app-smart-container>
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

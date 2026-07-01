@@ -1,0 +1,348 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container
+  [config]="containerConfig"
+  [form]="labourForm"
+  [isEditMode]="isEditMode"
+  (onSave)="onSave()"
+  (onClear)="onClearClick()"
+  (onCancel)="onCancel()"
+>
+  <form [formGroup]="labourForm" class="max-w-7xl mx-auto">
+
+    <!-- Row 1: Labour No | Labour Name | Labour Head Name | Father Name -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-3">
+      <app-form-input
+        label="Labour No"
+        type="text"
+        formControlName="labourNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Labour Name"
+        type="text"
+        formControlName="labourName"
+        placeholder="Enter labour name"
+        [required]="true"
+        [titleCase]="true"
+        [showRequired]="fieldValidationErrors['labourName']"
+        [validation]="!!validationErrors['labourName']"
+        [validationError]="validationErrors['labourName']"
+        (valueChange)="clearFieldError('labourName')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Labour Head Name"
+        type="dropdown"
+        formControlName="subContractorId"
+        [required]="true"
+        [options]="subContractorOptions"
+        [searchable]="true"
+        [showRequired]="fieldValidationErrors['subContractorId']"
+        [validation]="!!validationErrors['subContractorId']"
+        [validationError]="validationErrors['subContractorId']"
+        (valueChange)="clearFieldError('subContractorId')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Father Name"
+        type="text"
+        formControlName="fatherName"
+        placeholder="Enter father name"
+        [required]="true"
+        [titleCase]="true"
+        [showRequired]="fieldValidationErrors['fatherName']"
+        [validation]="!!validationErrors['fatherName']"
+        [validationError]="validationErrors['fatherName']"
+        (valueChange)="clearFieldError('fatherName')"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 2: Age | Date | Labour Category | Basic Wages/Day -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-3">
+      <app-form-input
+        label="Age"
+        type="text"
+        formControlName="age"
+        placeholder="0"
+        [required]="true"
+        [numericOnly]="true"
+        [maxlength]="3"
+        [showRequired]="fieldValidationErrors['age']"
+        [validation]="!!validationErrors['age']"
+        [validationError]="validationErrors['age']"
+        (valueChange)="clearFieldError('age')"
+        (focusEvent)="onAgeFocus()"
+        (blurEvent)="onAgeBlur()"
+      ></app-form-input>
+
+      <app-form-input
+        label="Date"
+        type="date"
+        formControlName="labourDate"
+        [required]="true"
+        [showRequired]="fieldValidationErrors['labourDate']"
+        [validation]="!!validationErrors['labourDate']"
+        [validationError]="validationErrors['labourDate']"
+        (valueChange)="clearFieldError('labourDate')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Labour Category"
+        type="dropdown"
+        formControlName="categoryId"
+        [required]="true"
+        [options]="labourCategoryOptions"
+        [searchable]="true"
+        [showRequired]="fieldValidationErrors['categoryId']"
+        [validation]="!!validationErrors['categoryId']"
+        [validationError]="validationErrors['categoryId']"
+        (valueChange)="clearFieldError('categoryId')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Basic Wages/Day"
+        type="text"
+        formControlName="wages"
+        placeholder="0.00"
+        [required]="true"
+        [numericOnly]="true"
+        [indiaCurrencyFormat]="true"
+        [showRequired]="fieldValidationErrors['wages']" 
+        [validation]="!!validationErrors['wages']"
+        [validationError]="validationErrors['wages']"
+        (valueChange)="clearFieldError('wages')"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 3: Gender | Martial Status | Status | City -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-3">
+      <app-form-input
+        label="Gender"
+        type="dropdown"
+        formControlName="gender"
+        [required]="true"
+        [options]="genderOptions"
+        [searchable]="false"
+        [hideSelectOption]="true"
+        [showRequired]="fieldValidationErrors['gender']"
+        [validation]="!!validationErrors['gender']"
+        [validationError]="validationErrors['gender']"
+        (valueChange)="clearFieldError('gender')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Martial Status"
+        type="dropdown"
+        formControlName="maritalStatus"
+        [required]="true"
+        [options]="maritalStatusOptions"
+        [searchable]="false"
+        [hideSelectOption]="true"
+        [showRequired]="fieldValidationErrors['maritalStatus']"
+        [validation]="!!validationErrors['maritalStatus']"
+        [validationError]="validationErrors['maritalStatus']"
+        (valueChange)="clearFieldError('maritalStatus')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Status"
+        type="dropdown"
+        formControlName="labourStatus"
+        [required]="true"
+        [options]="statusOptions"
+        [searchable]="false"
+        [hideSelectOption]="true"
+        [showRequired]="fieldValidationErrors['labourStatus']"
+        [validation]="!!validationErrors['labourStatus']"
+        [validationError]="validationErrors['labourStatus']"
+        (valueChange)="clearFieldError('labourStatus')"
+      ></app-form-input>
+
+      <app-form-input
+        label="City"
+        type="dropdown"
+        formControlName="cityId"
+        [required]="true"
+        [options]="cityOptions"
+        [searchable]="true"
+        [showRequired]="fieldValidationErrors['cityId']"
+        [validation]="!!validationErrors['cityId']"
+        [validationError]="validationErrors['cityId']"
+        (valueChange)="clearFieldError('cityId')"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 4: Communication Address (span 2) | Permanent Address (span 2) -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-3">
+      <div class="md:col-span-2">
+        <app-form-input
+          label="Communication Address"
+          type="textarea"
+          formControlName="communicationAddress"
+          placeholder="Enter communication address"
+          [rows]="2"
+          [required]="true"
+          [titleCase]="true"
+          [showRequired]="fieldValidationErrors['communicationAddress']"
+          [validation]="!!validationErrors['communicationAddress']"
+          [validationError]="validationErrors['communicationAddress']"
+          (valueChange)="clearFieldError('communicationAddress')"
+        ></app-form-input>
+      </div>
+
+      <div class="md:col-span-2">
+        <app-form-input
+          label="Permanent Address"
+          type="textarea"
+          formControlName="permanentAddress"
+          placeholder="Enter permanent address"
+          [rows]="2"
+          [required]="true"
+          [titleCase]="true"
+          [showRequired]="fieldValidationErrors['permanentAddress']"
+          [validation]="!!validationErrors['permanentAddress']"
+          [validationError]="validationErrors['permanentAddress']"
+          (valueChange)="clearFieldError('permanentAddress')"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- Rows 5 & 6: Additional Details Section -->
+    <div class="rounded-lg border border-gray-200 bg-blue-50/40 p-4 sm:p-5">
+      <div class="mb-4 pl-3 border-l-4 border-blue-600">
+        <span class="text-[15px] font-bold text-gray-800 uppercase tracking-wide flex items-center gap-2">
+          <i class="fa-solid fa-circle-info text-blue-600 text-[14px]"></i>
+          Additional Details
+        </span>
+      </div>
+
+      <!-- Row 5: Op. Balance | Type | Phone No | Aadhaar No -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-4">
+        <app-form-input
+          label="Op. Balance"
+          type="text"
+          formControlName="openingBalance"
+          placeholder="0.00"
+          [required]="true"
+          [indiaCurrencyFormat]="true"
+          [numericOnly]="true"
+          [showRequired]="fieldValidationErrors['openingBalance']"
+          [validation]="!!validationErrors['openingBalance']"
+          [validationError]="validationErrors['openingBalance']"
+          (valueChange)="clearFieldError('openingBalance')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Type"
+          type="dropdown"
+          formControlName="balanceType"
+          [required]="true"
+          [options]="balanceTypeOptions"
+          [searchable]="false"
+          [hideSelectOption]="true"
+          [showRequired]="fieldValidationErrors['balanceType']"
+          [validation]="!!validationErrors['balanceType']"
+          [validationError]="validationErrors['balanceType']"
+          (valueChange)="clearFieldError('balanceType')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Phone No"
+          type="text"
+          formControlName="contactNo"
+          placeholder="Enter phone number"
+          [required]="true"
+          [phoneOnly]="true"
+          [showRequired]="fieldValidationErrors['contactNo']"
+          [validation]="!!validationErrors['contactNo']"
+          [validationError]="validationErrors['contactNo']"
+          (valueChange)="clearFieldError('contactNo')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Aadhaar No"
+          labelHelper="(1234 5678 9123)"
+          formControlName="aadharNo"
+          [required]="true"
+          [maxlength]="14"
+          placeholder="Enter Aadhaar number"
+          [showRequired]="fieldValidationErrors['aadharNo']"
+          [validation]="!!validationErrors['aadharNo']"
+          [validationError]="validationErrors['aadharNo']"
+          (valueChange)="onAadhaarChange($event)"
+        ></app-form-input>
+      </div>
+
+      <!-- Row 6: UAN No | Blood Group | Medical History | Remarks -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <app-form-input
+          label="UAN No"
+          type="text"
+          formControlName="uanNo"
+          placeholder="Enter UAN number"
+          [required]="true"
+          [showRequired]="fieldValidationErrors['uanNo']"
+          [validation]="!!validationErrors['uanNo']"
+          [validationError]="validationErrors['uanNo']"
+          (valueChange)="clearFieldError('uanNo')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Blood Group"
+          type="text"
+          formControlName="bloodGroup"
+          placeholder="e.g. A+"
+          [required]="true"
+          [uppercase]="true"
+          [maxlength]="5"
+          [showRequired]="fieldValidationErrors['bloodGroup']"
+          [validation]="!!validationErrors['bloodGroup']"
+          [validationError]="validationErrors['bloodGroup']"
+          (valueChange)="clearFieldError('bloodGroup')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Medical History"
+          type="textarea"
+          formControlName="medicalHistory"
+          placeholder="Enter medical history"
+          [rows]="2"
+          [required]="true"
+          [showRequired]="fieldValidationErrors['medicalHistory']"
+          [validation]="!!validationErrors['medicalHistory']"
+          [validationError]="validationErrors['medicalHistory']"
+          (valueChange)="clearFieldError('medicalHistory')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Remarks"
+          type="textarea"
+          formControlName="remarks"
+          placeholder="Enter remarks"
+          [rows]="2"
+          [required]="true"
+          [showRequired]="fieldValidationErrors['remarks']"
+          [validation]="!!validationErrors['remarks']"
+          [validationError]="validationErrors['remarks']"
+          (valueChange)="clearFieldError('remarks')"
+        ></app-form-input>
+      </div>
+    </div>
+
+  </form>
+</app-smart-container>
+
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

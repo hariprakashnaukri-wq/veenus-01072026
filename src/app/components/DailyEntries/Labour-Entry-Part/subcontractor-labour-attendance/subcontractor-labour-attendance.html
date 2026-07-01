@@ -1,0 +1,401 @@
+<!-- Subcontractor Labour Attendance -->
+<app-smart-container
+  [config]="containerConfig"
+  [form]="form"
+  [isEditMode]="isEditMode"
+  (onSave)="isEditMode ? onUpdate() : onSave()"
+  (onClear)="onClearClick()"
+  (onCancel)="onCancel()"
+>
+  <form [formGroup]="form">
+
+    <!-- ── Row 1: Entry No · Project · SubContractor · Entry Date ───── -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+
+      <app-form-input
+        label="Entry No"
+        type="text"
+        formControlName="entryNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Name"
+        type="dropdown"
+        formControlName="projectId"
+        placeholder="--Select--"
+        [options]="projectOptions"
+        [required]="true"
+        [searchable]="true"
+        [showRequired]="fieldErrors['projectId']"
+        [validation]="!!validationErrors['projectId']"
+        [validationError]="validationErrors['projectId']"
+        (valueChange)="clearFieldError('projectId')"
+      ></app-form-input>
+
+      <app-form-input
+        label="SubContractor Name"
+        type="dropdown"
+        formControlName="subContractorId"
+        placeholder="--Select--"
+        [options]="subContractorOptions"
+        [required]="true"
+        [searchable]="true"
+        [showRequired]="fieldErrors['subContractorId']"
+        [validation]="!!validationErrors['subContractorId']"
+        [validationError]="validationErrors['subContractorId']"
+        (valueChange)="clearFieldError('subContractorId')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Entry Date"
+        type="date"
+        formControlName="entryDate"
+        [required]="true"
+        [max]="today()"
+        [showRequired]="fieldErrors['entryDate']"
+        [validation]="!!validationErrors['entryDate']"
+        [validationError]="validationErrors['entryDate']"
+        (valueChange)="clearFieldError('entryDate')"
+      ></app-form-input>
+
+    </div>
+
+    <!-- ── Row 2: Site + Type (left) │ Labour List compact (right) ─── -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 mb-6 items-start">
+
+      <!-- Left: Site Name + Type -->
+      <div class="grid grid-cols-2 gap-3">
+
+        <app-form-input
+          label="Site Name"
+          type="dropdown"
+          formControlName="siteId"
+          placeholder="--Select--"
+          [options]="siteOptions"
+          [required]="true"
+          [searchable]="true"
+          [showRequired]="fieldErrors['siteId']"
+          [validation]="!!validationErrors['siteId']"
+          [validationError]="validationErrors['siteId']"
+          (valueChange)="clearFieldError('siteId')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Type"
+          type="dropdown"
+          formControlName="workType"
+          placeholder="--Select--"
+          [options]="typeOptions"
+          [required]="true"
+          [searchable]="false"
+          [showRequired]="fieldErrors['workType']"
+          [validation]="!!validationErrors['workType']"
+          [validationError]="validationErrors['workType']"
+          (valueChange)="clearFieldError('workType')"
+        ></app-form-input>
+
+      </div>
+
+      <!-- Right: Labour List (compact, fills the empty space) -->
+      <div *ngIf="showLabourTable || labourLoading" class="rounded-lg border border-gray-200 overflow-hidden">
+
+
+
+        <!-- Loading -->
+        <div *ngIf="labourLoading" class="flex items-center justify-center py-5 gap-2">
+          <svg class="animate-spin h-4 w-4 text-blue-500" viewBox="0 0 24 24" fill="none">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+          </svg>
+          <span class="text-xs text-gray-500">Loading...</span>
+        </div>
+
+        <!-- Search -->
+        <div *ngIf="!labourLoading && labourList.length > 0" class="px-2 py-1.5 border-b border-gray-100 bg-white flex justify-end">
+          <div class="relative w-44">
+            <svg class="absolute left-2 top-1/2 -translate-y-1/2 w-3 h-3 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+            </svg>
+            <input
+              type="text"
+              [(ngModel)]="labourSearchText"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Search..."
+              class="w-full pl-6 pr-5 py-1 border border-gray-200 rounded text-xs focus:outline-none focus:ring-1 focus:ring-blue-400"
+            />
+            <button
+              *ngIf="labourSearchText"
+              type="button"
+              (click)="labourSearchText = ''"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+            >
+              <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Compact scrollable table -->
+        <div *ngIf="!labourLoading" class="overflow-y-auto max-h-40">
+          <table *ngIf="labourList.length > 0" class="w-full border-collapse text-xs!">
+            <thead class="bg-blue-600 text-white sticky top-0">
+              <tr>
+                <th class="px-2 py-1.5 text-left font-semibold border-r border-blue-500 w-8">#</th>
+                <th class="px-2 py-1.5 text-left font-semibold border-r border-blue-500">Labour Name</th>
+                <th class="px-2 py-1.5 text-left font-semibold border-r border-blue-500">Category</th>
+                <th class="px-2 py-1.5 text-right font-semibold">Wages</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let labour of filteredLabourList; let i = index; trackBy: trackByLabourPickerId"
+                class="hover:bg-blue-50 border-b border-gray-100 transition-colors"
+              >
+                <td class="px-2 py-1 text-gray-500 border-r border-gray-100">{{ i + 1 }}</td>
+                <td class="px-2 py-1 border-r border-gray-100">
+                  <button
+                    type="button"
+                    (click)="addLabourToTable(labour)"
+                    class="text-blue-600 hover:text-blue-800 font-medium hover:underline text-left cursor-pointer"
+                    [title]="'Add ' + labour.LabourName"
+                  >{{ labour.LabourName }}</button>
+                </td>
+                <td class="px-2 py-1 text-gray-600 border-r border-gray-100">{{ labour.CategoryName }}</td>
+                <td class="px-2 py-1 text-gray-700 text-right">{{ labour.Wages | number:'1.2-2' }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- No results from search -->
+          <div *ngIf="labourList.length > 0 && filteredLabourList.length === 0" class="py-5 text-center text-gray-400 text-xs">
+            No results for "{{ labourSearchText }}"
+          </div>
+
+          <!-- Empty (no labour loaded) -->
+          <div *ngIf="labourList.length === 0" class="py-6 text-center text-gray-400 text-xs">
+            No labour records found.
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- ── Attendance Table ───────────────────────────────────────────── -->
+    <div class="mb-6">
+
+
+      <div class="border border-gray-200 rounded-b-lg overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead class="bg-blue-600 text-white">
+            <tr class="divide-x divide-blue-500">
+              <th class="px-3 py-2 text-center text-xs! font-semibold whitespace-nowrap w-12">S.No</th>
+              <th class="px-3 py-2 text-left text-xs! font-semibold whitespace-nowrap min-w-[160px]">Labour Name</th>
+              <th class="px-3 py-2 text-left text-xs! font-semibold whitespace-nowrap min-w-[130px]">Status</th>
+              <th class="px-3 py-2 text-right text-xs! font-semibold whitespace-nowrap min-w-[100px]">Wages</th>
+              <th class="px-3 py-2 text-right text-xs! font-semibold whitespace-nowrap min-w-[90px]">OT (Hrs)</th>
+              <th class="px-3 py-2 text-left text-xs! font-semibold whitespace-nowrap min-w-[160px]">Remarks</th>
+              <th class="px-3 py-2 text-center text-xs! font-semibold whitespace-nowrap w-16">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <!-- Data Rows -->
+            <tr
+              *ngFor="let row of attendanceRows; let i = index; trackBy: trackByLabourId"
+              class="hover:bg-gray-50 bg-white divide-x divide-gray-200"
+            >
+              <!-- S.No -->
+              <td class="px-3 py-2 text-xs! text-gray-600 text-center">
+                {{ row.sno }}
+              </td>
+
+              <!-- Labour Name (read-only) -->
+              <td class="px-3 py-2 text-xs! text-gray-800 font-medium">
+                {{ row.labourName }}
+                <span class="block text-gray-400 text-xs! font-normal">{{ row.categoryName }}</span>
+              </td>
+
+              <!-- Status (inline dropdown) -->
+              <td class="px-2 py-1.5">
+                <select
+                  [(ngModel)]="row.status"
+                  [ngModelOptions]="{ standalone: true }"
+                  [disabled]="isViewMode"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs! focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 bg-white"
+                >
+                  <option *ngFor="let s of statusOptions" [value]="s.value">{{ s.label }}</option>
+                </select>
+              </td>
+
+              <!-- Wages (editable) -->
+              <td class="px-2 py-1.5">
+                <input
+                  type="number"
+                  [(ngModel)]="row.wages"
+                  [ngModelOptions]="{ standalone: true }"
+                  [disabled]="isViewMode"
+                  min="0"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs! text-right focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                  placeholder="0.00"
+                />
+              </td>
+
+              <!-- OT Hrs (editable) -->
+              <td class="px-2 py-1.5">
+                <input
+                  type="number"
+                  [(ngModel)]="row.otHrs"
+                  [ngModelOptions]="{ standalone: true }"
+                  [disabled]="isViewMode"
+                  min="0"
+                  step="0.5"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs! text-right focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                  placeholder="0"
+                />
+              </td>
+
+              <!-- Remarks (editable) -->
+              <td class="px-2 py-1.5">
+                <input
+                  type="text"
+                  [(ngModel)]="row.remarks"
+                  [ngModelOptions]="{ standalone: true }"
+                  [disabled]="isViewMode"
+                  class="w-full px-2 py-1 border border-gray-300 rounded text-xs! focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
+                  placeholder="Remarks..."
+                />
+              </td>
+
+              <!-- Delete -->
+              <td class="px-2 py-2 text-center">
+                <button
+                  type="button"
+                  [disabled]="isViewMode || attendanceRows.length === 1"
+                  (click)="deleteRow(i)"
+                  class="p-1.5 text-red-500 hover:bg-red-50 rounded transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  [title]="attendanceRows.length === 1 ? 'At least one row is required' : 'Remove row'"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-8 0h8"/>
+                    <path d="M5 6h14l-1.5 14.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 6z"/>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Empty State -->
+            <tr *ngIf="attendanceRows.length === 0">
+              <td colspan="7" class="px-4 py-10 text-center border-0">
+                <div class="flex flex-col items-center gap-2 text-gray-400">
+                  <svg class="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <p class="text-sm">No labour added yet</p>
+                  <p class="text-xs">Select a SubContractor and click a Labour Name above to add</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Footer Fields ──────────────────────────────────────────────── -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <!-- Narration -->
+      <div class="flex flex-col gap-1">
+        <label class="text-sm font-semibold text-gray-600">Narration</label>
+        <textarea
+          formControlName="narration"
+          rows="3"
+          class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100 resize-none"
+          placeholder="Enter narration..."
+          (input)="onNarrationInput($event)"
+        ></textarea>
+      </div>
+      
+      <!-- Prepared By -->
+      <div class="flex justify-end items-start">
+        <div class="w-64">
+          <app-form-input
+            label="Prepared By"
+            type="text"
+            formControlName="preparedBy"
+            [readonly]="true"
+          ></app-form-input>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Action bar (view / approval / revert mode) ───────────────── -->
+    <div *ngIf="isViewMode || isApprovalMode || isRevertMode"
+         class="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
+
+      <!-- Back -->
+      <button
+        type="button"
+        (click)="onCancel()"
+        style="border-radius: 25px !important"
+        class="px-5 py-2 text-sm font-medium border border-gray-300 text-gray-600 hover:bg-gray-50 transition-colors flex items-center gap-2"
+      >
+        <i class="fa-solid fa-arrow-left text-sm"></i>
+        Back
+      </button>
+
+      <!-- Revert (revert mode only) -->
+      <button
+        *ngIf="isRevertMode"
+        type="button"
+        (click)="onRevert()"
+        [disabled]="isReverting"
+        style="border-radius: 25px !important"
+        class="px-5 py-2 text-sm font-semibold text-white bg-orange-500 hover:bg-orange-600 transition-colors flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        <svg *ngIf="isReverting" class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+        </svg>
+        <i *ngIf="!isReverting" class="fa-solid fa-rotate-left text-sm"></i>
+        {{ isReverting ? 'Reverting...' : 'Revert' }}
+      </button>
+
+      <!-- Approve (approval mode only) -->
+      <button
+        *ngIf="isApprovalMode"
+        type="button"
+        (click)="onApprove()"
+        [disabled]="isApproving"
+        style="border-radius: 25px !important"
+        class="px-5 py-2 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 transition-colors flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        <svg *ngIf="isApproving" class="animate-spin h-4 w-4" viewBox="0 0 24 24" fill="none">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+        </svg>
+        <i *ngIf="!isApproving" class="fa-solid fa-check text-sm"></i>
+        {{ isApproving ? 'Approving...' : 'Approve' }}
+      </button>
+
+    </div>
+
+  </form>
+</app-smart-container>
+
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  (close)="onAlertClose()"
+></app-alert-modal>
+
+<!-- Clear Confirm Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data?"
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

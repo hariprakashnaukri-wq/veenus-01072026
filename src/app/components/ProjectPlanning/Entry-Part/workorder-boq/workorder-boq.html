@@ -1,0 +1,987 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<div
+  *ngIf="showModal"
+  class="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50 p-4"
+  (click)="closeModal()"
+>
+  <div
+    class="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[85vh] flex flex-col"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Modal Header with Add + Cancel buttons -->
+    <div
+      class="flex items-center justify-between px-5 py-3 border-b border-gray-200 bg-blue-600 rounded-t-lg"
+    >
+      <h5 class="text-white font-semibold text-sm">Select BOQ Items</h5>
+    </div>
+
+    <!-- Search -->
+    <div
+      class="flex flex-row items-center justify-between gap-3 px-5 py-3 border-b border-gray-200"
+    >
+      <input
+        type="text"
+        [(ngModel)]="modalSearchText"
+        placeholder="Search by Item Description or BOQ Code..."
+        class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-gray-400"
+      />
+
+      <div class="flex items-center gap-2 w-1/3">
+        <button
+          type="button"
+          [disabled]="modalSelectedCount === 0"
+          (click)="onModalAdd()"
+          class="px-3 py-1.5 bg-blue-600 text-white text-sm font-semibold rounded hover:bg-blue-50 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1"
+        >
+          <i class="fa-solid fa-plus text-xs"></i>
+          ADD&#160;({{ modalSelectedCount }})
+        </button>
+
+        <button
+          type="button"
+          (click)="closeModal()"
+          class="px-3 py-1.5 text-sm font-medium rounded bg-red-500 text-white transition flex items-center gap-1"
+        >
+          <i class="fa-solid fa-xmark text-xs"></i> Cancel
+        </button>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="modalLoading" class="flex-1 flex items-center justify-center py-12">
+      <div class="text-center">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"
+        ></div>
+        <p class="mt-3 text-sm text-gray-500">Loading BOQ items...</p>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div *ngIf="!modalLoading" class="flex-1 overflow-auto px-5 py-2">
+      <table class="w-full border-collapse border border-gray-300 text-xs">
+        <thead class="bg-blue-600 text-white sticky top-0 z-10">
+          <tr>
+            <th class="px-3 py-2 border text-left w-24">BOQ Code</th>
+            <th class="px-3 py-2 border text-left min-w-52">Item Description</th>
+            <th class="px-3 py-2 border text-center w-20">Unit</th>
+            <th class="px-3 py-2 border text-right w-24">Lab Rate</th>
+            <th class="px-3 py-2 border text-right w-24">Balance Qty</th>
+            <th class="px-2 py-2 border text-center w-10">
+              <input
+                type="checkbox"
+                [checked]="allModalSelected"
+                (change)="toggleAllModal($any($event.target).checked)"
+                class="w-4 h-4 accent-white cursor-pointer"
+              />
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <ng-container *ngFor="let item of modalFilteredItems">
+            <!-- L2 row — always a parent, never selectable, never has checkbox -->
+            <tr *ngIf="item.level === 2" class="bg-blue-50 hover:bg-blue-100">
+              <td class="px-3 py-2 border text-blue-800 font-semibold">{{ item.boqCode }}</td>
+              <td class="px-3 py-2 border text-blue-800 font-semibold">
+                {{ item.itemDescription }}
+              </td>
+              <td class="px-3 py-2 border text-center text-blue-700">{{ item.unit }}</td>
+              <td class="px-3 py-2 border text-right text-blue-700">
+                {{ formatIndian(item.labRate) }}
+              </td>
+              <td class="px-3 py-2 border text-right text-blue-700">
+                {{ item.balanceQty.toFixed(2) }}
+              </td>
+              <td class="px-2 py-2 border text-center"></td>
+            </tr>
+
+            <!-- L3 row — selectable, disabled+checked if already added -->
+            <tr
+              *ngIf="item.level === 3"
+              class="hover:bg-gray-50 cursor-pointer"
+              [class.bg-blue-50]="item.selected"
+              [class.opacity-60]="item.alreadyAdded"
+              (click)="
+                !item.alreadyAdded && (item.selected = !item.selected); $event.stopPropagation()
+              "
+            >
+              <td class="px-3 py-2 border text-gray-600 pl-6">
+                <span class="text-gray-400 mr-1">↳</span>{{ item.boqCode }}
+              </td>
+              <td class="px-3 py-2 border text-gray-700 pl-6">{{ item.itemDescription }}</td>
+              <td class="px-3 py-2 border text-center text-gray-600">{{ item.unit }}</td>
+              <td class="px-3 py-2 border text-right text-gray-700">
+                {{ formatIndian(item.labRate) }}
+              </td>
+              <td class="px-3 py-2 border text-right text-gray-700">
+                {{ item.balanceQty.toFixed(2) }}
+              </td>
+              <td class="px-2 py-2 border text-center">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="item.selected"
+                  [disabled]="!!item.alreadyAdded"
+                  class="w-4 h-4 accent-blue-600 cursor-pointer disabled:cursor-not-allowed"
+                  (click)="$event.stopPropagation()"
+                />
+              </td>
+            </tr>
+          </ng-container>
+
+          <tr *ngIf="modalFilteredItems.length === 0">
+            <td colspan="6" class="px-4 py-8 text-center text-gray-500 text-sm">
+              No items found{{ modalSearchText ? ' for "' + modalSearchText + '"' : '' }}.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <!-- No footer -->
+  </div>
+</div>
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<!-- MAIN FORM                                                                 -->
+<!-- ══════════════════════════════════════════════════════════════════════════ -->
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="workOrderForm">
+    <!-- ── Tabs ──────────────────────────────────────────────────────────── -->
+    <div class="border-b border-gray-200 overflow-x-auto overflow-y-hidden mb-6">
+      <nav class="flex -mb-px w-full">
+        <button
+          type="button"
+          (click)="activeTab = 0"
+          class="flex-1 text-center py-3 border-b-2"
+          [ngClass]="
+            activeTab === 0
+              ? 'border-blue-600 text-blue-600 font-semibold'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+          "
+        >
+          <i class="fa-solid fa-file-invoice mr-1"></i> BOQ Details
+        </button>
+        <button
+          type="button"
+          (click)="activeTab = 1"
+          class="flex-1 text-center py-3 border-b-2"
+          [ngClass]="
+            activeTab === 1
+              ? 'border-blue-600 text-blue-600 font-semibold'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+          "
+        >
+          <i class="fa-solid fa-calculator mr-1"></i> Deductions &amp; Summary
+        </button>
+      </nav>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 0 — BOQ Details                                                 -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div *ngIf="activeTab === 0">
+      <!-- ── Header Fields (always visible) ────────────────────────────────── -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+        <app-form-input
+          label="Work Order No"
+          type="text"
+          formControlName="workOrderNo"
+          [readonly]="true"
+        ></app-form-input>
+
+        <app-form-input
+          label="Work Order Date"
+          type="date"
+          formControlName="workOrderDate"
+          [required]="true"
+          [max]="maxDate"
+          [disabled]="isViewMode && !isVerifyMode && !isApproveMode"
+        ></app-form-input>
+
+        <app-form-input
+          label="Project Name"
+          type="dropdown"
+          formControlName="projectName"
+          placeholder="--Select--"
+          [required]="true"
+          [options]="projectOptions"
+          [searchable]="true"
+          [disabled]="isViewMode || isEditMode"
+          [showRequired]="fieldValidationErrors['projectName']"
+          [validation]="!!validationErrors['projectName']"
+          [validationError]="validationErrors['projectName']"
+          (valueChange)="onProjectChange($event); clearFieldError('projectName')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Site Name"
+          type="dropdown"
+          formControlName="siteName"
+          placeholder="--Select--"
+          [required]="true"
+          [options]="siteOptions"
+          [searchable]="true"
+          [disabled]="isViewMode || isEditMode || !workOrderForm.get('projectName')?.value"
+          [showRequired]="fieldValidationErrors['siteName']"
+          [validation]="!!validationErrors['siteName']"
+          [validationError]="validationErrors['siteName']"
+          (valueChange)="onSiteChange($event); clearFieldError('siteName')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Sub-Contractor Name"
+          type="dropdown"
+          formControlName="subContractorName"
+          placeholder="--Select--"
+          [required]="true"
+          [options]="subContractorOptions"
+          [searchable]="true"
+          [disabled]="isViewMode || isEditMode || !workOrderForm.get('siteName')?.value"
+          [showRequired]="fieldValidationErrors['subContractorName']"
+          [validation]="!!validationErrors['subContractorName']"
+          [validationError]="validationErrors['subContractorName']"
+          (valueChange)="onSubcontractorChange(); clearFieldError('subContractorName')"
+        ></app-form-input>
+
+        <app-form-input
+          label="Status"
+          type="dropdown"
+          formControlName="status"
+          placeholder="--Select--"
+          [required]="true"
+          [options]="statusOptions"
+          [disabled]="isViewMode && !isVerifyMode && !isApproveMode"
+          [showRequired]="fieldValidationErrors['status']"
+          [validation]="!!validationErrors['status']"
+          [validationError]="validationErrors['status']"
+          (valueChange)="clearFieldError('status')"
+        ></app-form-input>
+
+        <!-- Head Name + Show Button -->
+        <div class="flex col-span-2 items-end gap-3 mb-6" *ngIf="!isViewMode">
+          <div class="w-64">
+            <app-form-input
+              label="Head Name"
+              type="dropdown"
+              formControlName="headName"
+              placeholder="--Select--"
+              [options]="headNameOptions"
+              [searchable]="true"
+              [disabled]="!workOrderForm.get('subContractorName')?.value"
+              (valueChange)="onHeadNameChange($event)"
+            ></app-form-input>
+          </div>
+          <button
+            type="button"
+            [disabled]="!workOrderForm.get('headName')?.value"
+            (click)="onShowModal()"
+            class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold border-full hover:bg-blue-700 transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-2 mb-0.5"
+          >
+            <i class="fa-solid fa-magnifying-glass"></i> Show
+          </button>
+        </div>
+      </div>
+
+      <!-- BOQ Table -->
+      <div class="mb-4 overflow-x-auto">
+        <table class="w-full border-collapse border border-gray-300 text-xs">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              <th class="px-2 py-2 border text-center w-10">S.No</th>
+              <th class="px-3 py-2 border text-left w-24">BOQ Code</th>
+              <th class="px-3 py-2 border text-left min-w-48">Item Description</th>
+              <th class="px-2 py-2 border text-center w-16">Unit</th>
+              <th class="px-3 py-2 border text-right! w-24">BOQ Bal Qty</th>
+              <th class="px-3 py-2 border text-right! w-24">BOQ Lab Rate</th>
+              <th class="px-3 py-2 border text-right! w-24">Qty</th>
+              <th class="px-3 py-2 border text-right! w-24">Rate</th>
+              <th class="px-3 py-2 border text-right! w-28">Amount</th>
+              <th class="px-3 py-2 border text-left min-w-32">Remarks</th>
+              <th
+                *ngIf="!isViewMode || isVerifyMode || isApproveMode"
+                class="px-2 py-2 border text-center w-10"
+              >
+                <input
+                  type="checkbox"
+                  class="w-3.5 h-3.5 accent-white cursor-pointer"
+                  [checked]="allBoqSelected"
+                  (change)="toggleAllBoqRows($any($event.target).checked)"
+                />
+              </th>
+              <th
+                *ngIf="!isViewMode || isVerifyMode || isApproveMode"
+                class="px-2 py-2 border text-center w-14"
+              >
+                Del
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let row of boqRows; let i = index"
+              class="hover:bg-gray-50"
+              [class.bg-blue-50]="row.selected"
+            >
+              <td class="px-2 py-1.5 border text-center text-gray-700">{{ i + 1 }}</td>
+              <td class="px-3 py-1.5 border text-gray-700 font-medium">{{ row.boqCode }}</td>
+              <td class="px-3 py-1.5 border text-gray-700">{{ row.itemDescription }}</td>
+              <td class="px-2 py-1.5 border text-center text-gray-600">{{ row.unit }}</td>
+              <td class="px-3 py-1.5 border text-right text-gray-700">
+                {{ row.boqBalQty.toFixed(2) }}
+              </td>
+              <td class="px-3 py-1.5 border text-right text-gray-700">
+                {{ formatIndian(row.boqLabRate) }}
+              </td>
+
+              <!-- Qty -->
+              <td class="px-2 py-1 border">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  [attr.value]="row.qty === 0 ? '0.00' : row.qty.toFixed(2)"
+                  (focus)="onQtyFocus(row, $event)"
+                  (input)="onQtyChange(row, $event)"
+                  (blur)="onQtyBlur(row, $event)"
+                  (keydown)="blockNonNumeric($event)"
+                  placeholder="0.00"
+                  [disabled]="
+                    (isViewMode && !isVerifyMode && !isApproveMode) || tableInputsDisabled
+                  "
+                  [class.bg-gray-100]="
+                    (isViewMode && !isVerifyMode && !isApproveMode) || tableInputsDisabled
+                  "
+                  [class.border-red-500]="boqRowErrors.has(row.id) && row.qty <= 0"
+                  [class.ring-1]="boqRowErrors.has(row.id) && row.qty <= 0"
+                  [class.ring-red-500]="boqRowErrors.has(row.id) && row.qty <= 0"
+                  class="w-full px-1.5 py-1 text-right text-xs! border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-gray-400"
+                />
+              </td>
+
+              <!-- Rate -->
+              <td class="px-2 py-1 border">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  [attr.value]="row.rate === 0 ? '0.00' : row.rate.toFixed(2)"
+                  (focus)="onRateFocus(row, $event)"
+                  (input)="onRateChange(row, $event)"
+                  (blur)="onRateBlur(row, $event)"
+                  (keydown)="blockNonNumeric($event)"
+                  placeholder="0.00"
+                  [disabled]="
+                    (isViewMode && !isVerifyMode && !isApproveMode) || tableInputsDisabled
+                  "
+                  [class.bg-gray-100]="
+                    (isViewMode && !isVerifyMode && !isApproveMode) || tableInputsDisabled
+                  "
+                  [class.border-red-500]="boqRowErrors.has(row.id) && row.rate <= 0"
+                  [class.ring-1]="boqRowErrors.has(row.id) && row.rate <= 0"
+                  [class.ring-red-500]="boqRowErrors.has(row.id) && row.rate <= 0"
+                  class="w-full px-1.5 py-1 text-right text-xs! border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-gray-400"
+                />
+              </td>
+
+              <!-- Amount (auto) -->
+              <td class="px-3 py-1.5 border text-right font-semibold text-gray-700">
+                {{ formatIndian(row.amount) }}
+              </td>
+
+              <!-- Remarks -->
+              <td class="px-2 py-1 border">
+                <input
+                  type="text"
+                  [(ngModel)]="row.remarks"
+                  [ngModelOptions]="{ standalone: true }"
+                  placeholder="Remarks"
+                  [disabled]="
+                    (isViewMode && !isVerifyMode && !isApproveMode) || tableInputsDisabled
+                  "
+                  [class.bg-gray-100]="
+                    (isViewMode && !isVerifyMode && !isApproveMode) || tableInputsDisabled
+                  "
+                  class="w-full px-1.5 py-1 text-xs! border border-gray-300 rounded placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                />
+              </td>
+
+              <!-- Select -->
+              <td
+                *ngIf="!isViewMode || isVerifyMode || isApproveMode"
+                class="px-2 py-1.5 border text-center"
+              >
+                <input
+                  type="checkbox"
+                  [(ngModel)]="row.selected"
+                  [ngModelOptions]="{ standalone: true }"
+                  class="w-3.5 h-3.5 accent-blue-600 cursor-pointer"
+                />
+              </td>
+
+              <!-- Remove icon -->
+              <td
+                *ngIf="!isViewMode || isVerifyMode || isApproveMode"
+                class="px-2 py-1.5 border text-center"
+              >
+                <button
+                  type="button"
+                  (click)="removeRow(row.id)"
+                  class="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-50 transition"
+                  title="Remove row"
+                >
+                  <i class="fa-solid fa-trash text-xs"></i>
+                </button>
+              </td>
+            </tr>
+
+            <!-- Empty state -->
+            <tr *ngIf="boqRows.length === 0">
+              <td
+                [colSpan]="isViewMode && !isVerifyMode && !isApproveMode ? 10 : 12"
+                class="px-4 py-10 text-center text-gray-500 text-sm"
+              >
+                No BOQ items added yet. Select a Head Name and click <strong>Show</strong> to browse
+                and add items.
+              </td>
+            </tr>
+
+            <!-- Work Order Amt total row -->
+            <tr *ngIf="boqRows.length > 0" class="bg-blue-50 font-semibold text-xs">
+              <td
+                [colSpan]="isViewMode && !isVerifyMode && !isApproveMode ? 8 : 10"
+                class="px-3 py-2 text-right border text-blue-700"
+              >
+                Total Amt
+              </td>
+              <td class="px-3 py-2 text-right border text-blue-700">
+                {{ formatIndian(workOrderAmt) }}
+              </td>
+              <td
+                *ngIf="!isViewMode || isVerifyMode || isApproveMode"
+                colspan="2"
+                class="border bg-blue-50"
+              ></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <!-- ── End TAB 0 ──────────────────────────────────────────────────────── -->
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 1 — Deductions & Summary                                        -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div *ngIf="activeTab === 1" class="space-y-6">
+      <!-- Add/Less + Summary -->
+      <div class="flex flex-col lg:flex-row gap-6">
+        <!-- Add/Less Panel — NEVER disabled -->
+        <div class="w-full lg:w-2/5">
+          <div class="overflow-x-auto border border-gray-300 rounded-lg">
+            <table class="min-w-full border-collapse border border-gray-300 table-fixed">
+              <thead class="bg-blue-600 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left text-sm font-semibold border">DESCRIPTION</th>
+                  <th class="px-3 py-2 text-center text-sm font-semibold border w-16">+/−</th>
+                  <th class="px-3 py-2 text-center text-sm font-semibold border w-20">%</th>
+                  <th class="px-3 py-2 text-right text-sm font-semibold border w-28">AMOUNT</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of addLessItems">
+                  <td class="px-3 py-2 text-sm text-gray-700 border">{{ item.name }}</td>
+                  <td class="px-3 py-2 text-center border">
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-full font-semibold text-sm"
+                      [ngClass]="{
+                        'bg-green-100 text-green-700': item.type === '+',
+                        'bg-red-100 text-red-700': item.type === '-',
+                      }"
+                    >
+                      {{ item.type }}
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 border">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      [formControl]="getAddLessControl(item.controlName)"
+                      [value]="item.displayValue"
+                      (focus)="onAddLessFocus($event, item)"
+                      (input)="onAddLessInput($event, item)"
+                      (blur)="onAddLessBlur($event, item)"
+                      (keydown)="blockNonNumeric($event)"
+                      placeholder="0.00"
+                      class="w-full px-1.5 py-0.5 text-xs text-right border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-gray-400"
+                      autocomplete="off"
+                      [disabled]="isViewMode && !isVerifyMode && !isApproveMode"
+                      [class.bg-gray-100]="isViewMode && !isVerifyMode && !isApproveMode"
+                      [class.cursor-not-allowed]="isViewMode && !isVerifyMode && !isApproveMode"
+                    />
+                  </td>
+                  <td class="px-3 py-2 text-xs text-right border">
+                    {{ formatIndian(getAddLessAmt(item)) }}
+                  </td>
+                </tr>
+
+                <tr class="bg-gray-100 font-semibold">
+                  <td colspan="3" class="px-3 py-2 border text-right text-xs text-gray-600">
+                    Total Add/Less
+                  </td>
+                  <td class="px-3 py-2 text-xs text-right border text-gray-700">
+                    {{ formatIndian(addLessTotal) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!--updated one Summary Panel -->
+        <div class="w-full lg:w-3/5 bg-white flex flex-col gap-4 justify-center">
+          <!-- Terms & Remarks -->
+          <div class="grid grid-cols-1 md:grid-cols-1 gap-4">
+            <!-- Terms and Conditions -->
+            <div class="flex flex-col">
+              <div class="flex flex-row items-center justify-between">
+                <label class="text-sm font-semibold text-gray-600 mb-1">Terms and Conditions</label>
+
+                <button
+                  type="button"
+                  (click)="openTermsModal()"
+                  *ngIf="!isViewMode || isVerifyMode || isApproveMode"
+                  class="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm border-full mb-3"
+                >
+                  <i class="fa-solid fa-plus text-xs"></i>
+                  Add Terms
+                </button>
+              </div>
+
+              <div
+                class="overflow-x-auto rounded-lg border border-gray-200 bg-white"
+                [style.maxHeight]="selectedTerms.length > 6 ? '260px' : 'none'"
+                [style.overflowY]="selectedTerms.length > 6 ? 'auto' : 'visible'"
+              >
+                <table class="w-full border-collapse">
+                  <thead class="bg-blue-600 sticky top-0 z-10">
+                    <tr>
+                      <th
+                        class="px-3 py-2 text-xs font-semibold text-white border border-blue-500 text-left w-12"
+                      >
+                        S.No
+                      </th>
+                      <th
+                        class="px-3 py-2 text-xs font-semibold text-white border border-blue-500 text-left"
+                      >
+                        Terms &amp; Conditions
+                      </th>
+                      <th
+                        class="px-3 py-2 text-xs font-semibold text-white border border-blue-500 text-center w-16"
+                      >
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr
+                      *ngFor="let term of selectedTerms; let i = index"
+                      class="hover:bg-gray-50 transition-colors"
+                    >
+                      <td
+                        class="px-3 py-2 text-sm text-gray-700 text-center border border-gray-300"
+                      >
+                        {{ i + 1 }}
+                      </td>
+                      <td
+                        class="px-3 py-2 text-sm text-gray-700 break-words whitespace-normal border border-gray-300"
+                      >
+                        {{ term.termsAndCondition }}
+                      </td>
+                      <td class="px-3 py-2 text-center border border-gray-300">
+                        <button
+                          type="button"
+                          class="text-red-600 hover:text-red-800 p-1 rounded hover:bg-red-50 transition"
+                          (click)="removeSelectedTerm(i)"
+                          [disabled]="isViewMode && !isVerifyMode && !isApproveMode"
+                          [class.opacity-50]="isViewMode && !isVerifyMode && !isApproveMode"
+                          [class.pointer-events-none]="
+                            isViewMode && !isVerifyMode && !isApproveMode
+                          "
+                          title="Remove this term"
+                        >
+                          <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                      </td>
+                    </tr>
+                    <tr *ngIf="selectedTerms.length === 0">
+                      <td colspan="3" class="px-6 py-10 text-center text-gray-500">
+                        <div class="flex flex-col items-center gap-2">
+                          <i class="fa-solid fa-file-contract text-4xl text-gray-300"></i>
+                          <p class="text-sm">No terms &amp; conditions added yet</p>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600 mb-1">Remarks</label>
+              <textarea
+                rows="4"
+                formControlName="remarks"
+                placeholder="Enter any general remarks for this work order"
+                [class.bg-gray-100]="isViewMode && !isVerifyMode && !isApproveMode"
+                [class.cursor-not-allowed]="isViewMode && !isVerifyMode && !isApproveMode"
+                [class.resize-none]="isViewMode && !isVerifyMode && !isApproveMode"
+                class="w-full px-3 py-2 text-sm text-gray-700 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-4">
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600 mb-1">Work Order Amt</label>
+              <div class="px-2 py-2 text-sm text-right border border-gray-300 rounded bg-gray-100">
+                {{ formatIndian(workOrderAmt) }}
+              </div>
+            </div>
+
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600 mb-1">Round Off</label>
+              <input
+                type="text"
+                inputmode="decimal"
+                [attr.value]="roundOff === 0 ? '' : roundOff.toFixed(2)"
+                (focus)="onRoundOffFocus($event)"
+                (input)="onRoundOffInput($event)"
+                (blur)="onRoundOffBlur($event)"
+                (keydown)="blockNonNumeric($event, true)"
+                placeholder="0.00"
+                class="px-2 py-2 text-sm text-right border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-gray-400"
+                [class.bg-gray-100]="isViewMode && !isVerifyMode && !isApproveMode"
+                [disabled]="isViewMode && !isVerifyMode && !isApproveMode"
+              />
+            </div>
+
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600 mb-1">Net Amt</label>
+              <div class="px-2 py-2 text-sm text-right border border-gray-300 rounded bg-gray-100">
+                {{ formatIndian(netAmt) }}
+              </div>
+            </div>
+
+            <app-form-input
+              label="Prepared By"
+              type="text"
+              formControlName="preparedBy"
+              [readonly]="true"
+            ></app-form-input>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ── Bottom Navigation ──────────────────────────────────────────────── -->
+    <div class="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
+      <div class="flex items-center gap-3">
+        <button
+          *ngIf="isViewMode || isEditMode || isVerifyMode || isApproveMode"
+          type="button"
+          class="px-4 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+          (click)="onExit()"
+        >
+          <i
+            class="fa-solid"
+            [ngClass]="isViewMode && !isVerifyMode && !isApproveMode ? 'fa-times' : 'fa-arrow-left'"
+          ></i>
+          {{ isViewMode && !isVerifyMode && !isApproveMode ? 'Exit' : 'Back' }}
+        </button>
+
+        <button
+          *ngIf="!isViewMode && !isEditMode && !isVerifyMode && !isApproveMode"
+          type="button"
+          class="px-4 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+          (click)="onClearClick()"
+        >
+          <i class="fa-solid fa-eraser"></i> Clear
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          *ngIf="activeTab > 0"
+          type="button"
+          class="px-4 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+          (click)="activeTab = activeTab - 1"
+        >
+          <i class="fa-solid fa-arrow-left"></i> Previous
+        </button>
+
+        <button
+          *ngIf="activeTab < 1"
+          type="button"
+          class="px-4 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+          (click)="activeTab = activeTab + 1"
+        >
+          Next <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <!-- Save: Create mode -->
+        <button
+          *ngIf="activeTab === 1 && !isViewMode && !isEditMode && !isVerifyMode && !isApproveMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onSave()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Saving...' : 'Save' }}
+        </button>
+
+        <!-- Update: Edit mode -->
+        <button
+          *ngIf="activeTab === 1 && isEditMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onUpdate()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Updating...' : 'Update' }}
+        </button>
+
+        <!-- Verify Button: Verify mode -->
+        <button
+          *ngIf="activeTab === 1 && isVerifyMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onUpdate()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-check-circle"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Verifying...' : 'Verify' }}
+        </button>
+
+        <!-- Approve Button: Approve mode (optional) -->
+        <button
+          *ngIf="activeTab === 1 && isApproveMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onUpdate()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-circle-check"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Approving...' : 'Approve' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>
+
+<!-- Terms & Conditions Selection Modal -->
+<div
+  class="fixed inset-0 bg-black/20 flex items-center justify-center z-[9999] backdrop-blur-md"
+  *ngIf="showTermsModal"
+  (click)="closeTermsModal()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-xl w-[90%] max-w-4xl max-h-[85vh] flex flex-col relative"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header -->
+    <div class="bg-blue-600 text-white px-6 py-3 rounded-t-2xl flex items-center justify-between">
+      <h5 class="text-sm font-semibold flex items-center gap-2">
+        <i class="fa-solid fa-file-contract text-blue-300 text-xs"></i>
+        Select Terms &amp; Conditions
+      </h5>
+      <button
+        class="rounded-full px-1 text-white transition hover:bg-white/15 focus:outline-none"
+        (click)="closeTermsModal()"
+        type="button"
+      >
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- Search + action strip -->
+      <div
+        class="flex-shrink-0 px-4 pt-3 pb-2 bg-white border-b border-gray-100 flex flex-col sm:flex-row gap-2"
+      >
+        <div class="flex-1 relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg
+              class="w-4 h-4 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+          <input
+            type="text"
+            class="w-full pl-9 pr-3 py-1.5 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+            [(ngModel)]="termsSearchText"
+            (input)="onTermsSearch()"
+            placeholder="Search terms and conditions..."
+          />
+        </div>
+        <button
+          type="button"
+          class="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium border-full hover:bg-blue-700 transition flex items-center justify-center gap-1.5"
+          (click)="addSelectedTerms()"
+        >
+          <i class="fa-solid fa-plus text-xs"></i> Add Selected
+        </button>
+        <button
+          type="button"
+          class="px-3 py-1.5 bg-green-600 text-white text-sm font-medium border-full hover:bg-green-700 transition flex items-center justify-center gap-1.5"
+          (click)="openTermsManagementModal()"
+        >
+          <i class="fa-solid fa-gear text-xs"></i>
+          View All
+        </button>
+      </div>
+
+      <!-- Scrollable table area -->
+      <div class="flex-1 overflow-y-auto px-4 py-3">
+        <!-- Loading -->
+        <div *ngIf="termsLoading" class="text-center py-6">
+          <div
+            class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"
+          ></div>
+          <p class="mt-3 text-gray-600 text-sm">Loading terms and conditions...</p>
+        </div>
+
+        <!-- Error -->
+        <div
+          *ngIf="termsError && !termsLoading"
+          class="bg-red-50 border border-red-200 rounded-lg p-3 mb-2"
+        >
+          <div class="flex items-center gap-2 text-red-800 text-sm">
+            <span>{{ termsError }}</span>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div
+          class="overflow-x-auto rounded-lg border border-gray-200"
+          *ngIf="!termsLoading && !termsError"
+        >
+          <table class="w-full border-collapse">
+            <thead class="bg-blue-600 sticky top-0 z-10">
+              <tr>
+                <th
+                  class="px-3 py-2 text-left text-sm font-semibold text-white border border-blue-500 w-12"
+                >
+                  S.No
+                </th>
+                <th
+                  class="px-3 py-2 text-left text-sm font-semibold text-white border border-blue-500"
+                >
+                  Terms &amp; Conditions
+                </th>
+                <th
+                  class="px-3 py-2 text-center text-sm font-semibold text-white border border-blue-500 w-16"
+                >
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="selectAllTermsChecked"
+                    (change)="toggleSelectAllTerms()"
+                    class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                  />
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr
+                *ngFor="let term of filteredTerms; let i = index"
+                class="transition-colors"
+                [ngClass]="term.selected ? 'bg-blue-50' : 'hover:bg-blue-50'"
+              >
+                <td class="px-3 py-2 text-sm text-gray-700 text-center border border-gray-300">
+                  {{ i + 1 }}
+                </td>
+                <td
+                  class="px-3 py-2 text-sm text-gray-700 break-words whitespace-normal border border-gray-300"
+                >
+                  {{ term.termsAndCondition }}
+                  <span *ngIf="term.alreadyAdded" class="ml-1 text-xs text-green-600 font-medium"
+                    >(Added)</span
+                  >
+                </td>
+                <td class="px-3 py-2 text-center border border-gray-300">
+                  <span [class.cursor-not-allowed]="term.alreadyAdded">
+                    <input
+                      type="checkbox"
+                      [(ngModel)]="term.selected"
+                      (change)="onTermCheckChange()"
+                      [disabled]="term.alreadyAdded"
+                      [title]="term.alreadyAdded ? 'Already added' : ''"
+                      [class.pointer-events-none]="term.alreadyAdded"
+                      class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500 disabled:opacity-60"
+                    />
+                  </span>
+                </td>
+              </tr>
+              <tr *ngIf="filteredTerms.length === 0">
+                <td colspan="3" class="px-4 py-6 text-center text-gray-500 text-sm">
+                  No terms and conditions found
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="border-t px-4 py-2.5 flex justify-end gap-2 bg-gray-50 rounded-b-2xl">
+      <button
+        type="button"
+        class="px-4 py-1.5 text-sm border-gray-300 border border-full text-gray-700 hover:bg-gray-50 transition"
+        (click)="closeTermsModal()"
+      >
+        Cancel
+      </button>
+      <button
+        type="button"
+        class="px-4 py-1.5 text-sm bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition"
+        (click)="addSelectedTerms()"
+      >
+        Add Selected
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Terms & Conditions Management Modal -->
+<app-workorder-boq-terms-conditions
+  [isOpen]="showTermsManagementModal"
+  (closed)="onTermsManagementClosed()"
+></app-workorder-boq-terms-conditions>

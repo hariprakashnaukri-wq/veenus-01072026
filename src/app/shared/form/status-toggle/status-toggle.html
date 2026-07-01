@@ -1,0 +1,33 @@
+<div class="flex flex-col justify-start">
+ <label *ngIf="label" class="block text-sm font-medium text-gray-700 mb-1.5">{{ label }}</label>
+
+  <button
+    type="button"
+    (click)="toggle()"
+    [class.bg-green-500]="isActive"
+    [class.bg-red-500]="!isActive"
+    class="relative inline-flex items-center h-[35px] w-[66px] rounded-full! transition-colors duration-300 focus:outline-none"
+    role="switch"
+    [attr.aria-checked]="isActive"
+  >
+    <span class="sr-only">Toggle {{ label }}</span>
+
+    <span
+      [class.translate-x-[42px]]="isActive"
+      [class.translate-x-1]="!isActive"
+      class="inline-block h-5 w-5 transform rounded-full! bg-white shadow-lg transition-transform duration-300 z-10"
+    ></span>
+
+    <span
+      [class.opacity-100]="isActive"
+      [class.opacity-0]="!isActive"
+      class="absolute left-1.5 text-[9px] font-semibold text-white transition-opacity duration-300 select-none pointer-events-none"
+    >Active</span>
+
+    <span
+      [class.opacity-100]="!isActive"
+      [class.opacity-0]="isActive"
+      class="absolute right-1 text-[9px] font-semibold text-white transition-opacity duration-300 select-none pointer-events-none"
+    >Inactive</span>
+  </button>
+</div>

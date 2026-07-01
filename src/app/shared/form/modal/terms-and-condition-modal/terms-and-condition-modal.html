@@ -1,0 +1,216 @@
+<div *ngIf="isOpen"
+  class="fixed inset-0 z-[10000] flex items-center justify-center p-4 bg-black/50 animate-fadeIn"
+  (click)="close()">
+
+  <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] overflow-hidden animate-slideUp"
+    (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="bg-blue-700 text-white px-6 py-3 rounded-t-2xl flex items-center justify-between">
+      <div class="text-base font-semibold flex items-center gap-2">
+        <i class="fa-solid fa-file-contract text-blue-300 text-sm"></i>
+        <span>Terms &amp; Conditions Management</span>
+      </div>
+      <button type="button" (click)="close()"
+        class="rounded-full px-1 text-white transition hover:bg-white/15 focus:outline-none" aria-label="Close">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="border-b border-gray-200 bg-white">
+      <nav class="flex px-4 gap-1 pt-2">
+        <button type="button" (click)="selectTab(1)"
+          [ngClass]="{
+            'border-b-2 border-blue-600 text-blue-600 font-semibold': activeModalTab === 1,
+            'text-gray-500 hover:text-gray-700': activeModalTab !== 1
+          }"
+          class="px-4 py-2 text-sm transition-colors focus:outline-none flex items-center gap-1.5">
+          <i class="fa-solid fa-plus text-xs"></i>
+          {{ isEditing ? 'Edit' : 'New' }}
+        </button>
+        <button type="button" (click)="selectTab(2)"
+          [ngClass]="{
+            'border-b-2 border-blue-600 text-blue-600 font-semibold': activeModalTab === 2,
+            'text-gray-500 hover:text-gray-700': activeModalTab !== 2
+          }"
+          class="px-4 py-2 text-sm transition-colors focus:outline-none flex items-center gap-1.5">
+          <i class="fa-solid fa-list text-xs"></i>
+          List
+        </button>
+      </nav>
+    </div>
+
+    <!-- Body -->
+    <div class="overflow-y-auto max-h-[calc(90vh-110px)]">
+
+      <!-- Tab 1: New / Edit -->
+      <div *ngIf="activeModalTab === 1" class="p-4">
+
+        <!-- Input row: textarea on left, toggle + new button on right -->
+        <div class="flex gap-3 items-start mb-4">
+
+          <!-- Textarea -->
+          <div class="flex-1">
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              Terms &amp; Conditions <span class="text-red-500">*</span>
+            </label>
+            <textarea
+              [(ngModel)]="termsCond"
+              (input)="fieldError = ''"
+              placeholder="Enter terms and conditions..."
+              rows="3"
+              [ngClass]="fieldError ? 'border-red-500 focus:ring-red-500' : 'border-gray-300 focus:ring-blue-500'"
+              class="w-full px-3 py-2 text-sm border rounded-md focus:outline-none focus:ring-2 transition-all placeholder:text-gray-400 resize-none"
+            ></textarea>
+            <p *ngIf="fieldError" class="text-red-500 text-xs mt-1">{{ fieldError }}</p>
+          </div>
+
+          <!-- Right column: toggle at top, New button at bottom -->
+          <div class="flex flex-col justify-between pt-6" style="height:102px">
+            <button type="button" (click)="toggleActive()"
+              [class.bg-green-500]="activeStatus === 'Y'"
+              [class.bg-red-500]="activeStatus !== 'Y'"
+              class="toggle-switch relative inline-flex items-center h-8 rounded-full w-[80px] transition-colors duration-300 focus:outline-none">
+              <span class="sr-only">Toggle active</span>
+              <span [class.translate-x-[48px]]="activeStatus === 'Y'"
+                [class.translate-x-1]="activeStatus !== 'Y'"
+                class="inline-block h-6 w-6 transform rounded-full bg-white shadow-lg transition-transform duration-300"></span>
+              <span class="absolute left-1.5 text-[9px] font-semibold text-white"
+                [class.opacity-100]="activeStatus === 'Y'"
+                [class.opacity-0]="activeStatus !== 'Y'">Active</span>
+              <span class="absolute right-1 text-[9px] font-semibold text-white"
+                [class.opacity-100]="activeStatus !== 'Y'"
+                [class.opacity-0]="activeStatus === 'Y'">Inactive</span>
+            </button>
+
+            <button *ngIf="!isEditing" type="button" (click)="addToPending()"
+              class="px-3 py-1.5 bg-blue-600 text-white text-sm font-medium border-five hover:bg-blue-700 transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-plus text-xs"></i>
+              New
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Pending table (new mode, shown only when entries exist) -->
+        <div *ngIf="!isEditing && pendingItems.length > 0" class="mb-4 rounded-md border border-gray-200 overflow-hidden">
+          <table class="w-full table-fixed" style="border-collapse:collapse">
+            <colgroup>
+              <col style="width:50px">
+              <col>
+              <col style="width:100px">
+              <col style="width:70px">
+            </colgroup>
+            <thead>
+              <tr class="bg-blue-600">
+                <th class="px-3 py-2 text-left text-xs font-semibold text-white whitespace-nowrap" style="border:1px solid #3b5fc0">S.NO</th>
+                <th class="px-3 py-2 text-left text-xs font-semibold text-white" style="border:1px solid #3b5fc0">TERMS &amp; CONDITIONS</th>
+                <th class="px-3 py-2 text-center text-xs font-semibold text-white whitespace-nowrap" style="border:1px solid #3b5fc0">ACTIVE</th>
+                <th class="px-3 py-2 text-center text-xs font-semibold text-white whitespace-nowrap" style="border:1px solid #3b5fc0">ACTION</th>
+              </tr>
+            </thead>
+          </table>
+          <div [style.max-height]="pendingItems.length > 5 ? '200px' : 'none'" [style.overflow-y]="pendingItems.length > 5 ? 'auto' : 'visible'">
+            <table class="w-full table-fixed" style="border-collapse:collapse">
+              <colgroup>
+                <col style="width:50px">
+                <col>
+                <col style="width:100px">
+                <col style="width:70px">
+              </colgroup>
+              <tbody>
+                <tr *ngFor="let item of pendingItems; let i = index"
+                  class="hover:bg-gray-50 transition-colors">
+                  <td class="px-3 py-2 text-sm text-gray-700 text-center" style="border:1px solid #e5e7eb">{{ i + 1 }}</td>
+                  <td class="px-3 py-2 text-sm text-gray-800 break-words whitespace-normal" style="border:1px solid #e5e7eb">{{ item.termsCond }}</td>
+                  <td class="px-3 py-2 text-center" style="border:1px solid #e5e7eb">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                      [ngClass]="item.active === 'Y' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'">
+                      {{ item.active === 'Y' ? 'Active' : 'Inactive' }}
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-center" style="border:1px solid #e5e7eb">
+                    <button type="button" (click)="removePending(i)"
+                      class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="Remove">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-8 0h8"/>
+                        <path d="M5 6h14l-1.5 14.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 6z"/>
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="flex items-center gap-2">
+          <button type="button" (click)="clearInput()" [disabled]="isSaving"
+            class="px-4 py-2 text-sm border border-full border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-50 transition-all focus:outline-none flex items-center gap-1.5 disabled:opacity-60">
+            <i class="fa-solid text-xs" [ngClass]="isEditing ? 'fa-arrow-left' : 'fa-eraser'"></i>
+            {{ isEditing ? 'Back' : 'Clear' }}
+          </button>
+          <button type="button" (click)="onSave()" [disabled]="isSaving"
+            class="save-btn px-4 py-2 text-sm border-full bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-all focus:outline-none flex items-center gap-1.5 disabled:opacity-60">
+            <i *ngIf="!isSaving" class="fa-solid text-xs" [ngClass]="isEditing ? 'fa-rotate' : 'fa-floppy-disk'"></i>
+            <svg *ngIf="isSaving" class="animate-spin h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+            </svg>
+            {{ isSaving ? 'Saving...' : (isEditing ? 'Update' : 'Save') }}
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Tab 2: List -->
+      <div *ngIf="activeModalTab === 2">
+        <app-data-table
+          [columns]="tableColumns"
+          [data]="tableData"
+          [showViewButton]="false"
+          [showEditButton]="true"
+          [showDeleteButton]="true"
+          [showPagination]="true"
+          [pageSize]="10"
+          [exportButtons]="[]"
+          [showFilterRow]="false"
+          [hideExportBackground]="true"
+          (edit)="onEdit($event)"
+          (delete)="onDelete($event)"
+        ></app-data-table>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Alert Modal -->
+<div class="fixed inset-0 bg-black/20 flex items-center justify-center z-[10002] backdrop-blur-md"
+  *ngIf="showAlertModal" (click)="hideAlert()">
+  <div class="bg-white rounded-2xl shadow-xl p-8 w-[90%] max-w-[380px] text-center relative"
+    (click)="$event.stopPropagation()">
+    <button class="absolute top-4 right-4 text-gray-500 hover:text-black leading-none"
+      (click)="hideAlert()" type="button">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+      </svg>
+    </button>
+    <div class="flex justify-center mb-4">
+      <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center">
+        <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+      </div>
+    </div>
+    <h3 class="text-lg font-semibold text-gray-800 mb-2">Alert</h3>
+    <p class="text-gray-600 text-sm mb-6">{{ alertModalMessage }}</p>
+    <button (click)="hideAlert()" type="button"
+      class="w-full py-2.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
+      OK
+    </button>
+  </div>
+</div>

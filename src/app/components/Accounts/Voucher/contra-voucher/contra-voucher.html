@@ -1,0 +1,166 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="contraForm">
+    <!-- Row 1 -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="Voucher No"
+        type="text"
+        formControlName="contraVoucherNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Entry Date"
+        type="date"
+        formControlName="contraVoucherDate"
+        [required]="true"
+        [max]="maxDate"
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Voucher Type"
+        type="dropdown"
+        formControlName="contraVoucherType"
+        [required]="true"
+        [options]="voucherTypeOptions"
+             [showRequired]="formSubmitted && !!contraForm.get('contraVoucherType')?.invalid"     
+        [disabled]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Company"
+        type="dropdown"
+        formControlName="company"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="companyOptions"
+        [searchable]="true"
+        [disabled]="isViewMode"
+        [showRequired]="formSubmitted && !!contraForm.get('company')?.invalid"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 2 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+      <app-form-input
+        label="From"
+        type="dropdown"
+        formControlName="fromBank"
+        placeholder="--Select Bank--"
+        [required]="true"
+        [options]="bankOptions"
+        [searchable]="true"
+        [disabled]="isViewMode"
+        [showRequired]="formSubmitted && !!contraForm.get('fromBank')?.invalid"
+      ></app-form-input>
+
+      <app-form-input
+        label="To"
+        type="dropdown"
+        formControlName="toBank"
+        placeholder="--Select Bank--"
+        [required]="true"
+        [options]="bankOptions"
+        [searchable]="true"
+        [disabled]="isViewMode"
+        [showRequired]="formSubmitted && !!contraForm.get('toBank')?.invalid"
+      ></app-form-input>
+
+      <app-form-input
+        label="Amount"
+        type="text"
+        formControlName="contraVoucherAmount"
+        placeholder="0.00"
+        [required]="true"
+        [formatOnBlur]="true"
+        [textAlign]="'right'"
+        [disabled]="isViewMode"
+        [showRequired]="formSubmitted && !!contraForm.get('contraVoucherAmount')?.invalid"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 3 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+      <app-form-input
+        label="Cheque No"
+        type="text"
+        formControlName="chequeNo"
+        placeholder="Enter Cheque No"
+        [disabled]="isViewMode"
+        [showRequired]="formSubmitted && !!contraForm.get('chequeNo')?.invalid"
+      ></app-form-input>
+
+      <app-form-input
+        label="Particulars"
+        type="text"
+        formControlName="particulars"
+        placeholder="Enter particulars"
+        [disabled]="isViewMode"
+        [showRequired]="formSubmitted && !!contraForm.get('particulars')?.invalid"
+      ></app-form-input>
+
+      <app-form-input
+        label="Prepared By"
+        type="text"
+        formControlName="preparedBy"
+        [readonly]="true"
+      ></app-form-input>
+    </div>
+
+    <!-- Description -->
+    <div class="mb-6">
+      <app-form-input
+        label="Description / Remarks"
+        type="textarea"
+        formControlName="remarks"
+        placeholder="Enter description / remarks"
+        [rows]="4"
+        [disabled]="isViewMode"
+      ></app-form-input>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center justify-between pt-4 border-t border-gray-200">
+      <button
+        type="button"
+        class="px-4 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 transition flex items-center gap-2"
+        (click)="onExit()"
+      >
+        <i class="fa-solid" [ngClass]="isViewMode ? 'fa-times' : 'fa-arrow-left'"></i>
+        {{ isViewMode ? 'Exit' : 'Back' }}
+      </button>
+
+      <div class="flex items-center gap-3">
+        <button
+          *ngIf="!isViewMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50"
+          (click)="isEditMode ? onUpdate() : onSave()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Saving...' : isEditMode ? 'Update' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data?"
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

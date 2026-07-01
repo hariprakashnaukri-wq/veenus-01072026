@@ -1,0 +1,243 @@
+<div *ngIf="isOpen && rowData"
+  class="fixed inset-0 z-99999 flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm transition-opacity duration-200"
+  (click)="onBackdropClick($event)">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-h-[90vh] overflow-hidden transform transition-all duration-300"
+    [ngClass]="tableConfig?.width || 'max-w-5xl'" (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="bg-linear-to-r from-blue-500 to-blue-600 px-6 py-1.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <span class="text-lg font-bold text-white">{{ modalTitle }}</span>
+      </div>
+
+      <button (click)="closeModal()"
+        class="text-white hover:bg-blue-400 hover:bg-opacity-20 border-full p-2 transition-all duration-200 focus:outline-none">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="overflow-y-auto max-h-[calc(90vh-140px)] px-6 py-3 pb-4">
+      <!-- Header Section -->
+      <div *ngIf="headerFields.length > 0" class="mb-4">
+
+        <!-- COMPACT HEADER (when table data exists) -->
+        <ng-container *ngIf="shouldShowCompactHeader; else fullGridLayout">
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-4">
+            <ng-container *ngFor="let field of sortedHeaderFields">
+
+              <!-- Non-remarks fields -->
+              <div *ngIf="(field.label ?? '').trim().toLowerCase() !== 'remarks'" class="flex flex-col gap-1 min-w-0">
+                <label class="text-xs font-medium text-gray-700 truncate">{{ field.label }}</label>
+                <div
+                  class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-md text-xs! text-gray-800 truncate"
+                  [title]="field.value">
+                  <ng-container *ngIf="field.isCurrency; else notCurrencyCompact">
+                    ₹ {{ formatIndianNumber(field.value) }}
+                  </ng-container>
+                  <ng-template #notCurrencyCompact>
+                    <ng-container *ngIf="field.isDate || isDateField(field.label); else notDateCompact">
+                      {{ formatDate(field.value) }}
+                    </ng-container>
+                    <ng-template #notDateCompact>{{ field.value ?? 'N/A' }}</ng-template>
+                  </ng-template>
+                </div>
+              </div>
+
+              <!-- Remarks: always last (sortedHeaderFields), spans 2 cols -->
+              <div *ngIf="(field.label ?? '').trim().toLowerCase() === 'remarks'"
+                class="flex flex-col gap-1 min-w-0 col-span-2">
+                <label class="text-xs font-medium text-gray-700">{{ field.label }}</label>
+                <textarea disabled rows="3"
+                  class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-md text-xs! text-gray-800 resize-none cursor-default focus:outline-none"
+                  [value]="field.value ?? 'N/A'" style="resize: none"></textarea>
+              </div>
+
+            </ng-container>
+          </div>
+        </ng-container>
+
+        <!-- FULL GRID LAYOUT (when no table data) -->
+        <ng-template #fullGridLayout>
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-5 gap-y-4">
+            <ng-container *ngFor="let field of sortedHeaderFields">
+
+              <!-- Non-remarks fields -->
+              <div *ngIf="(field.label ?? '').trim().toLowerCase() !== 'remarks'" class="flex flex-col gap-1 min-w-0"
+                [ngClass]="field.class" [style.max-width]="field.maxWidth || 'none'">
+                <label class="text-xs font-medium text-gray-700 truncate">{{ field.label }}</label>
+                <div
+                  class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-md text-xs! text-gray-800 break-words whitespace-normal overflow-hidden"
+                  [ngClass]="{ truncate: field.truncate }"
+                  [title]="field.truncate && field.value != null ? field.value : ''">
+                  <ng-container *ngIf="field.isCurrency; else notCurrencyGrid">
+                    ₹ {{ formatIndianNumber(field.value) }}
+                  </ng-container>
+                  <ng-template #notCurrencyGrid>
+                    <ng-container *ngIf="field.isDate || isDateField(field.label); else notDateGrid">
+                      {{ formatDate(field.value) }}
+                    </ng-container>
+                    <ng-template #notDateGrid>{{ field.value ?? 'N/A' }}</ng-template>
+                  </ng-template>
+                </div>
+              </div>
+
+              <!-- Remarks: always last (sortedHeaderFields), spans 2 cols -->
+              <div *ngIf="(field.label ?? '').trim().toLowerCase() === 'remarks'"
+                class="flex flex-col gap-1 min-w-0 col-span-2" [ngClass]="field.class">
+                <label class="text-xs font-medium text-gray-700">{{ field.label }}</label>
+                <textarea disabled rows="3"
+                  class="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-md text-xs! text-gray-800 resize-none cursor-default focus:outline-none"
+                  [value]="field.value ?? 'N/A'" style="resize: none"></textarea>
+              </div>
+
+            </ng-container>
+          </div>
+        </ng-template>
+
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="isLoading" class="mt-6 text-center py-12">
+        <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent">
+        </div>
+        <p class="mt-4 text-gray-600 font-medium">Loading material details...</p>
+      </div>
+
+      <!-- Dynamic Table Section -->
+      <div *ngIf="!isLoading && tableConfig && getTableData().length > 0" class="mt-1">
+        <span class="text-base font-semibold text-gray-800 mb-2 flex items-center gap-2">
+          Material Details
+        </span>
+
+        <div class="overflow-x-auto rounded-md border border-gray-300">
+          <table class="w-full border-collapse table-fixed text-xs!">
+            <thead class="bg-gradient-to-r from-blue-600 to-blue-700 text-white">
+              <tr>
+                <th *ngIf="tableConfig.showSerialNumber"
+                  class="border border-blue-500 px-2 py-3 text-center text-xs! font-semibold uppercase tracking-wider w-14">
+                  S.No
+                </th>
+                <ng-container *ngFor="let col of tableConfig.columns; let last = last">
+                  <th *ngIf="!col.hidden"
+                    class="border border-blue-500 px-2 py-3 text-xs! font-semibold uppercase tracking-wider last:border-r-0"
+                    [ngClass]="{
+      'text-left': !col.align || col.align === 'left',
+      'text-center': col.align === 'center',
+      'text-right pr-6': col.align === 'right'
+    }" [style.width]="col.width || (col.type === 'number' || col.type === 'currency' ? '120px' : 'auto')">
+                    {{ col.label }}
+                  </th>
+                </ng-container>
+              </tr>
+            </thead>
+
+            <tbody class="bg-white divide-y divide-gray-200">
+              <tr *ngFor="let row of getTableData(); let i = index" class="hover:bg-blue-50/70 transition-colors">
+                <td *ngIf="tableConfig.showSerialNumber"
+                  class="border border-gray-300 px-2 py-3 text-xs! text-gray-700 text-center w-14">
+                  {{ i + 1 }}
+                </td>
+                <!-- <ng-container *ngFor="let col of tableConfig.columns; let last = last">
+  <td
+    *ngIf="!col.hidden"
+    class="border border-gray-300 px-2 py-3 text-xs! last:border-r-0"
+    [ngClass]="{
+      'text-left': !col.align || col.align === 'left',
+      'text-center': col.align === 'center',
+      'text-right pr-6': col.align === 'right',
+      'whitespace-normal break-words': col.allowWrap || col.type === 'text'
+    }"
+  >
+    {{ formatValue(getCellValue(row, col), col) }}
+  </td>
+</ng-container> -->
+                <ng-container *ngFor="let col of tableConfig.columns; let last = last">
+                  <td *ngIf="!col.hidden" class="border border-gray-300 px-2 py-3 text-xs! last:border-r-0" [ngClass]="{
+      'text-left': !col.align || col.align === 'left',
+      'text-center': col.align === 'center',
+      'text-right pr-6': col.align === 'right',
+      'whitespace-normal break-words': col.allowWrap || col.type === 'text'
+    }">
+                    <ng-container *ngIf="col.type === 'badge'; else plainCell">
+                      <span class="px-2 py-0.5 rounded text-xs font-semibold"
+                        [ngClass]="getCellValue(row, col) === 'Approved' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'">{{
+                        getCellValue(row, col) }}</span>
+                    </ng-container>
+                    <ng-template #plainCell>{{ formatValue(getCellValue(row, col), col) }}</ng-template>
+                  </td>
+                </ng-container>
+              </tr>
+            </tbody>
+
+            <tfoot *ngIf="tableConfig.showTotal" class="bg-gray-100 border-t-2 border-gray-300 font-semibold">
+              <tr>
+                <td *ngIf="tableConfig.showSerialNumber"
+                  class="border border-gray-300 px-2 py-3 text-xs! text-gray-800 text-center w-14"></td>
+
+                <ng-container *ngFor="let col of tableConfig.columns; let i = index; let last = last">
+                  <td *ngIf="!col.hidden" class="border border-gray-300 px-2 py-3 text-xs! last:border-r-0" [ngClass]="{
+      'text-left': !col.align || col.align === 'left',
+      'text-center': col.align === 'center',
+      'text-right pr-6': col.align === 'right',
+      'text-gray-900 font-bold': shouldShowTotal(col)
+    }">
+                    <ng-container *ngIf="i === 0">
+                      <span class="font-bold text-gray-900">Total</span>
+                    </ng-container>
+                    <ng-container *ngIf="i !== 0 && shouldShowTotal(col)">
+                      {{ formatValue(getColumnTotal(col.key), col) }}
+                    </ng-container>
+                  </td>
+                </ng-container>
+
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- No Table Data State -->
+      <div *ngIf="!isLoading && tableConfig && getTableData().length === 0"
+        class="mt-6 text-center py-8 bg-gray-50 rounded-lg border border-gray-200">
+        <svg class="w-16 h-16 mx-auto text-gray-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+        </svg>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!isLoading && headerFields.length === 0 && (!tableConfig || getTableData().length === 0)"
+        class="text-center py-16">
+        <svg class="w-20 h-20 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+        </svg>
+        <p class="text-gray-500 text-lg font-medium">No data available</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .table-fixed {
+    table-layout: fixed;
+  }
+
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .break-words {
+    word-break: break-word;
+    white-space: normal !important;
+  }
+</style>

@@ -1,0 +1,1079 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<!-- Responsive Material Modal -->
+<div
+  class="fixed inset-0 bg-black/20 bg-opacity-50 flex items-center justify-center z-[9999] backdrop-blur-md"
+  *ngIf="showMaterialModal"
+  (click)="closeMaterialModal()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-xl w-[90%] max-w-4xl h-[70vh] flex flex-col relative"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Modal Header -->
+    <div
+      class="bg-blue-600 text-white px-4 sm:px-6 py-2 pt-3 rounded-t-2xl flex items-center justify-between flex-shrink-0"
+    >
+      <h5 class="text-lg sm:text-xl font-semibold flex items-center gap-2">Add Material</h5>
+      <button
+        class="text-white hover:text-gray-200 text-2xl font-bold leading-none"
+        (click)="closeMaterialModal()"
+        type="button"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="flex-1 overflow-y-auto p-4 sm:p-6 pt-0 min-h-0">
+      <!-- Search Input -->
+      <div class="mb-4 flex flex-row gap-2 sticky top-0 left-0 pt-4 sm:pt-6 bg-white z-10">
+        <!-- Search -->
+        <div class="w-2/3 sm:flex-1 relative min-w-0">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+            <svg
+              class="w-5 h-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+          <input
+            type="text"
+            class="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+            [(ngModel)]="materialSearchText"
+            (ngModelChange)="onMaterialSearchChange()"
+            placeholder="Search materials..."
+          />
+        </div>
+
+        <!-- Button -->
+        <button
+          class="w-1/3 sm:w-auto px-4 py-2 bg-blue-600 text-white rounded-lg! hover:bg-blue-700 transition font-medium flex items-center justify-center gap-2 text-sm whitespace-nowrap"
+          type="button"
+          (click)="addSelectedMaterials()"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 4v16m8-8H4"
+            />
+          </svg>
+          <span class="hidden sm:inline">Add Selected</span>
+          <span class="sm:hidden ">Add</span>
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="modalMaterialsLoading" class="text-center py-8">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"
+        ></div>
+        <p class="text-gray-600 mt-3">Loading materials...</p>
+      </div>
+
+      <!-- Materials Table — Desktop -->
+      <div class="overflow-x-auto hidden sm:block" *ngIf="!modalMaterialsLoading">
+        <table class="w-full border-collapse">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border">S.NO</th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border">
+                MATERIAL
+              </th>
+              <th class="px-4 py-3 text-left text-sm font-semibold text-gray-700 border">SCALE</th>
+              <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700 border">
+                STOCK QTY
+              </th>
+              <th
+                *ngIf="showBalQty"
+                class="px-4 py-3 text-center text-sm font-semibold text-gray-700 border"
+              >
+                BALANCE QTY
+              </th>
+              <th class="px-4 py-3 text-center text-sm font-semibold text-gray-700 border">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="selectAllChecked"
+                  (change)="toggleSelectAll()"
+                  class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                />
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let material of filteredModalMaterials; let i = index"
+              class="hover:bg-gray-50"
+              [class.bg-blue-50]="material.selected"
+            >
+              <td class="px-4 py-2 text-sm text-gray-700 border text-center">{{ i + 1 }}</td>
+              <td class="px-4 py-2 text-sm text-gray-700 border">{{ material.materialName }}</td>
+              <td class="px-4 py-2 text-sm text-gray-700 border text-center">
+                {{ material.scaleName }}
+              </td>
+              <td class="px-4 py-2 text-sm text-gray-700 border text-center">
+                {{ material.stockQty || 0 }}
+              </td>
+              <td *ngIf="showBalQty" class="px-4 py-2 text-sm text-gray-700 border text-center">
+                {{ material.BalQty || 0 }}
+              </td>
+              <td class="px-4 py-2 text-sm text-gray-700 border text-center">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="material.selected"
+                  (change)="onMaterialCheckChange()"
+                  class="w-4 h-4 text-blue-600 rounded focus:ring-blue-500"
+                />
+              </td>
+            </tr>
+            <tr *ngIf="filteredModalMaterials.length === 0 && !modalMaterialsLoading">
+              <td [attr.colspan]="showBalQty ? 6 : 5" class="px-4 py-8 text-center text-gray-500 border">
+                No materials found
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Materials Cards — Mobile -->
+      <div class="block sm:hidden" *ngIf="!modalMaterialsLoading">
+        <div
+          *ngIf="filteredModalMaterials.length === 0"
+          class="py-8 text-center text-gray-500 border rounded-lg"
+        >
+          No materials found
+        </div>
+        <div
+          *ngFor="let material of filteredModalMaterials; let i = index"
+          class="flex items-center gap-3 p-3 border rounded-lg mb-2 transition"
+          [class.bg-blue-50]="material.selected"
+          [class.border-blue-300]="material.selected"
+          [class.bg-white]="!material.selected"
+          (click)="material.selected = !material.selected; onMaterialCheckChange()"
+        >
+          <input
+            type="checkbox"
+            [(ngModel)]="material.selected"
+            (change)="onMaterialCheckChange()"
+            (click)="$event.stopPropagation()"
+            class="w-5 h-5 text-blue-600 rounded focus:ring-blue-500 mt-0.5"
+          />
+          <div class="flex flex-col w-full min-w-0">
+            <div class="flex justify-between items-start mb-2">
+              <span class="text-sm font-medium text-gray-800 truncate pr-2">{{
+                material.materialName
+              }}</span>
+              <span class="text-xs text-gray-400 whitespace-nowrap">#{{ i + 1 }}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <span class="text-gray-500">Scale:</span>
+                <span class="text-gray-700 font-medium ml-1">{{ material.scaleName }}</span>
+              </div>
+              <div>
+                <span class="text-gray-500">Stock:</span>
+                <span class="text-gray-700 font-medium ml-1">{{ material.stockQty || 0 }}</span>
+              </div>
+              <div *ngIf="showBalQty" class="col-span-2">
+                <span class="text-gray-500">Balance:</span>
+                <span class="text-gray-700 font-medium ml-1">{{ material.BalQty || 0 }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOQ Items Selection Modal -->
+<div *ngIf="showBoqItemsModal"
+  class="fixed inset-0 bg-black/20 bg-opacity-50 flex items-center justify-center z-[9999] backdrop-blur-md"
+  (click)="closeBoqItemsModal()">
+  <div class="bg-white rounded-2xl shadow-xl w-[90%] max-w-3xl max-h-[85vh] flex flex-col relative"
+    (click)="$event.stopPropagation()">
+
+    <!-- Header -->
+    <div class="bg-blue-600 text-white px-6 py-3 rounded-t-2xl flex items-center justify-between">
+      <h5 class="text-base font-semibold">Select BOQ Items</h5>
+      <button type="button" class="text-white hover:text-gray-200" (click)="closeBoqItemsModal()">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto p-4">
+      <!-- Search + ADD -->
+      <div class="flex gap-2 mb-4 sticky top-0 bg-white py-2 z-10">
+        <div class="flex-1 relative">
+          <span class="absolute inset-y-0 left-3 flex items-center text-gray-400 text-sm pointer-events-none">Search</span>
+          <input type="text"
+            class="w-full pl-16 pr-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            [(ngModel)]="boqSearchText" [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="onBoqSearchChange()" placeholder="" />
+        </div>
+        <button type="button"
+          class="px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded hover:bg-blue-700 transition flex items-center gap-1"
+          (click)="addSelectedBoqItems()">
+          ADD
+        </button>
+        <button type="button"
+          class="px-3 py-2 bg-red-500 text-white text-sm font-semibold rounded hover:bg-red-600 transition"
+          (click)="closeBoqItemsModal()">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="level3ItemsLoading" class="text-center py-10">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"></div>
+        <p class="text-gray-500 mt-2 text-sm">Loading items...</p>
+      </div>
+
+      <!-- Table grouped by Head/Sub -->
+      <div class="overflow-x-auto" *ngIf="!level3ItemsLoading">
+        <table class="w-full border-collapse text-sm">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              <th class="px-3 py-2 text-left font-semibold border">Head / Sub Item</th>
+              <th class="px-3 py-2 text-left font-semibold border">Level 3 Item</th>
+              <th class="px-3 py-2 text-center font-semibold border w-[12%]">Unit</th>
+              <th class="px-3 py-2 text-right font-semibold border w-[12%]">Qty</th>
+              <th class="px-3 py-2 text-center font-semibold border w-[10%]">
+                <input type="checkbox" [(ngModel)]="selectAllBoqChecked"
+                  [ngModelOptions]="{ standalone: true }"
+                  (change)="onBoqSelectAllChange()"
+                  class="w-4 h-4 text-blue-600 rounded" />
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of filteredLevel3Items"
+              class="hover:bg-blue-50 border-b" [class.bg-blue-50]="item.selected">
+              <td class="px-3 py-1.5 border text-gray-700">{{ item.headandSubName }}</td>
+              <td class="px-3 py-1.5 border text-gray-800 font-medium">{{ item.level3Item }}</td>
+              <td class="px-3 py-1.5 border text-center text-gray-700">{{ item.scaleName || '—' }}</td>
+              <td class="px-3 py-1.5 border text-right text-gray-700">{{ (item.qty || 0).toFixed(2) }}</td>
+              <td class="px-3 py-1.5 border text-center">
+                <input type="checkbox" [(ngModel)]="item.selected"
+                  [ngModelOptions]="{ standalone: true }"
+                  (change)="onBoqItemCheckChange()"
+                  class="w-4 h-4 text-blue-600 rounded" />
+              </td>
+            </tr>
+            <tr *ngIf="filteredLevel3Items.length === 0 && !level3ItemsLoading">
+              <td colspan="5" class="px-4 py-8 text-center text-gray-500 border">No BOQ items found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- View Selected BOQ Items Modal -->
+<div *ngIf="showBoqViewModal"
+  class="fixed inset-0 bg-black/20 bg-opacity-50 flex items-center justify-center z-[9999] backdrop-blur-md"
+  (click)="closeBoqViewModal()">
+  <div class="bg-white rounded-2xl shadow-xl w-[90%] max-w-2xl max-h-[80vh] flex flex-col"
+    (click)="$event.stopPropagation()">
+    <!-- Header -->
+    <div class="bg-blue-600 text-white px-6 py-3 rounded-t-2xl flex items-center justify-between">
+      <h5 class="text-base font-semibold">Selected BOQ Items ({{ selectedBoqItems.length }})</h5>
+      <button type="button" class="text-white hover:text-gray-200" (click)="closeBoqViewModal()">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <!-- Body -->
+    <div class="flex-1 overflow-y-auto p-4">
+      <table class="w-full border-collapse text-sm">
+        <thead class="bg-blue-600 text-white">
+          <tr>
+            <th class="px-3 py-2 text-center font-semibold border w-[8%]">#</th>
+            <th class="px-3 py-2 text-left font-semibold border">Head / Sub Item</th>
+            <th class="px-3 py-2 text-left font-semibold border">Level 3 Item</th>
+            <th class="px-3 py-2 text-center font-semibold border w-[12%]">Unit</th>
+            <th class="px-3 py-2 text-right font-semibold border w-[12%]">Qty</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of selectedBoqItems; let i = index" class="border-b hover:bg-gray-50">
+            <td class="px-3 py-2 text-center border text-gray-600">{{ i + 1 }}</td>
+            <td class="px-3 py-2 border text-gray-700">{{ item.headandSubName }}</td>
+            <td class="px-3 py-2 border text-gray-800 font-medium">{{ item.level3Item }}</td>
+            <td class="px-3 py-2 text-center border text-gray-700">{{ item.scaleName || '—' }}</td>
+            <td class="px-3 py-2 text-right border text-gray-700">{{ (item.qty || 0).toFixed(2) }}</td>
+          </tr>
+          <tr *ngIf="selectedBoqItems.length === 0">
+            <td colspan="5" class="px-4 py-8 text-center text-gray-500 border">No BOQ items selected</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="materialRequestForm">
+    <!-- Row 1: Request No, Request Type, Project, Site, Transfer Type -->
+    <div class="grid grid-cols-2 gap-4 mb-4"
+      [ngClass]="showBoqFlow ? 'md:grid-cols-5' : 'md:grid-cols-4'">
+      <app-form-input
+        label="Request No"
+        type="text"
+        formControlName="requestNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Request Type"
+        type="dropdown"
+        formControlName="requestType"
+        placeholder="--Select--"
+        [options]="requestTypeOptions"
+        [required]="true"
+        [searchable]="false"
+        [showRequired]="fieldValidationErrors['requestType']"
+        [validation]="!!validationErrors['requestType']"
+        [validationError]="validationErrors['requestType']"
+        (valueChange)="clearFieldError('requestType')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Name"
+        type="dropdown"
+        formControlName="projectName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="projectOptions"
+        [disabled]="isFromStoreTransfer || projectsLoading"
+        [showRequired]="fieldValidationErrors['projectName']"
+        [validation]="!!validationErrors['projectName']"
+        [validationError]="validationErrors['projectName']"
+        [searchable]="true"
+        (valueChange)="clearFieldError('projectName')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Site Name"
+        type="dropdown"
+        formControlName="siteName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="siteOptions"
+        [showRequired]="fieldValidationErrors['siteName']"
+        [validation]="!!validationErrors['siteName']"
+        [validationError]="validationErrors['siteName']"
+        [searchable]="true"
+        (valueChange)="clearFieldError('siteName')"
+      ></app-form-input>
+
+      <app-form-input
+        *ngIf="showBoqFlow"
+        label="Mrn Type"
+        type="dropdown"
+        formControlName="transferType"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="transferTypeOptions"
+        [searchable]="false"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 2: Request Date, Due Date, Material SubHead, Material Button -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+      <!-- Request Date -->
+      <div class="col-span-1">
+        <app-form-input
+          label="Request Date"
+          type="date"
+          formControlName="requestDate"
+          [max]="maxDate"
+          (valueChange)="onRequestDateChange($event)"
+        ></app-form-input>
+      </div>
+
+      <!-- Due Date -->
+      <div class="col-span-1">
+        <app-form-input
+          label="Due Date"
+          type="date"
+          formControlName="dueDate"
+          [min]="materialRequestForm.get('requestDate')?.value"
+          (valueChange)="onDueDateChange($event)"
+        ></app-form-input>
+      </div>
+
+      <!-- Sub Head Name - takes 1 column -->
+      <div class="col-span-1" *ngIf="!isFromStoreTransfer">
+        <app-form-input
+          label="Sub Head Name"
+          type="dropdown"
+          formControlName="subHeadName"
+          placeholder="--Select--"
+          [options]="subHeadOptions"
+          [searchable]="true"
+        ></app-form-input>
+      </div>
+
+      <!-- Material + BOQ Buttons -->
+      <div class="col-span-2 md:col-span-1 flex items-end gap-1.5 flex-nowrap" *ngIf="!isFromStoreTransfer">
+        <button
+          type="button"
+          class="px-2.5 py-2.5 bg-blue-600 text-white border-full hover:bg-blue-700 transition font-medium flex items-center justify-center gap-1.5 text-sm! shrink-0 whitespace-nowrap"
+          (click)="openMaterialModal()"
+        >
+          <i class="fa-solid fa-boxes-stacked"></i>
+          Material
+        </button>
+
+        <ng-container *ngIf="showBoqFlow">
+          <button type="button" (click)="openBoqItemsModal()"
+            [disabled]="!isBoqMode || !materialRequestForm.get('projectName')?.value || !materialRequestForm.get('siteName')?.value"
+            class="px-2.5 py-2.5 bg-blue-600 text-white border-full hover:bg-blue-700 transition font-medium flex items-center justify-center gap-1.5 text-sm! shrink-0 whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed">
+            <i class="fa-solid fa-layer-group"></i>
+            BOQ
+          </button>
+
+          <button *ngIf="selectedBoqItems.length > 0" type="button" (click)="openBoqViewModal()"
+            class="px-2.5 py-2.5 border border-blue-500 text-blue-600 border-full hover:bg-blue-50 transition font-medium flex items-center justify-center gap-1.5 text-sm! shrink-0 whitespace-nowrap">
+            <i class="fa-solid fa-eye"></i>
+            View ({{ selectedBoqItems.length }})
+          </button>
+        </ng-container>
+      </div>
+    </div>
+
+    <!-- Row 3: Material Entry Row -->
+    <div class="md:bg-gray-50 md:p-4 rounded-lg mb-4">
+      <span class="text-xl mb-2 font-semibold md:hidden">Entry</span>
+      <div
+        *ngIf="!isFromStoreTransfer"
+        class="grid grid-cols-2 gap-2 md:gap-4 mb-3"
+        [ngClass]="
+          showBalQty
+            ? 'md:grid-cols-[1fr_1fr_1fr_1fr_1fr_1fr_1fr_1fr_0.5fr]'
+            : 'md:grid-cols-[1fr_1fr_1fr_1fr_1fr_1fr_1fr_0.5fr]'
+        "
+      >
+        <div class="md:col-span-2 flex items-end gap-1.5 col-span-2">
+          <div class="flex-1 min-w-0">
+            <app-form-input
+              label="Material Name"
+              type="dropdown"
+              [(ngModel)]="materialName"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="--Select--"
+              [required]="true"
+              [options]="materialOptions"
+              [searchable]="true"
+              [showRequired]="fieldValidationErrors['materialName']"
+              [validation]="!!validationErrors['materialName']"
+              [validationError]="validationErrors['materialName']"
+              (valueChange)="onMaterialNameChange($event); clearFieldError('materialName')"
+              class="flex-1"
+            ></app-form-input>
+          </div>
+
+          <!-- Plus Button - Opens Material Creation in Popup Window -->
+          <button
+            type="button"
+            class="px-2 py-2 bg-blue-600 text-white border-five hover:bg-blue-700 transition shadow-md flex items-center justify-center text-lg font-bold shrink-0"
+            title="Add New Material"
+            (click)="openMaterialCreationPopup()"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              xmlns:xlink="http://www.w3.org/1999/xlink"
+            >
+              <rect width="20" height="20" fill="url(#pattern0_766_1258)" />
+              <defs>
+                <pattern
+                  id="pattern0_766_1258"
+                  patternContentUnits="objectBoundingBox"
+                  width="1"
+                  height="1"
+                >
+                  <use xlink:href="#image0_766_1258" transform="scale(0.0104167)" />
+                </pattern>
+                <image
+                  id="image0_766_1258"
+                  width="96"
+                  height="96"
+                  preserveAspectRatio="none"
+                  xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAACXBIWXMAAAsTAAALEwEAmpwYAAABHklEQVR4nO3aO07EMAAGYVdcnXBPwh5jEFoaVhvR7Vj2fGUqK5NH84+RJEmSJEmSJEmSZDLAG/ABfAEncPxcs8+1De43/NFhn2sb3J/8Rzf7XNvggn2ubVAAFwVwUQAXBXBRABcFcFEAFwVwUQAXBXBRABcFcFEAFwVwUQAXBXBRABcFcFEAFwVwUQAXBXBRgH/ngqs6p51BXswFV3WM2Sz+5M8/g/x9PXfxOWaz2SfofUz6Ez4WfxPOaX/Cr8QF+1zboAAuCuCiAC4K4KIALgrgogAuCuCiAC4K4KIALgrgogAuCuCiAC4K4KIALgrgogAuCuCiAC4K4KIALp6Pv+abC66K5zPI+eaCq+LvDLK5YJIkSZIkSZIkSTJm9Q3rVJUVbbza2wAAAABJRU5ErkJggg=="
+                />
+              </defs>
+            </svg>
+          </button>
+        </div>
+
+                <div>
+          <label class="block text-sm! font-medium text-gray-700 mb-1">Unit</label>
+          <input
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 text-sm! focus:outline-0"
+            [(ngModel)]="materialUnit"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="-"
+            readonly
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm! font-medium text-gray-700 mb-1">Description</label>
+          <input
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            [(ngModel)]="materialDescription"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="-"
+          />
+        </div>
+
+
+
+        <!-- Stock Qty -->
+        <div>
+          <label class="block text-sm! text-right! font-medium text-gray-700 mb-1 w-full">
+            Stock Qty
+          </label>
+          <input
+            type="text"
+            class="w-full px-2 py-2 border text-right! border-gray-300 rounded-lg text-black! bg-gray-100 text-sm! focus:outline-0"
+            [value]="materialStockQty || '0.00'"
+            placeholder="0.00"
+            readonly
+          />
+        </div>
+
+        <!-- Bal Qty -->
+        <div *ngIf="showBalQty">
+          <label class="block text-sm! text-right! font-medium text-gray-700 mb-1 w-full">
+            Bal Qty
+          </label>
+          <input
+            type="text"
+            class="w-full px-2 py-2 border text-right! border-gray-300 rounded-lg bg-gray-100 text-sm! focus:outline-0"
+            [value]="materialBalanceQty || '0.00'"
+            placeholder="0.00"
+            readonly
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm! text-right! font-medium text-gray-700 mb-1 w-full">
+            Qty <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            inputmode="decimal"
+            placeholder="0.00"
+            [value]="displayQty"
+            (focus)="onQtyFocus()"
+            (blur)="onQtyBlur()"
+            (input)="onQtyInput($event)"
+            (keydown)="blockNonNumeric($event)"
+            class="w-full px-3 py-2 border text-right! rounded-lg focus:outline-none focus:ring-2 transition-all text-sm! placeholder:text-gray-400!"
+            [ngClass]="{
+              'border-red-500 ring-2 ring-red-500': qtyValidated,
+              'border-gray-300 focus:ring-blue-500': !qtyValidated,
+            }"
+            autocomplete="off"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm! font-medium text-gray-700 mb-1">Remarks</label>
+          <input
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            [(ngModel)]="materialRemarks"
+            [ngModelOptions]="{ standalone: true }"
+            placeholder="-"
+          />
+        </div>
+
+        <div class="flex items-end gap-2">
+          <button
+            type="button"
+            class="w-auto px-3 py-2.5 text-sm! bg-blue-600 text-white hover:bg-green-700 transition font-medium border-five"
+            (click)="addMaterialToTable()"
+          >
+            <i class="fa-solid fa-plus"></i>
+          </button>
+
+          <button
+            type="button"
+            class="w-auto px-3 py-2.5 text-sm! bg-red-500 text-white hover:bg-red-600 transition font-medium border-five"
+            (click)="clearMaterialFields()"
+            title="Clear entry fields"
+          >
+            <i class="fa-solid fa-eraser"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="md:overflow-x-auto w-full">
+        <table class="w-full border-collapse"
+          [ngClass]="showBoqFlow && isBoqMode ? 'md:min-w-[950px]' : 'md:min-w-[700px]'">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              <!-- Desktop Headers -->
+              <th
+                class="w-[4%] px-2 py-2 text-center text-sm! font-semibold border hidden md:table-cell"
+                style="min-width: 50px; white-space: nowrap"
+              >
+                S.No
+              </th>
+              <th
+                class="w-[14%] px-4 py-2 text-left text-sm! font-semibold border hidden md:table-cell"
+                style="min-width: 120px; white-space: nowrap"
+              >
+                Item Name
+              </th>
+              <th
+                class="w-[6%] px-2 py-2 text-center text-sm! font-semibold border hidden md:table-cell"
+                style="min-width: 60px; white-space: nowrap"
+              >
+                Unit
+              </th>
+              <th
+                class="w-[16%] px-4 py-2 text-left text-sm! font-semibold border hidden md:table-cell"
+                style="min-width: 130px; white-space: nowrap"
+              >
+                Description
+              </th>
+              <th
+                class="w-[8%] px-2 py-2 text-center text-sm! font-semibold border hidden md:table-cell"
+                style="min-width: 80px; white-space: nowrap"
+              >
+                Stock Qty
+              </th>
+              <th
+                *ngIf="showBalQty"
+                class="w-[10%] px-2 py-2 text-center text-sm! font-semibold border hidden md:table-cell"
+                style="min-width: 80px; white-space: nowrap"
+              >
+                Bal Qty
+              </th>
+              <th
+                class="w-[8%] px-2 py-2 text-right! text-sm! font-semibold border hidden md:table-cell"
+                style="min-width: 70px; white-space: nowrap"
+              >
+                Qty
+              </th>
+              <th
+                class="w-[10%] px-4 py-2 text-left text-sm! font-semibold border hidden md:table-cell"
+                style="min-width: 100px; white-space: nowrap"
+              >
+                Remarks
+              </th>
+              <th
+                class="w-[7%] px-2 py-2 text-center text-sm! font-semibold border hidden md:table-cell"
+                style="min-width: 70px; white-space: nowrap"
+              >
+                Action
+              </th>
+
+              <!-- Mobile Header -->
+              <th
+                class="md:hidden bg-blue-600 text-white px-4 py-2 text-left text-sm font-semibold"
+                [attr.colspan]="showBalQty ? 9 : 8"
+              >
+                <div class="flex items-center justify-between">
+                  <span>Material List</span>
+                  <span class="text-xs bg-blue-700 px-2 py-1 rounded">
+                    {{ paginatedMaterials.length }} Item{{
+                      paginatedMaterials.length !== 1 ? 's' : ''
+                    }}
+                  </span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <ng-container *ngFor="let item of paginatedMaterials; let i = index">
+              <!-- ── Desktop Row ── -->
+              <tr class="hover:bg-gray-50 hidden md:table-row">
+                <td
+                  class="px-4 py-2 text-sm! text-gray-700 border text-center"
+                  style="min-width: 50px"
+                >
+                  {{ getDisplaySerialNumber(i) }}
+                </td>
+                <td class="px-4 py-2 text-sm! text-gray-700 border" style="min-width: 120px">
+                  {{ item.materialName }}
+                </td>
+                <td
+                  class="px-4 py-2 text-sm! text-gray-700 border text-center"
+                  style="min-width: 60px"
+                >
+                  {{ item.unit }}
+                </td>
+                <td class="px-2 py-2 border" style="min-width: 130px">
+                  <textarea
+                    [(ngModel)]="item.description"
+                    [ngModelOptions]="{ standalone: true }"
+                    rows="2"
+                    placeholder="Enter Description"
+                    class="w-full px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none overflow-y-auto text-sm! placeholder:text-gray-500"
+                    style="min-height: 40px; max-height: 40px"
+                  ></textarea>
+                </td>
+                <td
+                  class="px-4 py-2 text-sm! text-gray-700 border text-center"
+                  style="min-width: 80px"
+                >
+                  {{ item.stockQty || 0 }}
+                </td>
+                <td
+                  *ngIf="showBalQty"
+                  class="px-4 py-2 text-sm! text-gray-700 border text-center"
+                  style="min-width: 80px"
+                >
+                  {{ item.balQty || 0 }}
+                </td>
+                <td class="px-2 py-2 border" style="min-width: 70px">
+                  <input
+                    type="text"
+                    (focus)="onTableRateQtyFocus($event)"
+                    [value]="item.qty || ''"
+                    (blur)="onTableQtyBlur($event, item.materialName)"
+                    (input)="onTableQtyInput($event, item.materialName)"
+                    (keydown)="blockNonNumeric($event)"
+                    [disabled]="false"
+                    class="w-full px-2 py-1 border rounded text-sm! focus:outline-none focus:ring-2 text-right! placeholder:text-gray-400"
+                    [ngClass]="{
+                      'border-red-500 ring-2 ring-red-500': isInvalidMaterial(item.materialName),
+                      'border-gray-300 focus:ring-blue-500': !isInvalidMaterial(item.materialName),
+                    }"
+                    placeholder="0.00"
+                  />
+                </td>
+                <td class="px-2 py-2 border" style="min-width: 100px">
+                  <textarea
+                    [(ngModel)]="item.remarks"
+                    [ngModelOptions]="{ standalone: true }"
+                    rows="2"
+                    placeholder="Enter Remarks"
+                    class="w-full px-2 py-1 border text-sm! border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none overflow-y-auto placeholder:text-gray-500"
+                    style="min-height: 40px; max-height: 40px"
+                  ></textarea>
+                </td>
+                <td class="px-4 py-2 text-center border" style="min-width: 70px">
+                  <button
+                    class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700 transition"
+                    (click)="removeMaterial(i)"
+                    type="button"
+                  >
+                    <fa-icon [icon]="icons.trash"></fa-icon>
+                  </button>
+                </td>
+              </tr>
+
+              <!-- ── Mobile Card Row ── -->
+              <tr
+                class="md:hidden border-b border-gray-200"
+                [ngClass]="i % 2 === 0 ? 'bg-white' : 'bg-gray-50'"
+              >
+                <td [attr.colspan]="showBalQty ? 9 : 8" class="px-3 py-2">
+                  <!-- Card Header -->
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <span
+                        class="text-xs font-bold text-white px-2 py-1 rounded min-w-[32px] text-center flex-shrink-0"
+                        [ngClass]="i % 2 === 0 ? 'bg-blue-600' : 'bg-blue-400'"
+                      >
+                        {{ getDisplaySerialNumber(i) }}
+                      </span>
+                      <span
+                        class="text-sm font-semibold text-gray-800 truncate max-w-[200px]"
+                        [title]="item.materialName"
+                      >
+                        {{ item.materialName || 'New Material' }}
+                      </span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <!-- Delete -->
+                      <button
+                        type="button"
+                        (click)="removeMaterial(i)"
+                        class="p-2 text-red-600 hover:bg-red-50 rounded transition-colors"
+                        title="Remove"
+                      >
+                        <fa-icon [icon]="icons.trash"></fa-icon>
+                      </button>
+                      <!-- Expand/Collapse -->
+                      <button
+                        type="button"
+                        (click)="toggleMaterialExpand(item)"
+                        class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors"
+                      >
+                        <svg
+                          class="w-5 h-5 transition-transform duration-200"
+                          [class.rotate-180]="isMaterialExpanded(item)"
+                          fill="none"
+                          stroke="currentColor"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            stroke-width="2"
+                            d="M19 9l-7 7-7-7"
+                          />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Collapsible Content -->
+                  <div
+                    [class.hidden]="!isMaterialExpanded(item)"
+                    class="mt-3 pt-3 border-t border-gray-200 space-y-3"
+                  >
+
+
+                    <!-- Stock Qty + Bal Qty -->
+                    <div class="grid grid-cols-2 gap-3">
+
+                                          <!-- Unit (readonly) -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Unit</label>
+                      <input
+                        type="text"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded bg-gray-100 focus:outline-none"
+                        [value]="item.unit"
+                        readonly
+                      />
+                    </div>
+
+                      <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1"
+                          >Stock Qty</label
+                        >
+                        <input
+                          type="text"
+                          class="w-full px-3 py-2 text-sm border border-gray-300 rounded bg-gray-100 focus:outline-none text-right"
+                          [value]="item.stockQty || 0"
+                          readonly
+                        />
+                      </div>
+                      <div *ngIf="showBalQty">
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Bal Qty</label>
+                        <input
+                          type="text"
+                          class="w-full px-3 py-2 text-sm border border-gray-300 rounded bg-gray-100 focus:outline-none text-right"
+                          [value]="item.balQty || 0"
+                          readonly
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Qty -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">
+                        Qty <span class="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        (focus)="onTableRateQtyFocus($event)"
+                        [value]="item.qty || ''"
+                        (blur)="onTableQtyBlur($event, item.materialName)"
+                        (input)="onTableQtyInput($event, item.materialName)"
+                        (keydown)="blockNonNumeric($event)"
+                        class="w-full px-3 py-2 text-sm border rounded focus:outline-none focus:ring-2 text-right placeholder:text-gray-400"
+                        [ngClass]="{
+                          'border-red-500 ring-2 ring-red-500': isInvalidMaterial(
+                            item.materialName
+                          ),
+                          'border-gray-300 focus:ring-blue-500': !isInvalidMaterial(
+                            item.materialName
+                          ),
+                        }"
+                        placeholder="0.00"
+                      />
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1"
+                        >Description</label
+                      >
+                      <textarea
+                        [(ngModel)]="item.description"
+                        [ngModelOptions]="{ standalone: true }"
+                        rows="2"
+                        placeholder="Enter Description"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none placeholder:text-gray-500"
+                      ></textarea>
+                    </div>
+
+                    <!-- Remarks -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Remarks</label>
+                      <textarea
+                        [(ngModel)]="item.remarks"
+                        [ngModelOptions]="{ standalone: true }"
+                        rows="2"
+                        placeholder="Enter Remarks"
+                        class="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none placeholder:text-gray-500"
+                      ></textarea>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+
+            <!-- Empty State -->
+            <tr *ngIf="paginatedMaterials.length === 0">
+              <td
+                [attr.colspan]="showBalQty ? 9 : 8"
+                class="px-4 py-8 text-center text-gray-500 border"
+              >
+                <svg
+                  class="w-12 h-12 text-gray-300 mx-auto mb-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                  />
+                </svg>
+                No materials added yet
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <app-pagination
+        *ngIf="materials.length > 0"
+        [totalItems]="materials.length"
+        [entriesOptions]="[5, 10, 25, 50]"
+        [defaultEntriesPerPage]="10"
+        (pageChange)="onPaginationChange($event)"
+      ></app-pagination>
+    </div>
+
+    <!-- Row 4: Remarks and Prepared By -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="md:w-[75%] w-full justify-self-start">
+        <app-form-input
+          label="Remarks"
+          type="textarea"
+          formControlName="generalRemarks"
+          placeholder="Enter remarks"
+          [rows]="3"
+          [titleCase]="true"
+        ></app-form-input>
+      </div>
+
+      <div class="w-[50%] justify-self-end">
+        <app-form-input
+          label="Prepared By"
+          type="text"
+          formControlName="createdBy"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- Action Buttons - Desktop -->
+    <div class="items-center gap-3 justify-end md:flex hidden">
+      <button
+        type="button"
+        class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+        (click)="isEditMode ? onCancel() : onClearClick()"
+      >
+        <i class="fa-solid" [ngClass]="isEditMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+        {{ isEditMode ? 'Back' : 'Clear' }}
+      </button>
+
+      <button
+        type="button"
+        [disabled]="isSubmitting"
+        (click)="isEditMode ? onUpdate() : onSave()"
+        class="px-3 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        <i
+          class="fa-solid"
+          [ngClass]="
+            isSubmitting ? 'fa-spinner fa-spin' : isEditMode ? 'fa-rotate' : 'fa-floppy-disk'
+          "
+        ></i>
+        {{ isSubmitting ? 'Saving...' : isEditMode ? 'Update' : 'Save' }}
+      </button>
+    </div>
+
+    <!-- Action Buttons - Mobile -->
+    <div class="grid grid-cols-2 gap-3 w-full md:hidden">
+      <button
+        type="button"
+        class="w-full px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center justify-center gap-2"
+        (click)="isEditMode ? onCancel() : onClearClick()"
+      >
+        <i class="fa-solid" [ngClass]="isEditMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+        {{ isEditMode ? 'Back' : 'Clear' }}
+      </button>
+
+      <button
+        type="submit"
+        class="w-full px-3 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center justify-center gap-2"
+      >
+        <i class="fa-solid" [ngClass]="isEditMode ? 'fa-rotate' : 'fa-floppy-disk'"></i>
+        {{ isEditMode ? 'Update' : 'Save' }}
+      </button>
+    </div>
+
+
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

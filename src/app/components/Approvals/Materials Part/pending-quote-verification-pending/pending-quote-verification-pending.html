@@ -1,0 +1,81 @@
+<app-smart-container [config]="containerConfig">
+
+  <ng-container *ngIf="!isMobileSession">
+    <!-- Loading -->
+    <div *ngIf="loading" class="d-flex justify-content-center align-items-center" style="min-height: 400px">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div *ngIf="!loading && error" class="alert alert-danger">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ error }}
+    </div>
+
+    <app-data-table
+      *ngIf="!loading && !error"
+      [columns]="columns"
+      [data]="verificationData"
+      [showFilterRow]="false"
+      [showViewButton]="false"
+      [showEditButton]="false"
+      [showDeleteButton]="false"
+      [showPagination]="true"
+      [pageSize]="10"
+      [visibleActions]="visibleActions"
+      [customActions]="verificationCustomActions"
+      (customAction)="onCustomAction($event)"
+      (cellValueChange)="onCellValueChange($event)"
+      [externalModalControl]="true"
+    ></app-data-table>
+
+    <!-- Verify Confirmation Modal -->
+    <app-confirm-modal
+      [isOpen]="verifyConfirmOpen"
+      type="confirm"
+      title="Verify Quote"
+      [message]="'Are you sure you want to verify the quote for ' + (pendingVerifyRow?.reqOrdNo ?? '') + '? This action cannot be undone.'"
+      confirmLabel="Yes, Verify"
+      cancelLabel="Cancel"
+      [actionStatus]="verifyActionStatus"
+      [successMessage]="verifySuccessMessage"
+      [errorMessage]="verifyErrorMessage"
+      (confirmed)="onVerifyConfirmed()"
+      (cancelled)="onVerifyCancelled()"
+    ></app-confirm-modal>
+
+    <!-- Revert Confirmation Modal -->
+    <app-revert-modal
+      [isOpen]="showRevertModal"
+      [itemDetails]="revertDetails"
+      [status]="revertActionStatus"
+      [responseMessage]="revertMessage"
+      (confirm)="onRevertConfirmed()"
+      (cancel)="closeRevertModal()"
+    ></app-revert-modal>
+  </ng-container>
+
+  <!-- Mobile: no list, just PDF generation status -->
+  <ng-container *ngIf="isMobileSession">
+    <div class="flex flex-col items-center justify-center py-20 gap-3">
+      <ng-container *ngIf="isGeneratingComparison">
+        <i class="fa-solid fa-spinner fa-spin text-blue-500 text-2xl"></i>
+        <span class="text-gray-500 text-sm">Generating PDF, please wait...</span>
+      </ng-container>
+      <ng-container *ngIf="!isGeneratingComparison">
+        <i class="fa-solid fa-circle-check text-green-500 text-2xl"></i>
+        <span class="text-gray-500 text-sm">Report generated. You may close this tab.</span>
+      </ng-container>
+    </div>
+  </ng-container>
+
+</app-smart-container>
+
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [type]="alertType"
+  [message]="alertMessage"
+  (close)="closeAlertModal()"
+></app-alert-modal>

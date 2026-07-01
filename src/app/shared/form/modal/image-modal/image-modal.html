@@ -1,0 +1,62 @@
+<!-- Image Viewer Modal -->
+<div
+  *ngIf="isOpen"
+  class="fixed inset-0 z-[9999] flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm px-3 sm:px-6"
+  (click)="closeModal()"
+>
+  <!-- Modal Container -->
+  <div
+    class="relative flex w-full max-w-xl max-h-[85vh] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header -->
+    <div
+      class="flex items-center justify-between bg-gradient-to-r from-blue-600 to-blue-500 px-4 py-2 shrink-0"
+    >
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <i [class]="headingIcon + ' text-white text-sm leading-none opacity-90 shrink-0'"></i>
+
+          <span
+            class="block min-w-0 truncate text-xs sm:text-sm font-medium text-white capitalize tracking-wide leading-none"
+          >
+            {{ heading | titlecase }}
+          </span>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        (click)="closeModal()"
+        class="rounded-full px-1 text-white transition hover:bg-white/15 focus:outline-none"
+        aria-label="Close image viewer"
+      >
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="flex-1 overflow-auto bg-gray-50 p-3 sm:p-4">
+      <div
+        class="flex min-h-[240px] sm:min-h-[320px] items-center justify-center rounded-xl border border-gray-200 bg-white shadow-inner"
+      >
+        <ng-container *ngIf="imageUrl; else noImage">
+          <img
+            [src]="imageUrl | safeUrl"
+            [alt]="heading"
+            class="max-h-[70vh] w-auto max-w-full rounded-lg object-contain transition-transform duration-300"
+          />
+        </ng-container>
+
+        <!-- Fallback -->
+        <ng-template #noImage>
+          <div class="flex flex-col items-center text-gray-400">
+            <i class="fa-regular fa-image text-4xl mb-2"></i>
+            <p class="text-sm">No image available</p>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+  </div>
+</div>

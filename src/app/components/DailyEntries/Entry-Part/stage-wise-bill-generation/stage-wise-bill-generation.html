@@ -1,0 +1,678 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="billForm">
+    <!-- ── Tabs ──────────────────────────────────────────────────────────── -->
+    <div class="border-b border-gray-200 overflow-x-auto mb-6">
+      <nav class="flex -mb-px w-full">
+        <button
+          *ngFor="let tab of tabs; let i = index"
+          type="button"
+          (click)="selectTab(i)"
+          class="flex-1 text-center py-3 border-b-2"
+          [ngClass]="
+            activeTab === i
+              ? 'border-blue-600 text-blue-600 font-semibold'
+              : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+          "
+        >
+          <i class="fa-solid mr-1" [ngClass]="tab.icon"></i>
+          {{ tab.label }}
+        </button>
+      </nav>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 0 – Bill Details                                                -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div *ngIf="activeTab === 0" class="space-y-4">
+      <!-- Row 1: Entry No · Entry Date · Project · Site -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <app-form-input
+          label="Entry No"
+          type="text"
+          formControlName="entryNo"
+          [readonly]="true"
+        ></app-form-input>
+
+        <!-- Entry Date: ALWAYS editable, even after Submit -->
+        <app-form-input
+          label="Entry Date"
+          type="date"
+          formControlName="entryDate"
+          [required]="true"
+          [max]="maxDate"
+          (valueChange)="clearFieldError('entryDate')"
+          [showRequired]="fieldValidationErrors['entryDate']"
+          [validation]="!!validationErrors['entryDate']"
+          [validationError]="validationErrors['entryDate']"
+        ></app-form-input>
+
+        <!-- Project: disabled after Submit -->
+        <app-form-input
+          label="Project Name"
+          type="dropdown"
+          formControlName="projectName"
+          placeholder="--Select--"
+          [required]="true"
+          [options]="projectOptions"
+          [searchable]="true"
+          [disabled]="isHeaderLocked || isEditMode || isReadOnly"
+          [showRequired]="fieldValidationErrors['projectName']"
+          [validation]="!!validationErrors['projectName']"
+          [validationError]="validationErrors['projectName']"
+          (valueChange)="onProjectChange($event); clearFieldError('projectName')"
+        ></app-form-input>
+
+        <!-- Site: disabled after Submit -->
+        <app-form-input
+          label="Site Name"
+          type="dropdown"
+          formControlName="siteName"
+          placeholder="--Select--"
+          [required]="true"
+          [options]="siteOptions"
+          [searchable]="true"
+          [disabled]="
+            isHeaderLocked || isEditMode || isReadOnly || !billForm.get('projectName')?.value
+          "
+          [showRequired]="fieldValidationErrors['siteName']"
+          [validation]="!!validationErrors['siteName']"
+          [validationError]="validationErrors['siteName']"
+          (valueChange)="onSiteChange($event); clearFieldError('siteName')"
+        ></app-form-input>
+      </div>
+
+      <!-- Row 2: Sub-Contractor · Bill No · Date From · Date To -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Sub-Contractor: disabled after Submit -->
+        <app-form-input
+          label="Sub-Contractor Name"
+          type="dropdown"
+          formControlName="subContractorName"
+          placeholder="--Select--"
+          [required]="true"
+          [options]="subContractorOptions"
+          [searchable]="true"
+          [disabled]="
+            isHeaderLocked || isEditMode || isReadOnly || !billForm.get('projectName')?.value
+          "
+          [showRequired]="fieldValidationErrors['subContractorName']"
+          [validation]="!!validationErrors['subContractorName']"
+          [validationError]="validationErrors['subContractorName']"
+          (valueChange)="onSubcontractorChange($event); clearFieldError('subContractorName')"
+        ></app-form-input>
+
+        <!-- Bill No: ALWAYS editable per spec -->
+        <app-form-input
+          label="Bill No"
+          type="text"
+          formControlName="billNo"
+          placeholder="Enter bill reference no."
+        ></app-form-input>
+
+        <!-- DateFrom: disabled after Submit -->
+        <app-form-input
+          label="Work Done Date From"
+          type="date"
+          formControlName="dateFrom"
+          [required]="true"
+          [max]="maxDate"
+          [disabled]="isHeaderLocked || isEditMode || isReadOnly"
+          (valueChange)="clearFieldError('dateFrom')"
+          [showRequired]="fieldValidationErrors['dateFrom']"
+          [validation]="!!validationErrors['dateFrom']"
+          [validationError]="validationErrors['dateFrom']"
+        ></app-form-input>
+
+        <!-- DateTo: disabled after Submit -->
+        <app-form-input
+          label="Work Done Date To"
+          type="date"
+          formControlName="dateTo"
+          [required]="true"
+          [min]="billForm.get('dateFrom')?.value"
+          [max]="maxDate"
+          [disabled]="isHeaderLocked || isEditMode || isReadOnly"
+          (valueChange)="clearFieldError('dateTo')"
+          [showRequired]="fieldValidationErrors['dateTo']"
+          [validation]="!!validationErrors['dateTo']"
+          [validationError]="validationErrors['dateTo']"
+        ></app-form-input>
+      </div>
+
+      <!-- Row 3: Rate Fixing No · Submit -->
+      <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_1fr_auto] gap-4 items-end">
+        <!-- Rate Fixing No: disabled after Submit -->
+        <app-form-input
+          label="Rate Fixing No"
+          type="dropdown"
+          formControlName="rateFixingNo"
+          placeholder="--Select--"
+          [required]="true"
+          [options]="rateFixingOptions"
+          [searchable]="true"
+          [disabled]="isHeaderLocked || isEditMode || isReadOnly"
+          [showRequired]="fieldValidationErrors['rateFixingNo']"
+          [validation]="!!validationErrors['rateFixingNo']"
+          [validationError]="validationErrors['rateFixingNo']"
+          (valueChange)="clearFieldError('rateFixingNo')"
+        ></app-form-input>
+
+        <div></div>
+        <div></div>
+        <div></div>
+
+        <!-- Submit: only in create mode, only before Submit lock -->
+        <div class="flex justify-end pb-1" *ngIf="!isReadOnly && !isEditMode && !isHeaderLocked">
+          <button
+            type="button"
+            (click)="onSubmitFetchBill()"
+            [disabled]="isLoading"
+            class="px-4 py-2 bg-blue-600 text-white flex items-center gap-2 hover:bg-blue-700 border-full whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <i *ngIf="!isLoading" class="fa-solid fa-paper-plane"></i>
+            <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+            {{ isLoading ? 'Loading...' : 'Submit' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- ── Payment Stage Table ───────────────────────────────────────────── -->
+      <div class="mt-4">
+        <h5 class="text-sm font-semibold text-gray-600 mb-2">Payment Stage</h5>
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse border border-gray-300 text-xs">
+            <thead class="bg-blue-600 text-white">
+              <tr>
+                <th class="px-2 py-2 border text-center w-10">S.No</th>
+                <th class="px-3 py-2 border text-left min-w-32">Payment Stage</th>
+                <th class="px-3 py-2 border text-right! w-20">Stage %</th>
+                <th class="px-3 py-2 border text-right! w-32">Amt</th>
+                <th class="px-3 py-2 border text-right! w-20">Prev %</th>
+                <th class="px-3 py-2 border text-right! w-26">Bal Stage %</th>
+                <th class="px-3 py-2 border text-right! w-28">Current %</th>
+                <th class="px-3 py-2 border text-right! w-32">Release Amt</th>
+                <th class="px-3 py-2 border text-left min-w-32">Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+              <ng-container *ngFor="let row of paymentStageRows; let i = index">
+                <tr class="hover:bg-gray-50" [class.bg-red-50]="!!row.currentPercentError">
+                  <td class="px-2 py-1.5 border text-center text-gray-700">{{ i + 1 }}</td>
+                  <td class="px-3 py-1.5 border text-gray-700 font-medium">
+                    {{ row.paymentStage }}
+                  </td>
+                  <td class="px-3 py-1.5 border text-right text-gray-700">
+                    {{ row.stagePercent.toFixed(2) }}
+                  </td>
+                  <td class="px-3 py-1.5 border text-right text-gray-700 font-semibold">
+                    {{ formatIndian(row.amt) }}
+                  </td>
+                  <td class="px-3 py-1.5 border text-right text-gray-700">
+                    {{ row.prevPercent.toFixed(2) }}
+                  </td>
+                  <td
+                    class="px-3 py-1.5 border text-right"
+                    [ngClass]="
+                      row.balStagePercent === 0 ? 'text-red-500 font-semibold' : 'text-gray-700'
+                    "
+                  >
+                    {{ row.balStagePercent.toFixed(2) }}
+                  </td>
+
+                  <!-- Current % — editable unless view mode or balStagePercent is 0 -->
+                  <td class="px-2 py-1 border">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      [value]="row.currentPercent === 0 ? '0.00' : row.currentPercent.toFixed(2)"
+                      [disabled]="isReadOnly || row.balStagePercent === 0"
+                      (focus)="onCurrentPercentFocus($event, row)"
+                      (input)="onCurrentPercentInput($event, row)"
+                      (blur)="onCurrentPercentBlur($event, row)"
+                      (keydown)="onCurrentPercentKeydown($event)"
+                      placeholder="0.00"
+                      [class.border-red-400]="!!row.currentPercentError"
+                      [class.bg-gray-100]="isReadOnly || row.balStagePercent === 0"
+                      [class.cursor-not-allowed]="isReadOnly || row.balStagePercent === 0"
+                      [class.bg-white]="!isReadOnly && row.balStagePercent !== 0"
+                      class="w-full px-1.5 py-1 text-right border border-gray-300 text-xs! rounded focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-gray-400"
+                    />
+                  </td>
+
+                  <td class="px-3 py-1.5 border text-right font-semibold text-gray-700">
+                    {{ formatIndian(row.releaseAmt) }}
+                  </td>
+
+                  <!-- Remarks -->
+                  <td class="px-2 py-1 border">
+                    <input
+                      type="text"
+                      [(ngModel)]="row.remarks"
+                      [ngModelOptions]="{ standalone: true }"
+                      [disabled]="isReadOnly || row.balStagePercent === 0"
+                      placeholder="Remarks"
+                      [class.bg-gray-100]="isReadOnly || row.balStagePercent === 0"
+                      [class.cursor-not-allowed]="isReadOnly || row.balStagePercent === 0"
+                      [class.bg-white]="!isReadOnly && row.balStagePercent !== 0"
+                      class="w-full px-1.5 py-1 border border-gray-300 rounded text-xs! placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                  </td>
+                </tr>
+              </ng-container>
+
+              <!-- Empty state -->
+              <tr *ngIf="paymentStageRows.length === 0">
+                <td colspan="9" class="px-4 py-10 text-center text-gray-500 text-sm">
+                  Fill header fields and click <strong>Submit</strong> to load payment stage data.
+                </td>
+              </tr>
+
+              <!-- Bill Amt total row -->
+              <tr *ngIf="paymentStageRows.length > 0" class="bg-blue-50 font-semibold text-xs">
+                <td colspan="7" class="px-3 py-2 text-right border">Bill Amt</td>
+                <td class="px-3 py-2 text-right border">
+                  {{ formatIndian(billAmt) }}
+                </td>
+                <td class="border"></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <!-- ── End TAB 0 ─────────────────────────────────────────────────────── -->
+
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <!-- TAB 1 – Bill & Deductions                                           -->
+    <!-- ════════════════════════════════════════════════════════════════════ -->
+    <div *ngIf="activeTab === 1" class="space-y-4">
+      <div class="flex flex-col lg:flex-row gap-6">
+        <!-- ── Left: Add/Less Panel ──────────────────────────────────────── -->
+        <div class="w-full lg:w-2/5">
+          <div class="overflow-x-auto border border-gray-300 rounded-lg">
+            <table class="min-w-full border-collapse border border-gray-300 table-fixed">
+              <thead class="sticky top-0 z-10 bg-blue-600 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left text-sm font-semibold border">DESCRIPTION</th>
+                  <th class="px-3 py-2 text-center text-sm font-semibold border w-16">+/−</th>
+                  <th class="px-3 py-2 text-center text-sm font-semibold border w-20">%</th>
+                  <th class="px-3 py-2 text-right text-sm font-semibold border w-28">AMOUNT</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let item of addLessItems">
+                  <td class="px-3 py-2 text-sm text-gray-700 border">{{ item.addLessName }}</td>
+                  <td class="px-3 py-2 text-center border">
+                    <span
+                      class="inline-flex items-center justify-center w-6 h-6 rounded-full font-semibold text-sm"
+                      [ngClass]="{
+                        'bg-green-100 text-green-700': item.addLessType === '+',
+                        'bg-red-100 text-red-700': item.addLessType === '-',
+                      }"
+                      >{{ item.addLessType }}</span
+                    >
+                  </td>
+                  <td class="px-3 py-2 border">
+                    <input
+                      type="text"
+                      inputmode="decimal"
+                      [formControl]="getAddLessControl(item.controlName)"
+                      (focus)="onPercentageFocus($event, item)"
+                      (blur)="onPercentageBlur($event, item)"
+                      (input)="onPercentageInput($event, item)"
+                      (keydown)="blockNonNumeric($event, true)"
+                      [class.bg-gray-100]="isReadOnly"
+                      [class.cursor-not-allowed]="isReadOnly"
+                      [class.pointer-events-none]="isReadOnly"
+                      class="w-full px-1.5 py-0.5 text-xs text-right border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-gray-400!"
+                      placeholder="0.00"
+                      autocomplete="off"
+                    />
+                  </td>
+                  <td class="px-3 py-2 text-xs text-right border">
+                    {{ formatIndian(getAddLessAmount(item)) }}
+                  </td>
+                </tr>
+                <tr class="bg-gray-100">
+                  <td
+                    colspan="3"
+                    class="px-3 py-2 border text-right text-xs font-semibold text-gray-600"
+                  >
+                    Total Add/Less
+                  </td>
+                  <td class="px-3 py-2 text-xs text-right border font-semibold">
+                    {{ formatIndian(getTotalAddLessAmount()) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ── Right: Summary ────────────────────────────────────────────── -->
+        <div
+          class="w-full lg:w-3/5 border border-gray-300 rounded-lg p-4 bg-white flex flex-col gap-4"
+        >
+          <!-- Bill Amt + Material Debit Amt -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Bill Amt</label>
+              <div class="px-2 py-2 text-sm text-right border border-gray-300 rounded bg-gray-100">
+                {{ formatIndian(billAmt) }}
+              </div>
+            </div>
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Material Debit Amt</label>
+              <input
+                type="text"
+                inputmode="decimal"
+                formControlName="materialDebitAmt"
+                (focus)="onNumericFocus($event, 'materialDebitAmt')"
+                (input)="onNumericInput($event, 'materialDebitAmt')"
+                (blur)="onNumericBlur($event, 'materialDebitAmt')"
+                (keydown)="blockNonNumeric($event, true)"
+                placeholder="0.00"
+                [class.bg-gray-100]="isReadOnly"
+                [class.cursor-not-allowed]="isReadOnly"
+                class="px-2 py-2 text-sm text-right border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+
+          <!-- Material Debit Remarks -->
+          <div class="flex flex-col">
+            <label class="text-sm font-semibold text-gray-600">Material Debit Remarks</label>
+            <textarea
+              rows="2"
+              formControlName="materialDebitRemarks"
+              placeholder="Enter remarks for material debit"
+              [class.bg-gray-100]="isReadOnly"
+              [class.cursor-not-allowed]="isReadOnly"
+              [class.resize-none]="isReadOnly"
+              class="w-full px-2 py-2 text-sm text-gray-700 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+            ></textarea>
+          </div>
+
+          <!-- Credit + Debit -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Credit Amt</label>
+              <input
+                type="text"
+                inputmode="decimal"
+                formControlName="creditAmt"
+                (focus)="onNumericFocus($event, 'creditAmt')"
+                (input)="onNumericInput($event, 'creditAmt')"
+                (blur)="onNumericBlur($event, 'creditAmt')"
+                (keydown)="blockNonNumeric($event, true)"
+                placeholder="0.00"
+                [class.bg-gray-100]="isReadOnly"
+                [class.cursor-not-allowed]="isReadOnly"
+                class="px-2 py-2 text-sm text-right border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Debit Amt</label>
+              <input
+                type="text"
+                inputmode="decimal"
+                formControlName="debitAmt"
+                (focus)="onNumericFocus($event, 'debitAmt')"
+                (input)="onNumericInput($event, 'debitAmt')"
+                (blur)="onNumericBlur($event, 'debitAmt')"
+                (keydown)="blockNonNumeric($event, true)"
+                placeholder="0.00"
+                [class.bg-gray-100]="isReadOnly"
+                [class.cursor-not-allowed]="isReadOnly"
+                class="w-full px-2 py-2 text-sm text-right border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+
+          <!-- Credit + Debit Remarks -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Credit Remarks</label>
+              <textarea
+                rows="2"
+                formControlName="creditRemarks"
+                placeholder="Enter credit remarks"
+                [class.bg-gray-100]="isReadOnly"
+                [class.cursor-not-allowed]="isReadOnly"
+                [class.resize-none]="isReadOnly"
+                class="w-full px-2 py-2 text-sm text-gray-700 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+              ></textarea>
+            </div>
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Debit Remarks</label>
+              <textarea
+                rows="2"
+                formControlName="debitRemarks"
+                placeholder="Enter debit remarks"
+                [class.bg-gray-100]="isReadOnly"
+                [class.cursor-not-allowed]="isReadOnly"
+                [class.resize-none]="isReadOnly"
+                class="px-2 py-2 text-sm text-gray-700 border border-gray-300 placeholder:text-gray-400 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Advance -->
+          <div class="grid grid-cols-2 gap-4">
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">To Be Deduction in Advance</label>
+              <div
+                class="w-full px-2 py-2 text-sm text-right border border-gray-300 rounded bg-gray-100"
+              >
+                {{ formatIndian(+billForm.getRawValue().toBeDeductionAdvance || 0) }}
+              </div>
+            </div>
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Advance Deduction Amt</label>
+              <input
+                type="text"
+                inputmode="decimal"
+                formControlName="advanceDeductionAmt"
+                (focus)="onNumericFocus($event, 'advanceDeductionAmt')"
+                (input)="onAdvanceDeductionInput($event)"
+                (blur)="onAdvanceDeductionBlur($event)"
+                (keydown)="blockNonNumeric($event, true)"
+                placeholder="0.00"
+                [class.bg-gray-100]="
+                  isReadOnly || (+billForm.getRawValue().toBeDeductionAdvance || 0) === 0
+                "
+                [class.cursor-not-allowed]="
+                  isReadOnly || (+billForm.getRawValue().toBeDeductionAdvance || 0) === 0
+                "
+                class="w-full px-2 py-2 text-sm text-right border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+            </div>
+          </div>
+
+          <!-- Bal Amt · Round Off · Net Bill Amt · Net Pay Amt -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Bal Amt</label>
+              <div
+                class="w-full px-2 py-2 text-sm text-right border border-gray-300 rounded bg-gray-100"
+              >
+                {{ formatIndian(balAmt) }}
+              </div>
+            </div>
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Round Off</label>
+              <input
+                type="text"
+                formControlName="roundOff"
+   (focus)="onRoundOffFocus($event)"
+(input)="onRoundOffInput($event)"
+(blur)="onRoundOffBlur($event)"
+(keydown)="onRoundOffKeydown($event)"
+                placeholder="0.00"
+                [class.bg-gray-100]="isReadOnly"
+                [class.cursor-not-allowed]="isReadOnly"
+                class="w-full px-2 py-2 text-sm text-right border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder:text-gray-400!"
+              />
+            </div>
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Net Bill Amt</label>
+              <div
+                class="w-full px-2 py-2 text-sm text-right border border-gray-300 rounded bg-gray-100"
+              >
+                {{ formatIndian(netBillAmt) }}
+              </div>
+            </div>
+            <div class="flex flex-col">
+              <label class="text-sm font-semibold text-gray-600">Net Pay Amt</label>
+              <div
+                class="w-full px-2 py-2 text-sm text-right border border-gray-300 rounded bg-gray-100"
+              >
+                {{ formatIndian(netPayAmt) }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Remarks + Prepared By -->
+          <app-form-input
+            label="Remarks"
+            type="textarea"
+            formControlName="remarks"
+            placeholder="Enter any remarks"
+            [rows]="3"
+          ></app-form-input>
+
+          <div class="flex justify-end">
+            <div class="flex flex-col w-full lg:w-1/3">
+              <label class="text-sm font-semibold text-gray-600">Prepared By</label>
+              <input
+                type="text"
+                formControlName="preparedBy"
+                readonly
+                class="w-full px-2 py-2 text-xs text-left border border-gray-300 rounded bg-gray-100 cursor-not-allowed"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- ── End TAB 1 ─────────────────────────────────────────────────────── -->
+
+    <!-- ── Bottom Navigation ──────────────────────────────────────────────── -->
+    <div class="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="px-4 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+          (click)="onExit()"
+        >
+          <i class="fa-solid" [ngClass]="isReadOnly ? 'fa-times' : 'fa-arrow-left'"></i>
+          {{ isReadOnly ? 'Exit' : 'Back' }}
+        </button>
+
+        <button
+          *ngIf="!isReadOnly && !isEditMode"
+          type="button"
+          class="px-4 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+          (click)="onClearClick()"
+        >
+          <i class="fa-solid fa-eraser"></i> Clear
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button
+          *ngIf="activeTab > 0"
+          type="button"
+          class="px-4 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+          (click)="goToPreviousTab()"
+        >
+          <i class="fa-solid fa-arrow-left"></i> Previous
+        </button>
+
+        <button
+          *ngIf="activeTab < tabs.length - 1"
+          type="button"
+          class="px-4 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+          (click)="goToNextTab()"
+        >
+          Next <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <!-- Save: create mode, last tab -->
+        <button
+          *ngIf="
+            activeTab === tabs.length - 1 &&
+            !isReadOnly &&
+            !isEditMode &&
+            !isVerifyMode &&
+            !isApproveMode
+          "
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onSave()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Saving...' : 'Save' }}
+        </button>
+
+        <!-- Update: edit mode, last tab -->
+        <button
+          *ngIf="activeTab === tabs.length - 1 && isEditMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onUpdate()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Updating...' : 'Update' }}
+        </button>
+
+        <!-- Verify: verify mode, last tab -->
+        <button
+          *ngIf="activeTab === tabs.length - 1 && isVerifyMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-green-600 text-white font-medium border-full hover:bg-green-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onVerify()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-circle-check"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Verifying...' : 'Verify' }}
+        </button>
+
+        <!-- Approve: approve mode, last tab -->
+        <button
+          *ngIf="activeTab === tabs.length - 1 && isApproveMode"
+          type="button"
+          [disabled]="isLoading"
+          class="px-6 py-2 bg-blue-600 text-white font-medium border-full hover:bg-green-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          (click)="onApprove()"
+        >
+          <i *ngIf="!isLoading" class="fa-solid fa-floppy-disk"></i>
+          <i *ngIf="isLoading" class="fa-solid fa-spinner fa-spin"></i>
+          {{ isLoading ? 'Approving...' : 'Approve' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

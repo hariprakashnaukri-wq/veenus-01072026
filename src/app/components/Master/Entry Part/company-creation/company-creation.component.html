@@ -1,0 +1,328 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+<app-image-modal
+  [isOpen]="showImageModal"
+  [imageUrl]="selectedImageUrl"
+  [heading]="'Company Logo'"
+  (close)="closeImageModal()"
+></app-image-modal>
+
+<app-smart-container
+  [config]="containerConfig"
+  [form]="companyForm"
+  [isEditMode]="isEditMode"
+  (onSave)="saveCompany()"
+  (onClear)="onClearClick()"
+  (onCancel)="onCancel()"
+>
+  <form [formGroup]="companyForm" class="max-w-7xl mx-auto">
+    <!-- Row 1: Company Name, Prefix, Contact Person -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-3">
+      <app-form-input
+        label="Company Name"
+        type="text"
+        formControlName="companyName"
+        placeholder="Enter company name"
+        [required]="true"
+        [titleCase]="true"
+        [showRequired]="fieldValidationErrors['companyName']"
+        [validation]="!!validationErrors['companyName']"
+        [validationError]="validationErrors['companyName']"
+        (valueChange)="onFieldInput('companyName')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Company Prefix"
+        labelHelper="(Only 5 alphabets)"
+        type="text"
+        formControlName="prefix"
+        placeholder="Enter prefix"
+        [showRequired]="fieldValidationErrors['prefix']"
+        [validation]="!!validationErrors['prefix']"
+        [validationError]="validationErrors['prefix']"
+        [required]="true"
+        [lettersOnly]="true"
+        [uppercase]="true"
+        [maxlength]="5"
+        (valueChange)="clearFieldError('prefix')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Contact Person"
+        type="text"
+        [customPattern]="'[^0-9]'"
+        formControlName="contactPerson"
+        [titleCase]="true"
+        [showRequired]="fieldValidationErrors['contactPerson']"
+        [validation]="!!validationErrors['contactPerson']"
+        [validationError]="validationErrors['contactPerson']"
+        placeholder="Enter contact person"
+        [required]="true"
+        (valueChange)="clearFieldError('contactPerson')"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 2: GST, Email, City -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-3">
+      <app-form-input
+        label="City"
+        type="dropdown"
+        formControlName="cityID"
+        [required]="true"
+        [options]="cityOptions"
+        [showRequired]="fieldValidationErrors['cityID']"
+        [validation]="!!validationErrors['cityID']"
+        [validationError]="validationErrors['cityID']"
+        [searchable]="true"
+        (valueChange)="clearFieldError('cityID')"
+      ></app-form-input>
+
+      <!-- GST Number Field -->
+      <app-form-input
+        label="GST Number"
+        labelHelper="(29XXXXX0000X0Z5)"
+        type="text"
+        formControlName="gstno"
+        placeholder="Enter GST number"
+        [customPattern]="'[A-Za-z0-9\\-]'"
+        [uppercase]="true"
+        [maxlength]="15"
+        [required]="true"
+        [showRequired]="fieldValidationErrors['gstno']"
+        [validation]="!!validationErrors['gstno']"
+        [validationError]="validationErrors['gstno']"
+        (valueChange)="clearFieldError('gstno')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Website"
+        type="text"
+        labelHelper="(www.example.com)"
+        formControlName="website"
+        [showRequired]="fieldValidationErrors['website']"
+        [validation]="!!validationErrors['website']"
+        [validationError]="validationErrors['website']"
+        placeholder="https://www.example.com"
+        [required]="true"
+        [lowercase]="true"
+        (valueChange)="clearFieldError('website')"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 3: Mobile & Fax, Address, Website -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-3">
+      <app-form-input
+        label="Mobile"
+        type="textarea"
+        [phoneOnly]="true"
+        [uppercase]="true"
+        formControlName="contactNo"
+        placeholder="Enter contact number"
+        [showRequired]="fieldValidationErrors['contactNo']"
+        [validation]="!!validationErrors['contactNo']"
+        [validationError]="validationErrors['contactNo']"
+        [required]="true"
+        [rows]="2"
+        (valueChange)="clearFieldError('contactNo')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Address"
+        type="textarea"
+        formControlName="companyAddress"
+        [titleCase]="true"
+        [showRequired]="fieldValidationErrors['companyAddress']"
+        [validation]="!!validationErrors['companyAddress']"
+        [validationError]="validationErrors['companyAddress']"
+        placeholder="Enter address"
+        [required]="true"
+        [rows]="2"
+        (valueChange)="clearFieldError('companyAddress')"
+      ></app-form-input>
+
+      <app-form-input
+        label="Email"
+        labelHelper="(example@gmail.com)"
+        type="textarea"
+        [rows]="2"
+        formControlName="email"
+        [showRequired]="fieldValidationErrors['email']"
+        [validation]="!!validationErrors['email']"
+        [validationError]="validationErrors['email']"
+        placeholder="Enter email"
+        [required]="true"
+        [lowercase]="true"
+        (valueChange)="clearFieldError('email')"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 4: Start Date, Op Balance, Type, Active, Logo -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-x-6 gap-y-4 mb-3">
+      <!-- Start Date (3 cols) -->
+      <div class="md:col-span-3">
+        <app-form-input
+          label="Start Date"
+          type="date"
+          formControlName="startDate"
+          [showRequired]="fieldValidationErrors['startDate']"
+          [validation]="!!validationErrors['startDate']"
+          [validationError]="validationErrors['startDate']"
+          (valueChange)="clearFieldError('startDate')"
+        ></app-form-input>
+      </div>
+
+      <!-- Op. Balance (2 cols) -->
+      <div class="md:col-span-2">
+        <app-form-input
+          label="Op. Balance"
+          type="text"
+          formControlName="opBalance"
+          placeholder="0.00"
+          [indiaCurrencyFormat]="true"
+          [numericOnly]="true"
+          [showRequired]="fieldValidationErrors['opBalance']"
+          [validation]="!!validationErrors['opBalance']"
+          [validationError]="validationErrors['opBalance']"
+          (valueChange)="clearFieldError('opBalance')"
+        ></app-form-input>
+      </div>
+
+      <!-- Type (2 cols) -->
+      <div class="md:col-span-2">
+        <app-form-input
+          label="Type"
+          type="dropdown"
+          formControlName="opBalType"
+          [showRequired]="fieldValidationErrors['opBalType']"
+          [validation]="!!validationErrors['opBalType']"
+          [validationError]="validationErrors['opBalType']"
+          [options]="[
+            { value: 'C', label: 'CREDIT' },
+            { value: 'D', label: 'DEBIT' },
+          ]"
+          [searchable]="false"
+          [hideSelectOption]="true"
+          (valueChange)="clearFieldError('opBalType')"
+        ></app-form-input>
+      </div>
+
+      <!-- Active Toggle & Company Logo (5 cols) -->
+      <div class="md:col-span-5">
+        <div class="flex items-start gap-6 h-full">
+          <!-- Company Logo -->
+          <div class="form-field flex flex-col h-full">
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Company Logo</label>
+
+            <!-- Hidden File Input -->
+            <input
+              type="file"
+              id="logoInput"
+              class="hidden"
+              accept="image/jpeg,image/jpg,.jpg,.jpeg,image/png"
+              (change)="onImageSelected($event)"
+              #fileInput
+            />
+
+            <!-- Upload Button (shown when no logo) -->
+            <div *ngIf="!imagePreviewUrl">
+              <label
+                for="logoInput"
+                title="Company Logo"
+                class="cursor-pointer px-3 py-2 border border-[#4318FF] rounded-md hover:bg-gray-50 transition-all duration-200 flex flex-row flex-nowrap items-center gap-x-32 text-sm w-fit h-[38px]"
+              >
+                <i class="fa-solid fa-cloud-arrow-up text-[#155DFC] text-base mr-2"></i>
+                <span class="text-[#155DFC] font-medium whitespace-nowrap">Upload Logo</span>
+              </label>
+            </div>
+
+            <div
+              *ngIf="imagePreviewUrl"
+              class="flex items-center gap-2 border border-green-200 rounded-md bg-green-10 px-2 h-[38px] w-fit shadow-sm"
+            >
+              <div
+                class="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center shrink-0"
+              >
+                <i class="fa-solid fa-check text-white text-[8px]"></i>
+              </div>
+              <span
+                class="text-xs font-medium text-blue-700 max-w-[90px] truncate"
+                title="{{ uploadedFileName }}"
+                >{{ uploadedFileName }}</span
+              >
+              <div class="w-px h-9 bg-green-200"></div>
+              <button
+                type="button"
+                (click)="viewLogo()"
+                title="View"
+                class="w-[24px] h-[24px] flex items-center justify-center rounded bg-white border border-blue-200 text-blue-600 hover:bg-blue-50 transition-all duration-200"
+              >
+                <i class="fa-solid fa-eye text-[10px]"></i>
+              </button>
+              <button
+                type="button"
+                (click)="removeImage()"
+                title="Remove"
+                class="w-[24px] h-[24px] flex items-center justify-center rounded bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-all duration-200"
+              >
+                <i class="fa-solid fa-trash-can text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Toggle -->
+          <!-- <div class="toggle-container flex flex-col justify-start">
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Active</label>
+            <button
+              type="button"
+              (click)="toggleActive()"
+              [class.bg-green-500]="companyForm.get('active')?.value"
+              [class.bg-red-500]="!companyForm.get('active')?.value"
+              class="toggle-switch relative inline-flex items-center h-[35px] rounded-full w-[66px] transition-colors duration-300"
+            >
+              <span class="sr-only">Toggle active status</span>
+              <span
+                [class.translate-x-[42px]]="companyForm.get('active')?.value"
+                [class.translate-x-1]="!companyForm.get('active')?.value"
+                class="inline-block h-[20px] w-[20px] transform rounded-full bg-white shadow-lg transition-transform duration-300"
+              ></span>
+              <span
+                class="absolute left-1.5 text-[9px] font-semibold text-white transition-opacity duration-300"
+                [class.opacity-100]="companyForm.get('active')?.value"
+                [class.opacity-0]="!companyForm.get('active')?.value"
+              >
+                Active
+              </span>
+              <span
+                class="absolute right-1 text-[9px] font-semibold text-white transition-opacity duration-300"
+                [class.opacity-100]="!companyForm.get('active')?.value"
+                [class.opacity-0]="companyForm.get('active')?.value"
+              >
+                Inactive
+              </span>
+            </button>
+          </div> -->
+
+          <!-- Active Toggle -->
+          <app-status-toggle
+            label="Active"
+            [value]="companyForm.get('active')?.value"
+            (valueChange)="toggleActive()"
+          />
+        </div>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

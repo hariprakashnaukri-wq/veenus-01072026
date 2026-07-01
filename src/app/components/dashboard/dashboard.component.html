@@ -1,0 +1,42 @@
+<div class="w-full pt-3 h-screen p-4">
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 w-full">
+    <!-- Revenue Card -->
+    <app-top-info-card
+      cardType="revenue"
+      [value]="revenueData.value"
+      [change]="revenueData.change"
+      [progressLines]="revenueData.progressLines"
+    ></app-top-info-card>
+
+    <!-- Active Users Card -->
+    <app-top-info-card
+      cardType="users"
+      [value]="usersData.value"
+      [change]="usersData.change"
+      [progressLines]="usersData.progressLines"
+    ></app-top-info-card>
+
+    <!-- Conversion Rate Card -->
+    <app-top-info-card
+      cardType="conversion"
+      [value]="conversionData.value"
+      [change]="conversionData.change"
+      [progressLines]="conversionData.progressLines"
+    ></app-top-info-card>
+
+    <!-- Engagement Card -->
+    <app-top-info-card
+      cardType="engagement"
+      [value]="engagementData.value"
+      [change]="engagementData.change"
+      [progressLines]="engagementData.progressLines"
+    ></app-top-info-card>
+  </div>
+
+  <div
+    class="grid grid-cols-1 md:grid-cols-2 h-full items-start pt-3 md:gap-3 w-full "
+  >
+     <app-construction-graph></app-construction-graph>
+     <app-cpu-utilization></app-cpu-utilization>
+  </div>
+</div>

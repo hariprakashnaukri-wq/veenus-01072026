@@ -1,0 +1,829 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+<!-- Passbook Viewer Modal -->
+<app-image-modal
+  [isOpen]="showPassbookViewer"
+  [imageUrl]="passbookViewerUrl"
+  [heading]="'Bank Passbook'"
+  [fileName]="passbookViewerFileName"
+  [headingIcon]="'fa-solid fa-book'"
+  (close)="closePassbookViewer()"
+></app-image-modal>
+
+<app-smart-container [config]="containerConfig">
+  <form
+    [formGroup]="supplierForm"
+    (ngSubmit)="onSave()"
+    class="bg-white rounded-lg shadow-sm border flex flex-col h-full min-w-0"
+  >
+    <!-- Modern Tab Navigation with Error Badges -->
+    <div class="border-b border-gray-200 overflow-x-auto overflow-y-hidden mb-1">
+      <nav class="flex -mb-px min-w-0 w-full border-b border-gray-200">
+        <!-- TAB 1: Basic Information -->
+        <button
+          type="button"
+          (click)="switchToTab('basic')"
+          class="group relative flex-1 py-3 md:py-4 px-3 sm:px-5 md:px-6 text-center font-medium text-xs sm:text-sm transition-all whitespace-nowrap border-b-2 flex-shrink-0 min-w-[110px]"
+          [ngClass]="{
+            'border-blue-600 text-blue-600 font-semibold': activeTab === 'basic',
+            'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+              activeTab !== 'basic',
+          }"
+        >
+          <span class="flex items-center justify-center gap-1 sm:gap-2">
+            <svg
+              class="w-4 h-4 sm:w-5 sm:h-5 transition-colors"
+              [ngClass]="{
+                'text-blue-600': activeTab === 'basic',
+                'text-gray-500 group-hover:text-gray-700': activeTab !== 'basic',
+              }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              />
+            </svg>
+            <span class="sm:hidden">Basic</span>
+            <span class="hidden sm:inline">Basic Information</span>
+          </span>
+
+          <!-- Error Badge -->
+          <span
+            *ngIf="tabErrorCounts['basic'] > 0"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full animate-pulse"
+            [title]="tabErrorCounts['basic'] + ' error(s)'"
+          >
+            {{ tabErrorCounts['basic'] }}
+          </span>
+
+          <!-- Success Checkmark -->
+          <span
+            *ngIf="isTabValid('basic')"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-white bg-emerald-600 rounded-full"
+            title="Completed"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </span>
+        </button>
+
+        <!-- TAB 2: Contact & Address -->
+        <button
+          type="button"
+          (click)="switchToTab('contact')"
+          class="group relative flex-1 py-3 md:py-4 px-3 sm:px-5 md:px-6 text-center font-medium text-xs sm:text-sm transition-all whitespace-nowrap border-b-2 flex-shrink-0 min-w-[130px]"
+          [ngClass]="{
+            'border-blue-600 text-blue-600 font-semibold': activeTab === 'contact',
+            'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+              activeTab !== 'contact',
+          }"
+        >
+          <span class="flex items-center justify-center gap-1 sm:gap-2">
+            <svg
+              class="w-4 h-4 sm:w-5 sm:h-5 transition-colors"
+              [ngClass]="{
+                'text-blue-600': activeTab === 'contact',
+                'text-gray-500 group-hover:text-gray-700': activeTab !== 'contact',
+              }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"
+              />
+            </svg>
+            <span class="sm:hidden">Contact</span>
+            <span class="hidden sm:inline">Contact & Address</span>
+          </span>
+
+          <!-- Error Badge -->
+          <span
+            *ngIf="tabErrorCounts['contact'] > 0"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full animate-pulse"
+            [title]="tabErrorCounts['contact'] + ' error(s)'"
+          >
+            {{ tabErrorCounts['contact'] }}
+          </span>
+
+          <!-- Success Checkmark -->
+          <span
+            *ngIf="isTabValid('contact')"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-white bg-emerald-600 rounded-full"
+            title="Completed"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </span>
+        </button>
+
+        <!-- TAB 3: Bank Details -->
+        <button
+          type="button"
+          (click)="switchToTab('bank')"
+          class="group relative flex-1 py-3 md:py-4 px-3 sm:px-5 md:px-6 text-center font-medium text-xs sm:text-sm transition-all whitespace-nowrap border-b-2 flex-shrink-0 min-w-[110px]"
+          [ngClass]="{
+            'border-blue-600 text-blue-600 font-semibold': activeTab === 'bank',
+            'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300':
+              activeTab !== 'bank',
+          }"
+        >
+          <span class="flex items-center justify-center gap-1 sm:gap-2">
+            <svg
+              class="w-4 h-4 sm:w-5 sm:h-5 transition-colors"
+              [ngClass]="{
+                'text-blue-600': activeTab === 'bank',
+                'text-gray-500 group-hover:text-gray-700': activeTab !== 'bank',
+              }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+              />
+            </svg>
+            <span class="sm:hidden">Bank</span>
+            <span class="hidden sm:inline">Bank Details</span>
+          </span>
+
+          <!-- Error Badge -->
+          <span
+            *ngIf="tabErrorCounts['bank'] > 0"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-xs font-bold text-white bg-red-500 rounded-full animate-pulse"
+            [title]="tabErrorCounts['bank'] + ' error(s)'"
+          >
+            {{ tabErrorCounts['bank'] }}
+          </span>
+
+          <!-- Success Checkmark -->
+          <span
+            *ngIf="isTabValid('bank')"
+            class="absolute top-2 right-2 flex items-center justify-center w-5 h-5 text-white bg-emerald-600 rounded-full"
+            title="Completed"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="3"
+                d="M5 13l4 4L19 7"
+              />
+            </svg>
+          </span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="flex-1 p-3 sm:p-6 md:p-8 min-w-0">
+      <!-- TAB 1: Basic Information -->
+      <div *ngIf="activeTab === 'basic'" class="space-y-4 sm:space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <app-form-input
+            label="Supplier No"
+            formControlName="supplierNo"
+            [readonly]="true"
+            [placeholder]="'Auto generated'"
+          ></app-form-input>
+
+          <app-form-input
+            label="Start Date"
+            type="date"
+                    [max]="maxDate"
+            formControlName="date"
+            [showRequired]="fieldValidationErrors['date']"
+            [validation]="!!validationErrors['date']"
+            [validationError]="validationErrors['date']"
+            (valueChange)="clearFieldError('date')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Supplier Name"
+            formControlName="supplierName"
+            [required]="true"
+            [titleCase]="true"
+            [customPattern]="'[a-zA-Z .]'"
+            [placeholder]="'Enter supplier name'"
+            [showRequired]="fieldValidationErrors['supplierName']"
+            [validation]="!!validationErrors['supplierName']"
+            [validationError]="validationErrors['supplierName']"
+            (valueChange)="clearFieldError('supplierName')"
+          ></app-form-input>
+
+          <!-- <app-form-input label="Scope Of Supply/Services" type="dropdown" formControlName="scope"
+                [searchable]="false" [required]="true" [options]="scopeOptions"
+                [showRequired]="fieldValidationErrors['scope']" [validation]="!!validationErrors['scope']"
+                [validationError]="validationErrors['scope']" (valueChange)="clearFieldError('scope')"></app-form-input> -->
+
+          <app-form-input
+            label="Extent Of Control"
+            type="dropdown"
+            formControlName="control"
+            [searchable]="true"
+            [required]="true"
+            [options]="controlOptions"
+            [showRequired]="fieldValidationErrors['control']"
+            [validation]="!!validationErrors['control']"
+            [validationError]="validationErrors['control']"
+            (valueChange)="clearFieldError('control')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Basis Of Selection"
+            type="dropdown"
+            formControlName="basis"
+            [searchable]="true"
+            [required]="true"
+            [options]="basisOptions"
+            [showRequired]="fieldValidationErrors['basis']"
+            [validation]="!!validationErrors['basis']"
+            [validationError]="validationErrors['basis']"
+            (valueChange)="clearFieldError('basis')"
+          ></app-form-input>
+
+          <app-form-input
+            label="ISO Certified"
+            type="dropdown"
+            formControlName="iso"
+            [searchable]="false"
+            [required]="true"
+            [options]="yesNoOptions"
+            [showRequired]="fieldValidationErrors['iso']"
+            [validation]="!!validationErrors['iso']"
+            [validationError]="validationErrors['iso']"
+            (valueChange)="clearFieldError('iso')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Scope Of Supply/Services"
+            type="dropdown"
+            formControlName="scope"
+            [searchable]="true"
+            [required]="true"
+            [options]="scopeOptions"
+            [showRequired]="fieldValidationErrors['scope']"
+            [validation]="!!validationErrors['scope']"
+            [validationError]="validationErrors['scope']"
+            (valueChange)="clearFieldError('scope')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Credit Days"
+            type="text"
+            formControlName="creditDays"
+            [required]="true"
+            [placeholder]="'Enter credit days'"
+            [showRequired]="fieldValidationErrors['creditDays']"
+            [validation]="!!validationErrors['creditDays']"
+            [validationError]="validationErrors['creditDays']"
+            (valueChange)="clearFieldError('creditDays')"
+            (focusEvent)="onNumericFieldFocus('creditDays')"
+            (blurEvent)="onNumericFieldBlur('creditDays')"
+          ></app-form-input>
+
+          <app-form-input
+            label="GST No"
+            labelHelper="(29XXXXX0000X0Z5)"
+            formControlName="gstNo"
+            [required]="true"
+            [placeholder]="'Enter GST number'"
+            [customPattern]="'[A-Za-z0-9\\-]'"
+            [uppercase]="true"
+            [maxlength]="15"
+            [showRequired]="fieldValidationErrors['gstNo']"
+            [validation]="!!validationErrors['gstNo']"
+            [validationError]="validationErrors['gstNo']"
+            (valueChange)="clearFieldError('gstNo')"
+          ></app-form-input>
+
+          <app-form-input
+            label="PAN No"
+            type="text"
+            formControlName="panNo"
+            labelHelper="(ABCDE1234F)"
+            [required]="true"
+            [placeholder]="'Enter PAN number'"
+            [customPattern]="'[A-Za-z0-9\\-]'"
+            [uppercase]="true"
+            [maxlength]="10"
+            [showRequired]="fieldValidationErrors['panNo']"
+            [validation]="!!validationErrors['panNo']"
+            [validationError]="validationErrors['panNo']"
+            (valueChange)="clearFieldError('panNo')"
+          ></app-form-input>
+
+          <!-- Opening Balance -->
+          <app-form-input
+            label="Opening Balance"
+            type="text"
+            formControlName="balance"
+            placeholder="0.00"
+            [indiaCurrencyFormat]="true"
+            [numericOnly]="true"
+            [showRequired]="fieldValidationErrors['balance']"
+            [validation]="!!validationErrors['balance']"
+            [validationError]="validationErrors['balance']"
+            (valueChange)="clearFieldError('balance')"
+          ></app-form-input>
+
+          <div class="flex items-start gap-6">
+            <div class="w-32">
+              <app-form-input
+                label="Type"
+                type="dropdown"
+                [hideSelectOption]="true"
+                formControlName="balanceType"
+                [options]="balanceTypeOptions"
+                [searchable]="false"
+              ></app-form-input>
+            </div>
+
+            <!-- Active Toggle Switch -->
+            <div class="toggle-container flex flex-col pt-0.5">
+              <label class="block text-sm font-medium text-gray-700 mb-1.5">Active</label>
+              <button
+                type="button"
+                (click)="toggleActive()"
+                [class.bg-green-500]="supplierForm.get('active')?.value === 'Y'"
+                [class.bg-red-500]="supplierForm.get('active')?.value !== 'Y'"
+                class="toggle-switch relative inline-flex items-center h-9.5 rounded-full w-[87px] transition-colors duration-300"
+              >
+                <span class="sr-only">Toggle active status</span>
+                <span
+                  [class.translate-x-[52px]]="supplierForm.get('active')?.value === 'Y'"
+                  [class.translate-x-1]="supplierForm.get('active')?.value !== 'Y'"
+                  class="inline-block h-8 w-8 transform rounded-full bg-white shadow-lg transition-transform duration-300"
+                ></span>
+                <span
+                  class="absolute left-2 text-[10px] font-semibold text-white transition-opacity duration-300"
+                  [class.opacity-100]="supplierForm.get('active')?.value === 'Y'"
+                  [class.opacity-0]="supplierForm.get('active')?.value !== 'Y'"
+                >
+                  Active
+                </span>
+                <span
+                  class="absolute right-2 text-[10px] font-semibold text-white transition-opacity duration-300"
+                  [class.opacity-100]="supplierForm.get('active')?.value !== 'Y'"
+                  [class.opacity-0]="supplierForm.get('active')?.value === 'Y'"
+                >
+                  Inactive
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Contact & Address -->
+      <div *ngIf="activeTab === 'contact'" class="space-y-4 sm:space-y-6">
+        <!-- <div class="mb-4 pl-3 border-l-4 border-blue-600">
+              <h3 class="text-[9px] font-bold text-gray-800 uppercase tracking-wide">Contact Information</h3>
+            </div> -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <app-form-input
+            label="Contact Person"
+            [required]="true"
+            [titleCase]="true"
+            formControlName="contactPerson"
+            [placeholder]="'Enter contact person'"
+            [customPattern]="'[a-zA-Z\\s\\-\\.]'"
+            [showRequired]="fieldValidationErrors['contactPerson']"
+            [validation]="!!validationErrors['contactPerson']"
+            [validationError]="validationErrors['contactPerson']"
+            (valueChange)="clearFieldError('contactPerson')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Contact No"
+            type="tel"
+            formControlName="contactNo"
+            [required]="true"
+            [placeholder]="'Enter contact number'"
+            [customPattern]="'[0-9\\+\\-\\(\\)\\.\\s]'"
+            [showRequired]="fieldValidationErrors['contactNo']"
+            [validation]="!!validationErrors['contactNo']"
+            [validationError]="validationErrors['contactNo']"
+            (valueChange)="clearFieldError('contactNo')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Email"
+            labelHelper="(example@gmail.com)"
+            type="email"
+            formControlName="email"
+            [lowercase]="true"
+            [required]="true"
+            [placeholder]="'Enter email'"
+            [showRequired]="fieldValidationErrors['email']"
+            [validation]="!!validationErrors['email']"
+            [validationError]="validationErrors['email']"
+            (valueChange)="clearFieldError('email')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Address"
+            type="textarea"
+            formControlName="address"
+            [required]="true"
+            [titleCase]="true"
+            [rows]="3"
+            [placeholder]="'Enter address'"
+            [showRequired]="fieldValidationErrors['address']"
+            [validation]="!!validationErrors['address']"
+            [validationError]="validationErrors['address']"
+            (valueChange)="clearFieldError('address')"
+          ></app-form-input>
+
+          <app-form-input
+            label="City"
+            type="dropdown"
+            formControlName="city"
+            [required]="true"
+            [searchable]="true"
+            [options]="cityOptions"
+            [showRequired]="fieldValidationErrors['city']"
+            [validation]="!!validationErrors['city']"
+            [validationError]="validationErrors['city']"
+            (valueChange)="clearFieldError('city')"
+          ></app-form-input>
+
+          <app-form-input
+            label="Pincode"
+            type="text"
+            formControlName="pincode"
+            [required]="true"
+            [placeholder]="'Enter pincode'"
+            [customPattern]="'[0-9\\-]'"
+            [maxlength]="7"
+            [showRequired]="fieldValidationErrors['pincode']"
+            [validation]="!!validationErrors['pincode']"
+            [validationError]="validationErrors['pincode']"
+            (valueChange)="clearFieldError('pincode')"
+          ></app-form-input>
+        </div>
+      </div>
+
+      <!-- TAB 3: Bank Details -->
+      <div *ngIf="activeTab === 'bank'" class="space-y-4 sm:space-y-6">
+        <div
+          class="flex flex-col sm:flex-row items-start sm:items-center justify-end gap-3 mb-3 sm:mb-4"
+        >
+          <!-- <div class="mb-0 pl-3 border-l-4 border-blue-600">
+                <h3 class="text-[9px] font-bold text-gray-800 uppercase tracking-wide">
+                  Bank Details <span class="text-red-500">*</span>
+                </h3>
+              </div> -->
+          <!-- <button type="button" (click)="addRow()"
+            class="px-3 py-2 bg-blue-600 text-white text-sm font-medium border-five hover:bg-blue-700 transition-all">
+            Add
+          </button> -->
+          <button
+            type="button"
+            (click)="addRow()"
+            class="w-auto px-3 py-2.5 text-sm! bg-blue-600 text-white hover:bg-blue-700 transition font-medium border-five"
+          >
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+
+        <div class="border border-gray-200 overflow-hidden mb-6">
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse min-w-[1200px]">
+              <thead>
+                <tr class="bg-blue-600 text-white">
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 w-16"
+                  >
+                    S.NO
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 min-w-[200px]"
+                  >
+                    BANK NAME
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 min-w-[200px]"
+                  >
+                    ACCOUNT HOLDER NAME
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 min-w-[180px]"
+                  >
+                    ACCOUNT NUMBER
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 min-w-[150px]"
+                  >
+                    BRANCH NAME
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-left text-xs font-semibold border-r border-blue-500 min-w-[120px]"
+                  >
+                    IFSC CODE
+                  </th>
+                  <th
+                    class="px-1 py-2.5 text-left text-xs font-semibold border-r border-blue-500 w-32"
+                  >
+                    PASSBOOK IMAGE
+                  </th>
+                  <th
+                    class="px-3 py-2.5 text-center text-xs font-semibold border-r border-blue-500 w-24"
+                  >
+                    ACTIVE
+                  </th>
+                  <th class="px-3 py-2.5 text-center text-xs font-semibold w-20">ACTION</th>
+                </tr>
+              </thead>
+
+              <tbody formArrayName="bankRows" class="bg-white">
+                <tr
+                  *ngFor="let row of bankRows.controls; let i = index"
+                  [formGroupName]="i"
+                  class="border-b border-gray-200 hover:bg-gray-50"
+                >
+                  <!-- S.NO -->
+                  <td class="px-3 py-2 text-sm text-gray-700 border-r border-gray-200 text-center">
+                    {{ i + 1 }}
+                  </td>
+
+                  <!-- Bank Name Dropdown -->
+                  <td class="px-2 py-2 border-r border-gray-200 relative z-10">
+                    <select
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all disabled:bg-gray-50 disabled:text-black disabled:border-gray-200 disabled:cursor-not-allowed"
+                      formControlName="bankId"
+                      (change)="onBankSelected(row)"
+                    >
+                      <option [ngValue]="''">--Select--</option>
+                      <option *ngFor="let bank of bankOptions" [ngValue]="bank.value">
+                        {{ bank.label }}
+                      </option>
+                    </select>
+                  </td>
+
+                  <!-- Account Name -->
+                  <td class="px-2 py-2 border-r border-gray-200">
+                    <input
+                      type="text"
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder:text-gray-400 disabled:bg-gray-50 disabled:text-black disabled:border-gray-200 disabled:cursor-not-allowed"
+                      formControlName="accountName"
+                      (input)="allowOnlyAlphabets($event, row.get('accountName'))"
+                      placeholder="Enter account name"
+                    />
+                  </td>
+
+                  <!-- Account Number -->
+                  <td class="px-2 py-2 border-r border-gray-200">
+                    <input
+                      type="text"
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder:text-gray-400 disabled:bg-gray-50 disabled:text-black disabled:border-gray-200 disabled:cursor-not-allowed"
+                      formControlName="accountNumber"
+                      (input)="allowOnlyNumbers($event, row.get('accountNumber'))"
+                      placeholder="Enter account number"
+                    />
+                  </td>
+
+                  <!-- Branch -->
+                  <td class="px-2 py-2 border-r border-gray-200">
+                    <input
+                      type="text"
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder:text-gray-400 disabled:bg-gray-50 disabled:text-black disabled:border-gray-200 disabled:cursor-not-allowed"
+                      formControlName="branch"
+                      (input)="allowOnlyAlphabets($event, row.get('branch'))"
+                      placeholder="Enter branch"
+                    />
+                  </td>
+
+                  <!-- IFSC -->
+                  <td class="px-2 py-2 border-r border-gray-200">
+                    <input
+                      type="text"
+                      class="w-full px-2 py-1.5 text-sm border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder:text-gray-400 disabled:bg-gray-50 disabled:text-black disabled:border-gray-200 disabled:cursor-not-allowed"
+                      formControlName="ifsc"
+                      placeholder="Enter IFSC"
+                      maxlength="11"
+                    />
+                  </td>
+
+                  <!-- Passbook Image -->
+                  <td class="px-2 py-2 border-r border-gray-200">
+                    <!-- Upload Button -->
+                    <div *ngIf="!row.get('passbookImageName')?.value" class="w-full">
+                      <input
+                        type="file"
+                        [id]="'passbookInput-' + i"
+                        class="hidden"
+                        accept="image/jpeg,image/jpg,image/png,image/webp,image/avif,application/pdf"
+                        (change)="onPassbookImageSelect($event, i)"
+                      />
+                      <label
+                        [for]="'passbookInput-' + i"
+                        class="cursor-pointer px-2 py-2 border border-[#4318FF] rounded-md hover:bg-gray-50 transition-all duration-200 flex items-center justify-center text-xs w-full h-[36px]"
+                      >
+                        <div class="flex items-center justify-center gap-1.5">
+                          <i class="fa-solid fa-cloud-arrow-up text-[#155DFC] text-sm mr-1.5"></i>
+                          <span class="text-[#155DFC] font-medium whitespace-nowrap">Upload</span>
+                        </div>
+                      </label>
+                    </div>
+
+                    <!-- Passbook Preview -->
+                    <div
+                      *ngIf="row.get('passbookImageName')?.value"
+                      class="flex items-center gap-2 border border-green-200 rounded-md bg-green-10 px-2 h-[38px] w-fit shadow-sm"
+                    >
+                      <div
+                        class="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center shrink-0"
+                      >
+                        <i class="fa-solid fa-check text-white text-[8px]"></i>
+                      </div>
+
+                      <!-- Filename with custom tooltip -->
+                      <span
+                        class="text-xs font-medium text-blue-700 max-w-[90px] truncate relative group cursor-default"
+                        [title]="row.get('passbookImageName')?.value"
+                      >
+                        {{ row.get('passbookImageName')?.value }}
+                        <span
+                          class="absolute -top-8 left-1/2 -translate-x-1/2 z-50 px-2.5 py-1 rounded-md bg-gray-800 text-white text-[10px] font-medium whitespace-nowrap shadow-lg opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100 transition-all duration-200 pointer-events-none"
+                        >
+                          {{ row.get('passbookImageName')?.value }}
+                          <span
+                            class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"
+                          ></span>
+                        </span>
+                      </span>
+
+                      <div class="w-px h-9 bg-green-200"></div>
+                      <button
+                        type="button"
+                        (click)="viewPassbookImage(i)"
+                        title="View"
+                        class="w-[24px] h-[24px] flex items-center justify-center rounded bg-white border border-blue-200 text-blue-600 hover:bg-blue-50 transition-all duration-200"
+                      >
+                        <i class="fa-solid fa-eye text-[10px]"></i>
+                      </button>
+                      <button
+                        type="button"
+                        (click)="removePassbookImage(i)"
+                        title="Remove"
+                        class="w-[24px] h-[24px] flex items-center justify-center rounded bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-all duration-200"
+                      >
+                        <i class="fa-solid fa-trash-can text-[10px]"></i>
+                      </button>
+                    </div>
+                  </td>
+                  <!-- Active Checkbox -->
+                  <td class="px-2 py-2 text-center border-r border-gray-200">
+                    <input
+                      type="checkbox"
+                      formControlName="active"
+                      (change)="setActive(i)"
+                      class="w-4 h-4 cursor-pointer"
+                    />
+                  </td>
+
+                  <!-- Delete Button -->
+                  <td class="px-2 py-2 text-center">
+                    <button
+                      type="button"
+                      (click)="removeRow(i)"
+                      [disabled]="bankRows.length === 1"
+                      class="p-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors disabled:text-red-600 disabled:cursor-not-allowed disabled:hover:bg-transparent"
+                      [title]="bankRows.length <= 1 ? 'Cannot delete last row' : 'Delete row'"
+                    >
+                      <svg
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-8 0h8" />
+                        <path d="M5 6h14l-1.5 14.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 6z" />
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <p class="text-xs sm:text-sm text-gray-500 mt-3">Only one bank can be marked as active.</p>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div
+      class="flex items-center justify-between mt-6 pt-4 border-t bg-gray-50 px-6 py-4 rounded-b-lg"
+    >
+      <!-- Left Side: Clear/Back Button (always visible) -->
+      <div>
+        <button
+          type="button"
+          (click)="isViewMode ? handleRedirect() : isEditMode ? handleRedirect() : onClearClick()"
+          class="px-4 py-2 border border-full border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+        >
+          <i
+            class="fa-solid"
+            [ngClass]="isViewMode || isEditMode ? 'fa-arrow-left' : 'fa-eraser'"
+          ></i>
+          {{ isViewMode || isEditMode ? 'Back' : 'Clear' }}
+        </button>
+      </div>
+
+      <!-- Right Side: Previous / Next / Save Buttons -->
+      <div class="flex items-center gap-3">
+        <!-- Previous Button -->
+        <button
+          type="button"
+          *ngIf="activeTab !== 'basic'"
+          (click)="previousTab()"
+          class="px-4 py-2 border border-full border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          Previous
+        </button>
+
+        <!-- Next Button -->
+        <button
+          type="button"
+          *ngIf="activeTab !== 'bank' && canProceedToNext()"
+          (click)="nextTab()"
+          class="save-btn px-4 py-2 border-full bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2"
+        >
+          Next
+          <i class="fa-solid fa-arrow-right"></i>
+        </button>
+
+        <!-- Save/Update Button - Only show on Bank Details tab and NOT in view mode -->
+        <button
+          *ngIf="activeTab === 'bank' && !isViewMode"
+          type="submit"
+          [disabled]="isLoading"
+          class="save-btn px-4 py-2 border-full bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2"
+        >
+          <svg *ngIf="isLoading" class="animate-spin h-4 w-4" fill="none" viewBox="0 0 24 24">
+            <circle
+              class="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              stroke-width="4"
+            ></circle>
+            <path
+              class="opacity-75"
+              fill="currentColor"
+              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+            ></path>
+          </svg>
+          <i
+            *ngIf="!isLoading"
+            class="fa-solid"
+            [ngClass]="isEditMode ? 'fa-rotate' : 'fa-floppy-disk'"
+          ></i>
+          <span>{{ isLoading ? 'Saving...' : isEditMode ? 'Update' : 'Save' }}</span>
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

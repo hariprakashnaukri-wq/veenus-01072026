@@ -1,0 +1,344 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+
+  <!-- Row 1: Project, Site, Sub-Contractor, Entry No -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+        <app-form-input
+      label="Entry No"  
+      type="text"
+      [(ngModel)]="entryNo"
+      [ngModelOptions]="{ standalone: true }"
+      [readonly]="true"
+      placeholder="Auto Generated"
+    ></app-form-input>
+    <app-form-input
+      label="Project Name"
+      type="dropdown"
+      [(ngModel)]="projectId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="projectOptions"
+      [disabled]="projectsLoading || isViewMode || isEditMode || isApproveMode"
+      [showRequired]="fieldValidationErrors['projectName']"
+      [validation]="!!validationErrors['projectName']"
+      [validationError]="validationErrors['projectName']"
+      [searchable]="true"
+      (valueChange)="onProjectChange($event)"
+    ></app-form-input>
+
+    <app-form-input
+      label="Site Name"
+      type="dropdown"
+      [(ngModel)]="siteId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="siteOptions"
+      [disabled]="sitesLoading || !projectId || isViewMode || isEditMode || isApproveMode"
+      [showRequired]="fieldValidationErrors['siteName']"
+      [validation]="!!validationErrors['siteName']"
+      [validationError]="validationErrors['siteName']"
+      [searchable]="true"
+      (valueChange)="onSiteChange($event)"
+    ></app-form-input>
+
+    <app-form-input
+      label="Sub-Contractor Name"
+      type="dropdown"
+      [(ngModel)]="subContractorId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="subContractorOptions"
+      [disabled]="subContractorsLoading || !siteId || isViewMode || isEditMode || isApproveMode"
+      [showRequired]="fieldValidationErrors['subContractorName']"
+      [validation]="!!validationErrors['subContractorName']"
+      [validationError]="validationErrors['subContractorName']"
+      [searchable]="true"
+      (valueChange)="onSubContractorChange($event)"
+    ></app-form-input>
+
+
+  </div>
+
+  <!-- Row 2: Entry Type, Ref No, Entry Date -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+    <app-form-input
+      label="Entry Type"
+      type="dropdown"
+      [(ngModel)]="entryType"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="entryTypeOptions"
+         [uppercase]="true"
+      [disabled]="true"
+      [showRequired]="fieldValidationErrors['entryType']"
+      [validation]="!!validationErrors['entryType']"
+      [validationError]="validationErrors['entryType']"
+      (valueChange)="onEntryTypeChange($event)"
+    ></app-form-input>
+
+    <app-form-input
+      label="Ref No"
+      type="text"
+      [(ngModel)]="refNo"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="Enter Ref No"
+      [readonly]="isViewMode"
+    ></app-form-input>
+
+    <app-form-input
+      label="Entry Date"
+      type="date"
+      [(ngModel)]="entryDate"
+      [ngModelOptions]="{ standalone: true }"
+      [max]="maxDate"
+      [required]="true"
+      [showRequired]="fieldValidationErrors['entryDate']"
+      [validation]="!!validationErrors['entryDate']"
+      [validationError]="validationErrors['entryDate']"
+      (valueChange)="clearFieldError('entryDate')"
+      [readonly]="isViewMode"
+    ></app-form-input>
+  </div>
+
+  <!-- DPR Loading Spinner -->
+  <div *ngIf="dprLoading" class="flex items-center gap-2 mb-3 text-blue-600 text-sm">
+    <div class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
+    Loading work items...
+  </div>
+
+  <!-- Work Items Table -->
+<div class="bg-gray-50 p-4 rounded-lg mb-4">
+  <div class="overflow-x-auto border border-gray-200 rounded">
+
+    <table class="border-collapse text-sm" style="min-width: 1100px; width: 100%;">
+      <thead class="bg-blue-600 text-white">
+        <tr>
+          <th class="px-2 py-2 text-center font-semibold border bg-blue-600"
+              style="position:sticky; left:0; z-index:3; min-width:50px; width:50px;">S.No</th>
+
+          <th class="px-2 py-2 text-center font-semibold border bg-blue-600"
+              style="position:sticky; left:50px; z-index:3; min-width:100px; width:100px;">BOQ Code</th>
+
+          <th class="px-2 py-2 text-left font-semibold border bg-blue-600"
+              style="position:sticky; left:150px; z-index:3; min-width:280px; width:280px;">Item Description</th>
+
+          <th class="px-2 py-2 text-center font-semibold border bg-blue-600"
+              style="position:sticky; left:430px; z-index:3; min-width:70px; width:70px;">Unit</th>
+
+          <th class="px-2 py-2 text-right font-semibold border bg-blue-600"
+              style="position:sticky; left:500px; z-index:3; min-width:90px; width:90px;">Rate</th>
+
+          <th class="px-2 py-2 text-right font-semibold border bg-blue-600"
+              style="position:sticky; left:590px; z-index:3; min-width:100px; width:100px;">Bal BOQ Qty</th>
+
+          <th class="px-2 py-2 text-right font-semibold border" style="min-width:90px;">Qty</th>
+          <th class="px-2 py-2 text-right font-semibold border" style="min-width:90px;">Amount</th>
+          <th class="px-2 py-2 text-left font-semibold border" style="min-width:180px;">Work Remarks</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of paginatedRows; let i = index"
+            class="border-b hover:bg-gray-50"
+        >
+
+          <!-- S.No -->
+          <td class="px-2 py-1.5 border text-center text-gray-700 bg-inherit"
+              style="position:sticky; left:0; z-index:2;">{{ getDisplaySerialNumber(i) }}</td>
+
+          <!-- BOQ Code (readonly) -->
+          <td class="px-2 py-1.5 border text-center text-gray-700 bg-inherit"
+              style="position:sticky; left:50px; z-index:2;">
+            {{ row.boqCode || '-' }}
+          </td>
+
+          <!-- Item Description (readonly) -->
+          <td class="px-2 py-1.5 border text-gray-700 bg-inherit"
+              style="position:sticky; left:150px; z-index:2;">
+            {{ row.itemDescription || '-' }}
+          </td>
+
+          <!-- Unit (readonly) -->
+          <td class="px-2 py-1.5 border text-center text-gray-700 bg-inherit"
+              style="position:sticky; left:430px; z-index:2;">
+            {{ row.scaleName || '-' }}
+          </td>
+
+          <!-- Rate (readonly) -->
+          <td class="px-2 py-1.5 border text-right text-gray-700 bg-inherit"
+              style="position:sticky; left:500px; z-index:2;">
+            {{ (row.rate || 0).toFixed(2) }}
+          </td>
+
+          <!-- Bal BOQ Qty (readonly) -->
+          <td class="px-2 py-1.5 border text-right text-gray-700 bg-inherit"
+              style="position:sticky; left:590px; z-index:2;">
+            {{ (row.balBoqQty || 0).toFixed(3) }}
+          </td>
+
+          <!-- Qty (editable) -->
+          <td class="px-2 py-1.5 border">
+            <input
+              type="text"
+              [(ngModel)]="row.qtyDisplay"  
+              [ngModelOptions]="{ standalone: true }"
+              (focus)="onQtyFocus($event, row)"
+              (blur)="onQtyBlur($event, row)"
+              (ngModelChange)="onQtyModelChange(row)"
+              (keydown)="blockNonNumeric($event)"
+              placeholder="0.000"
+              [readonly]="isViewMode" 
+              [class.border-red-500]="row.qtyError"
+              [class.ring-1]="row.qtyError"
+              [class.ring-red-500]="row.qtyError"
+              class="w-full px-1 py-1 text-sm border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-right"
+            />
+          </td>
+
+          <!-- Amount (calculated, readonly) -->
+          <td class="px-2 py-1.5 border text-right text-gray-700">
+            {{ (row.amount || 0).toFixed(2) }}
+          </td>
+
+          <!-- Work Remarks (editable) -->
+          <td class="px-2 py-1.5 border">
+            <input
+              type="text"
+              [(ngModel)]="row.workRemarks"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Remarks"
+              [readonly]="isViewMode"
+              class="w-full px-1 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+          </td>
+        </tr>
+
+        <!-- Empty state -->
+        <tr *ngIf="tableRows.length === 0 && !dprLoading">
+          <td colspan="9" class="px-4 py-8 text-center text-gray-500 border">
+            <ng-container *ngIf="!subContractorId">
+              Select Project, Site and Sub-Contractor to load work items.
+            </ng-container>
+            <ng-container *ngIf="subContractorId">
+              No work items found for the selected Sub-Contractor.
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+
+      <!-- Total row -->
+      <tfoot *ngIf="tableRows.length > 0">
+        <tr class="bg-blue-50 font-semibold">
+          <td colspan="7" class="px-3 py-2 text-right border text-sm text-gray-700">Total Amount</td>
+          <td class="px-2 py-2 border text-right text-sm text-gray-900">
+            {{ totalAmount.toFixed(2) }}
+          </td>
+          <td class="border"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+      <app-pagination
+      *ngIf="tableRows.length > 0"
+      [totalItems]="tableRows.length"
+      [entriesOptions]="[5, 10, 25, 50]"
+      [defaultEntriesPerPage]="10"
+      (pageChange)="onPaginationChange($event)"
+    ></app-pagination>
+</div>
+  <!-- Remarks + Prepared By -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+    <div class="w-[75%]">
+      <app-form-input
+        label="Remarks"
+        type="textarea"
+        [(ngModel)]="remarks"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="Enter remarks"
+        [rows]="3"
+        [readonly]="isViewMode"
+      ></app-form-input>
+    </div>
+    <div class="w-[50%] justify-self-end">
+      <app-form-input
+        label="Prepared By"
+        type="text"
+        [(ngModel)]="preparedBy"
+        [ngModelOptions]="{ standalone: true }"
+        [readonly]="true"
+      ></app-form-input>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="flex items-center gap-3 justify-end" *ngIf="!isViewMode && !isApproveMode && !isRevertMode">
+    <button
+      type="button"
+        class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+      (click)="isEditMode ? onCancel() : onClearClick()"
+    >
+      <i class="fa-solid" [ngClass]="isEditMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+      {{ isEditMode ? 'Back' : 'Clear' }}
+    </button>
+    <button
+      type="button"
+      class="px-3 py-2 border border-full bg-blue-600 text-white font-medium hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2"
+      
+      [disabled]="isSaving || isUpdating || dprLoading"
+      (click)="isEditMode ? onUpdate() : onSave()"
+    >
+      <i class="fa-solid" [ngClass]="isEditMode ? 'fa-rotate' : 'fa-floppy-disk'"></i>
+      {{ isEditMode ? (isUpdating ? 'Updating...' : 'Update') : (isSaving ? 'Saving...' : 'Save') }}
+    </button>
+  </div>
+
+  <!-- View mode back button -->
+  <div class="flex items-center gap-3 justify-end" *ngIf="isViewMode || isApproveMode || isRevertMode">
+    <button
+      type="button"
+      class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+      (click)="isApproveMode ? onBackFromApprove() : isRevertMode ? onBackFromRevert() : onCancel()"
+    >
+      <i class="fa-solid fa-arrow-left"></i>
+      Back
+    </button>
+    <button
+      *ngIf="isApproveMode"
+      type="button"
+      class="px-3 py-2 bg-green-600 text-white font-medium border-full hover:bg-green-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      [disabled]="isApproving"
+      (click)="onApprove()"
+    >
+      <i class="fa-solid" [ngClass]="isApproving ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>
+      {{ isApproving ? 'Approving...' : 'Approve' }}
+    </button>
+    <button
+      *ngIf="isRevertMode"
+      type="button"
+      class="px-3 py-2 bg-orange-600 text-white font-medium border-full hover:bg-orange-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      [disabled]="isReverting"
+      (click)="onRevert()"
+    >
+      <i class="fa-solid" [ngClass]="isReverting ? 'fa-spinner fa-spin' : 'fa-rotate-left'"></i>
+      {{ isReverting ? 'Reverting...' : 'Revert' }}
+    </button>
+  </div>
+
+</app-smart-container>
+
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data?"
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

@@ -1,0 +1,228 @@
+<!-- Alert Modal -->
+<div class="fixed inset-0 bg-black/20 bg-opacity-50 flex items-center justify-center z-[9999] backdrop-blur-md"
+  *ngIf="showAlertModal" (click)="hideAlert()">
+  <div class="bg-white rounded-2xl shadow-xl p-8 w-[90%] max-w-[380px] text-center relative"
+    (click)="$event.stopPropagation()">
+    <button class="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl font-bold leading-none"
+      (click)="hideAlert()" type="button">
+      <svg class="w-6 h-6 text-gray-500 group-hover:text-gray-700" fill="none" stroke="currentColor"
+        viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <div class="flex justify-center mb-4">
+      <lottie-player src="./assets/Common/error.json" background="transparent" speed="1"
+        style="width: 140px; height: 140px" autoplay loop></lottie-player>
+    </div>
+
+    <p class="text-gray-700 text-base mt-2 mb-6">{{ alertModalMessage }}</p>
+
+    <button type="button"
+      class="mt-2 bg-red-600 text-white px-8 py-2.5 border-full hover:bg-red-700 transition font-medium"
+      (click)="hideAlert()">
+      Close
+    </button>
+  </div>
+</div>
+
+<app-smart-container [config]="containerConfig" [form]="adjustmentForm" [isEditMode]="isEditMode"
+  (onSave)="isEditMode ? onUpdate() : onSave()" (onClear)="clearForm()" (onCancel)="onCancel()">
+  <form [formGroup]="adjustmentForm">
+    <div class="p-2 mb-4">
+      <!-- Row 1: Adjustment No, Project Name, Material Head Name -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
+        <app-form-input label="Adjustment No" type="text" formControlName="adjustmentNo" [readonly]="true"
+          [value]="adjustmentForm.get('adjustmentNo')?.value"></app-form-input>
+
+        <app-form-input label="Project Name" type="dropdown" formControlName="projectName" placeholder="--Select--"
+          [required]="true" [options]="projectOptions" [disabled]="projectsLoading"
+          [showRequired]="fieldValidationErrors['projectName']" [validation]="!!validationErrors['projectName']"
+          [validationError]="validationErrors['projectName']" [searchable]="true"
+          (valueChange)="clearFieldError('projectName')"></app-form-input>
+
+        <app-form-input label="Material Head Name" type="dropdown" formControlName="materialHeadName"
+          placeholder="--Select--" [options]="materialHeadOptions" [disabled]="materialHeadsLoading"
+          [searchable]="true"></app-form-input>
+      </div>
+
+      <!-- Row 2: Date, Site Name, Material SubItem -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-2">
+        <app-form-input label="Adjustment Date" type="date" formControlName="date" [max]="maxDate"
+          (valueChange)="clearFieldError('date')"></app-form-input>
+
+        <app-form-input label="Site Name" type="dropdown" formControlName="siteName" placeholder="--Select--"
+          [required]="true" [options]="siteOptions"
+          [showRequired]="fieldValidationErrors['siteName']" [validation]="!!validationErrors['siteName']"
+          [validationError]="validationErrors['siteName']" [searchable]="true"
+          (valueChange)="clearFieldError('siteName')"></app-form-input>
+
+        <app-form-input label="Material SubItem" type="dropdown" formControlName="materialSubItemName"
+          placeholder="--Select--" [options]="materialSubItemOptions" [disabled]="materialSubItemsLoading"
+          [searchable]="true"></app-form-input>
+      </div>
+
+      <!-- Row 3: Type -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <app-form-input label="Type" type="dropdown" formControlName="typeName" [options]="typeOptions"
+          [searchable]="false"></app-form-input>
+
+        <div></div>
+        <div></div>
+      </div>
+    </div>
+
+    <!-- Material Entry Section -->
+    <div class="bg-gray-50 p-4 rounded-lg mb-4 border border-blue-200">
+      <div class="grid grid-cols-1 md:grid-cols-[1.5fr_0.3fr_0.5fr_0.5fr_1.5fr_0.3fr_1fr_0.2fr] gap-4 mb-3 items-end">
+        <div>
+          <app-form-input label="From Item Name" type="dropdown" [(ngModel)]="fromMaterialName"
+            [ngModelOptions]="{ standalone: true }" placeholder="--Select--" [required]="true"
+            [options]="fromMaterialOptions" [searchable]="true"
+            [showRequired]="fieldValidationErrors['fromMaterialName']"
+            [validation]="!!validationErrors['fromMaterialName']"
+            [validationError]="validationErrors['fromMaterialName']"
+            (valueChange)="onFromMaterialNameChange($event)"></app-form-input>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Unit</label>
+          <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-0"
+            [(ngModel)]="fromMaterialUnit" [ngModelOptions]="{ standalone: true }" placeholder="-" readonly />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Stock Qty</label>
+          <input type="text" placeholder="0.00" [value]="displayStockQty" readonly
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-none transition-all placeholder-gray-400 text-right" />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Qty <span class="text-red-500">*</span></label>
+          <input type="text" inputmode="decimal" placeholder="0.00" [value]="displayQty" (focus)="onQtyFocus()"
+            (blur)="onQtyBlur()" (input)="onQtyInput($event)" (keydown)="blockNonNumeric($event)"
+            class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 transition-all placeholder-gray-400 text-right"
+            [ngClass]="{
+              'border-red-500 ring-2 ring-red-500': qtyValidated,
+              'border-gray-300 focus:ring-blue-500': !qtyValidated
+            }" autocomplete="off" />
+        </div>
+
+        <div>
+          <app-form-input label="To Item Name" type="dropdown" [(ngModel)]="toMaterialName"
+            [ngModelOptions]="{ standalone: true }" placeholder="--Select--" [required]="true"
+            [options]="toMaterialOptions" [searchable]="true"
+            (valueChange)="onToMaterialNameChange($event)"></app-form-input>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Unit</label>
+          <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-lg bg-gray-100 focus:outline-0"
+            [(ngModel)]="toMaterialUnit" [ngModelOptions]="{ standalone: true }" placeholder="-" readonly />
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-1">Remarks</label>
+          <input type="text" placeholder="Enter remarks" [(ngModel)]="materialRemarks"
+            [ngModelOptions]="{ standalone: true }"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
+            autocomplete="off" />
+        </div>
+
+        <div class="flex items-end">
+          <button type="button"
+            class="w-auto px-3 py-2.5 text-sm! bg-blue-600 text-white hover:bg-blue-700 transition font-medium border-five"
+            (click)="addMaterialToTable()">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Materials Table -->
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead class="bg-blue-600">
+            <tr>
+              <th class="w-[4%] px-3 py-2 text-left text-sm font-semibold text-white border border-blue-500">S.NO</th>
+              <th class="w-[18%] px-3 py-2 text-left text-sm font-semibold text-white border border-blue-500">ITEM NAME</th>
+              <th class="w-[6%] px-3 py-2 text-center text-sm font-semibold text-white border border-blue-500">UNIT</th>
+              <th class="w-[10%] px-3 py-2 text-right text-sm font-semibold text-white border border-blue-500">STOCK QTY</th>
+              <th class="w-[10%] px-3 py-2 text-right text-sm font-semibold text-white border border-blue-500">QTY</th>
+              <th class="w-[18%] px-3 py-2 text-left text-sm font-semibold text-white border border-blue-500">ITEM NAME</th>
+              <th class="w-[6%] px-3 py-2 text-center text-sm font-semibold text-white border border-blue-500">UNIT</th>
+              <th class="w-[18%] px-3 py-2 text-left text-sm font-semibold text-white border border-blue-500">REMARKS</th>
+              <th class="w-[6%] px-3 py-2 text-center text-sm font-semibold text-white border border-blue-500"></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of paginatedMaterials; let i = index" class="bg-white border-b hover:bg-gray-50">
+              <td class="px-4 py-2 text-sm text-gray-700 border text-center font-medium">
+                {{ getDisplaySerialNumber(i) }}
+              </td>
+              <td class="px-4 py-2 text-sm text-gray-700 border font-medium">
+                {{ item.fromMaterialName }}
+              </td>
+              <td class="px-4 py-2 text-sm text-gray-700 border text-center">
+                {{ item.fromMaterialUnit }}
+              </td>
+              <td class="px-4 py-2 text-sm text-gray-700 border text-right">
+                {{ (item.stockQty || 0).toFixed(2) }}
+              </td>
+              <td class="px-4 py-2 border text-right">
+                <input type="text" [(ngModel)]="item.displayQty" [ngModelOptions]="{standalone: true}"
+                  (focus)="onTableQtyFocus($event, item)"
+                  (blur)="onTableQtyBlur($event, item)"
+                  (ngModelChange)="onTableQtyInput(item)"
+                  (keydown)="blockNonNumeric($event)"
+                  class="w-full px-2 py-1 border rounded focus:outline-none focus:ring-2 text-right"
+                  [ngClass]="{
+                    'border-red-500 ring-2 ring-red-500': isInvalidMaterial(item.fromMaterialName),
+                    'border-gray-300 focus:ring-blue-500 bg-blue-50/50': !isInvalidMaterial(item.fromMaterialName)
+                  }" placeholder="0.00" />
+              </td>
+              <td class="px-4 py-2 text-sm text-gray-700 border font-medium">
+                {{ item.toMaterialName }}
+              </td>
+              <td class="px-4 py-2 text-sm text-gray-700 border text-center">
+                {{ item.toMaterialUnit }}
+              </td>
+              <td class="px-4 py-2 border">
+                <input type="text" [(ngModel)]="item.remarks" [ngModelOptions]="{standalone: true}"
+                  class="w-full px-2 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
+                  placeholder="-" />
+              </td>
+              <td class="px-3 py-2 text-center border">
+                <button
+                  class="w-8 h-8 flex items-center justify-center text-red-600 border border-red-600 rounded hover:bg-red-50 transition mx-auto"
+                  (click)="$event.stopPropagation(); $event.preventDefault(); removeMaterial(i)" type="button">
+                  <fa-icon [icon]="icons.trash" class="pointer-events-none"></fa-icon>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="paginatedMaterials.length === 0">
+              <td colspan="9" class="px-4 py-8 text-center text-gray-500 border">
+                No materials added yet
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <app-pagination *ngIf="materials.length > 0" [totalItems]="materials.length" [entriesOptions]="[5, 10, 25, 50]"
+          [defaultEntriesPerPage]="10" (pageChange)="onPaginationChange($event)"></app-pagination>
+      </div>
+    </div>
+
+    <!-- Bottom Section: Remarks & Prepared By -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="w-[75%] justify-self-start">
+        <app-form-input label="Remarks" type="textarea" formControlName="remarks" placeholder="Enter remarks"
+          [rows]="3"></app-form-input>
+      </div>
+
+      <div class="w-[50%] justify-self-end">
+        <app-form-input label="Prepared By" type="text" formControlName="preparedBy" [readonly]="true"></app-form-input>
+      </div>
+    </div>
+
+  </form>
+</app-smart-container>

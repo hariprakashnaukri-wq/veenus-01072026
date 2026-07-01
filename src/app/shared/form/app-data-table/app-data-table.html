@@ -1,0 +1,1477 @@
+<!-- app table's - Filter Row -->
+<div *ngIf="showFilterRow" class="mb-2 p-3 pb-4 bg-white rounded-lg! border border-gray-200">
+  <!-- External Filter Mode -->
+  <ng-container *ngIf="filterMode === 'external'">
+    <div
+      class="grid gap-3 items-end"
+      [ngClass]="{
+        'grid-cols-2 md:grid-cols-[1fr_1fr_100px]': externalFilterDropdowns.length === 0,
+        'grid-cols-2 md:grid-cols-[1fr_1fr_1fr_100px]': externalFilterDropdowns.length === 1,
+        'grid-cols-2 md:grid-cols-[1fr_1fr_1fr_1fr_100px]': externalFilterDropdowns.length === 2,
+        'grid-cols-2': externalFilterDropdowns.length > 2,
+      }"
+    >
+      <!-- From Date -->
+      <div class="flex flex-col">
+        <label class="block text-xs md:text-sm font-medium text-gray-700 mb-1">From Date</label>
+        <div class="relative">
+          <input
+            type="date"
+            class="w-full pl-2 pr-8 md:px-3 py-2 border text-xs md:text-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
+            [ngModel]="externalFromDate"
+            (ngModelChange)="externalFromDate = $event; onExternalFromDateChange()"
+            [max]="externalMaxDate"
+            style="min-height: 38px; -webkit-appearance: none"
+          />
+          <div
+            class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 md:hidden"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- To Date -->
+      <div class="flex flex-col">
+        <label class="block text-xs md:text-sm font-medium text-gray-700 mb-1">To Date</label>
+        <div class="relative">
+          <input
+            type="date"
+            class="w-full pl-2 pr-8 md:px-3 py-2 border text-xs md:text-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
+            [ngModel]="externalToDate"
+            (ngModelChange)="externalToDate = $event; onExternalToDateChange()"
+            [min]="externalFromDate"
+            style="min-height: 38px; -webkit-appearance: none"
+          />
+          <div
+            class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400 md:hidden"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Filter Dropdowns -->
+      <div
+        *ngFor="let dropdown of externalFilterDropdowns; let i = index"
+        class="flex flex-col"
+        [ngClass]="{ 'col-span-2 md:col-span-1': externalFilterDropdowns.length <= 2 }"
+      >
+        <label class="block text-xs md:text-sm font-medium text-gray-700 mb-1">
+          {{ dropdown.label }}
+        </label>
+        <div class="relative external-dropdown-container" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="w-full px-2 md:px-3 py-2 text-left border border-gray-300 rounded-md! bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center overflow-hidden"
+            (click)="toggleExternalDropdown(i, $event)"
+          >
+            <span class="text-xs md:text-sm truncate flex-1 min-w-0 block">
+              {{ dropdown.selectedLabel || '--ALL--' }}
+            </span>
+            <svg
+              class="w-4 h-4 text-gray-400 flex-none ml-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+
+          <!-- FIX: Use activeExternalDropdownIndex instead of dropdown.isOpen -->
+          <div
+            *ngIf="activeExternalDropdownIndex === i"
+            class="absolute z-[9999] w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 text-sm overflow-hidden"
+          >
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-200">
+              <input
+                type="text"
+                class="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                [(ngModel)]="externalDropdownSearchTexts[i]"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="Search..."
+                autocomplete="off"
+                (click)="$event.stopPropagation()"
+              />
+            </div>
+            <div class="overflow-y-auto max-h-48">
+              <button
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm hover:bg-blue-50 focus:outline-none font-medium"
+                [class.bg-blue-100]="!dropdown.selectedLabel"
+                (click)="clearExternalDropdown(i)"
+              >
+                <span class="text-gray-600">--ALL--</span>
+              </button>
+              <button
+                *ngFor="
+                  let option of dropdown.options
+                    | filter: externalDropdownSearchTexts[i] || '' : 'label'
+                "
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm hover:bg-blue-50 focus:outline-none"
+                [class.bg-blue-100]="dropdown.selectedLabel === option.label"
+                (click)="selectExternalDropdownOption(i, option)"
+              >
+                <span class="truncate block">{{ option.label }}</span>
+              </button>
+              <div
+                *ngIf="
+                  (dropdown.options | filter: externalDropdownSearchTexts[i] || '' : 'label')
+                    .length === 0
+                "
+                class="px-3 py-2 text-sm text-gray-500 text-center italic"
+              >
+                No results found
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Button -->
+      <div class="flex items-end col-span-2 md:col-span-1">
+        <button
+          type="button"
+          class="w-full py-2 px-4 bg-blue-600 text-white border-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-center gap-2"
+          (click)="onExternalSearch()"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z"
+            />
+          </svg>
+          <span class="text-xs md:text-sm">Search</span>
+        </button>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- Internal Filter Mode -->
+  <ng-container *ngIf="filterMode !== 'external'">
+    <div class="grid grid-cols-2 md:flex md:flex-row md:flex-wrap gap-3 items-end">
+      <!-- From Date - Internal -->
+      <div class="flex flex-col md:flex-1 md:min-w-[180px]">
+        <label class="block text-xs md:text-sm font-medium text-gray-700 mb-1">From Date</label>
+        <div class="relative">
+          <input
+            type="date"
+            [(ngModel)]="filterFromDate"
+            class="w-full pl-2 pr-8 md:px-3 py-2 border border-gray-300 rounded-md text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
+            style="min-height: 38px; -webkit-appearance: none"
+          />
+          <div class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- To Date - Internal -->
+      <div class="flex flex-col md:flex-1 md:min-w-[180px]">
+        <label class="block text-xs md:text-sm font-medium text-gray-700 mb-1">To Date</label>
+        <div class="relative">
+          <input
+            type="date"
+            [(ngModel)]="filterToDate"
+            class="w-full pl-2 pr-8 md:px-3 py-2 border border-gray-300 rounded-md text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none"
+            style="min-height: 38px; -webkit-appearance: none"
+          />
+          <div class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Filter -->
+      <div
+        class="flex flex-col col-span-2 md:flex-1 md:min-w-[200px]"
+        *ngIf="showFilterableColumns"
+      >
+        <label class="block text-xs md:text-sm font-medium text-gray-700 mb-1">
+          {{ getCustomFilterLabel() }}
+        </label>
+
+        <input
+          *ngIf="getCustomFilterType() === 'text'"
+          type="text"
+          [(ngModel)]="customFilterValue"
+          placeholder="Enter value..."
+          class="w-full px-2 md:px-3 py-2 border border-gray-300 border-five text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+
+        <input
+          *ngIf="getCustomFilterType() === 'date'"
+          type="date"
+          [(ngModel)]="customFilterValue"
+          class="w-full px-2 md:px-3 py-2 border border-gray-300 border-five text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+
+        <input
+          *ngIf="getCustomFilterType() === 'number'"
+          type="number"
+          [(ngModel)]="customFilterValue"
+          placeholder="Enter number..."
+          class="w-full px-2 md:px-3 py-2 border border-gray-300 border-five text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+
+        <div *ngIf="getCustomFilterType() === 'select'" class="relative dropdown-container">
+          <button
+            type="button"
+            (click)="toggleDropdown($event)"
+            class="w-full px-2 md:px-3 py-2 border border-gray-300 border-five text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 text-left flex items-center justify-between bg-white hover:border-gray-400 transition-colors"
+          >
+            <span [ngClass]="{ 'text-gray-400': !customFilterValue }">
+              {{ getSelectedLabel() || 'Select option...' }}
+            </span>
+            <svg
+              class="w-4 h-4 text-gray-400 transition-transform flex-shrink-0"
+              [ngClass]="{ 'rotate-180': dropdownOpen }"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+
+          <div
+            *ngIf="dropdownOpen"
+            class="absolute z-[9999] w-full mt-1 bg-white rounded-lg! shadow-lg border border-gray-200 max-h-60 overflow-hidden"
+            (click)="$event.stopPropagation()"
+          >
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-100">
+              <div class="relative">
+                <svg
+                  class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  />
+                </svg>
+                <input
+                  type="text"
+                  [(ngModel)]="dropdownSearchText"
+                  (ngModelChange)="onDropdownSearch()"
+                  (click)="$event.stopPropagation()"
+                  placeholder="Search..."
+                  class="w-full pl-9 pr-3 py-1.5 text-sm border border-gray-200 rounded-lg! focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+            <div class="overflow-y-auto max-h-48 py-1">
+              <button
+                type="button"
+                *ngFor="let option of filteredDropdownOptions"
+                (click)="selectDropdownOption(option, $event)"
+                class="w-full px-3 py-2 text-left text-sm hover:bg-blue-50 transition-colors"
+                [ngClass]="{
+                  'bg-blue-50 text-blue-600 font-medium': customFilterValue === option,
+                  'text-gray-700': customFilterValue !== option,
+                }"
+              >
+                {{ option }}
+              </button>
+              <div
+                *ngIf="filteredDropdownOptions.length === 0"
+                class="px-3 py-2 text-sm text-gray-400 text-center"
+              >
+                No results found
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search + Clear Buttons -->
+      <div class="flex gap-2 col-span-2 md:w-auto">
+        <button
+          (click)="applyFilter()"
+          [disabled]="!filterFromDate && !filterToDate && !customFilterValue"
+          class="flex-1 md:flex-none px-4 py-2 bg-blue-600 text-white border-full text-xs md:text-sm font-medium hover:bg-blue-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-1.5"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z"
+            />
+          </svg>
+          Search
+        </button>
+        <button
+          (click)="clearFilter()"
+          class="flex-1 md:flex-none px-4 py-2 bg-gray-200 text-gray-700 border-full text-xs md:text-sm font-medium hover:bg-gray-300 transition-colors flex items-center justify-center gap-1.5"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+          Clear
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</div>
+
+<div
+  class="rounded-lg! shadow-sm border border-gray-200 p-2 px-3 pb-3 md:px-6 md:p-2 md:pb-4 bg-white overflow-visible"
+>
+  <!-- First Row -->
+  <div class="flex flex-col lg:flex-row items-center justify-between gap-4 py-2 mb-1.5">
+    <div
+      class="flex justify-center lg:justify-start gap-1.5 w-full lg:w-auto overflow-x-auto no-scrollbar"
+      [ngClass]="hideExportBackground ? '' : 'rounded-md border-gray-200'"
+    >
+      <button
+        *ngFor="let btn of exportButtons"
+        (click)="onExport(btn.action)"
+        class="group flex items-center gap-2 md:px-4 px-3 py-2.5 rounded-md transition-all duration-200 hover:bg-gray-50 active:bg-gray-100 shrink-0"
+      >
+        <div
+          class="md:w-6 md:h-6 w-5 h-5 flex items-center justify-center text-gray-500 group-hover:scale-110 transition-all duration-200"
+          [innerHTML]="getIcon(btn.icon)"
+        ></div>
+
+        <span
+          class="text-sm font-medium lg:inline hidden transition-colors duration-200 group-hover:font-semibold"
+          [ngClass]="btn.textColor"
+        >
+          {{ btn.label }}
+        </span>
+      </button>
+    </div>
+
+    <div class="flex justify-start lg:justify-end w-full lg:w-auto">
+      <div class="flex items-center gap-2">
+        <span class="text-sm text-gray-600">Search :</span>
+        <input
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="onSearch()"
+          placeholder="Type Something..."
+          class="px-2 md:px-3 py-1.5 md:py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-36 md:w-80 placeholder:text-gray-400"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto w-full -mx-0" style="overflow-x: auto; overflow-y: visible">
+    <table class="w-full min-w-max border border-gray-300">
+      <thead>
+        <!-- Desktop Header -->
+        <tr class="bg-blue-600 hidden md:table-row">
+          <th
+            *ngFor="let col of columns"
+            [hidden]="col.hide"
+            [style.width]="col.width"
+            class="md:px-4 px-2 md:py-1.5 py-0.5 md:text-xs text-[11px] font-semibold text-white border border-blue-500 last:border-r-0 whitespace-nowrap"
+            [ngClass]="{
+              'text-left!': !col.align || col.align === 'left',
+              'text-center!': col.align === 'center' || col.type === 'checkbox',
+              'text-right!': col.align === 'right',
+            }"
+          >
+            <ng-container *ngIf="col.type === 'checkbox'; else normalHeader">
+              <input
+                type="checkbox"
+                [checked]="isAllSelected()"
+                [indeterminate]="isIndeterminate()"
+                (change)="toggleSelectAll()"
+                class="w-4 h-4 rounded cursor-pointer accent-white"
+              />
+            </ng-container>
+            <ng-template #normalHeader>{{ col.label }}</ng-template>
+          </th>
+
+          <th
+            *ngIf="showActionColumn"
+            class="md:px-4 px-2 md:py-3 py-1.5 text-center md:text-xs text-[11px] font-semibold text-white whitespace-nowrap sticky right-0 bg-blue-600 border border-blue-500"
+          >
+            Action
+          </th>
+        </tr>
+
+        <!-- Mobile Header -->
+        <tr class="bg-blue-600 text-white md:hidden">
+          <th
+            [attr.colspan]="columns.length + (showActionColumn ? 1 : 0)"
+            class="px-4 py-2 text-left text-sm font-semibold"
+          >
+            <div class="flex items-center justify-between">
+              <span>Records</span>
+              <span class="text-xs bg-blue-700 px-2 py-1 rounded">
+                {{ filteredData.length }} Item{{ filteredData.length !== 1 ? 's' : '' }}
+              </span>
+            </div>
+          </th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <!-- Loading State -->
+        <tr *ngIf="isLoading">
+          <td
+            [attr.colspan]="columns.length + (showCheckboxColumn ? 2 : 1)"
+            class="px-4 py-16 text-center"
+          >
+            <div class="flex flex-col items-center justify-center gap-3">
+              <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+              <span class="text-sm text-gray-500">Loading data...</span>
+            </div>
+          </td>
+        </tr>
+
+        <!-- No Data State -->
+        <tr *ngIf="!isLoading && filteredData.length === 0">
+          <td
+            [attr.colspan]="columns.length + (showCheckboxColumn ? 2 : 1)"
+            class="px-4 py-8 text-center text-gray-500 border border-gray-300"
+          >
+            <svg
+              class="w-12 h-12 text-gray-300 mx-auto mb-2"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+              />
+            </svg>
+            No data available
+          </td>
+        </tr>
+
+        <!-- Data Rows -->
+        <ng-container *ngFor="let row of paginatedData; let i = index">
+          <!-- ── Desktop Row ── -->
+          <tr
+            class="border-b border-gray-200 transition-colors hidden md:table-row"
+            [ngClass]="
+              activeMobileMenuRow === row
+                ? 'bg-blue-100'
+                : isRowSelected(row)
+                  ? 'bg-blue-50'
+                  : 'hover:bg-gray-50'
+            "
+          >
+            <td
+              *ngFor="let col of columns"
+              [hidden]="col.hide"
+              [style.width]="col.width"
+              class="md:px-4 px-2 py-0.5 md:py-1.5 text-[11px] md:text-xs text-gray-700 border border-gray-300 last:border-r-0"
+[ngClass]="{
+  'whitespace-normal wrap-break-word max-w-xs': col.wrapText,
+  'whitespace-normal wrap-break-word': col.fullText,
+  'truncate max-w-[200px]': !col.wrapText && !col.fullText && !col.editable && col.type !== 'checkbox',
+}"
+              [class.text-right]="col.align === 'right' || isNumericColumn(col.key)"
+              [class.text-center]="col.align === 'center' || col.type === 'checkbox'"
+[title]="
+                !col.wrapText &&
+                !col.fullText &&
+                !col.editable &&
+                !isImageColumn(col.key) &&
+                !isStatusColumn(col.key) &&
+                col.type !== 'checkbox'
+                  ? row[col.key]
+                  : ''
+              "
+            >
+              <!-- Checkbox -->
+              <div *ngIf="col.type === 'checkbox'" class="flex items-center justify-center">
+                <input
+                  type="checkbox"
+                  [checked]="isRowSelected(row)"
+                  (change)="toggleRowSelection(row)"
+                  (click)="$event.stopPropagation()"
+                  class="w-4 h-4 rounded border-gray-300 cursor-pointer accent-blue-600 focus:ring-blue-500"
+                />
+              </div>
+
+              <!-- Image -->
+              <div *ngIf="isImageColumn(col.key)" class="flex items-center justify-center">
+                <ng-container *ngIf="row[col.key]; else noImg">
+                  <ng-container
+                    *ngTemplateOutlet="
+                      imgTpl;
+                      context: { $implicit: row[col.key], col: col, row: row }
+                    "
+                  ></ng-container>
+                </ng-container>
+                <ng-template #noImg>
+                  <span class="text-gray-400 text-xs">No Image</span>
+                </ng-template>
+              </div>
+
+              <!-- Status -->
+              <span
+                *ngIf="
+                  isStatusColumn(col.key) && !isImageColumn(col.key) && col.type !== 'checkbox'
+                "
+                class="inline-flex items-center gap-2 px-2 py-1 rounded-full text-xs font-medium"
+                [ngClass]="getStatusClass(row[col.key])"
+              >
+                <span
+                  class="w-2 h-2 rounded-full"
+                  [ngClass]="getStatusDotClass(row[col.key])"
+                ></span>
+                {{ getStatusText(row[col.key]) }}
+              </span>
+
+              <!-- 🔥 INLINE ACTIONS - FIXED VERSION -->
+              <ng-container
+                *ngIf="col.type === 'action' && col.actions?.length; else normalCellContent"
+              >
+                <div class="flex items-center justify-center gap-1.5">
+                  <ng-container *ngFor="let act of col.actions">
+                    <button
+                      *ngIf="!act.show || act.show(row)"
+                      (click)="handleColumnAction(act, row, $event)"
+                      [title]="act.tooltip"
+                      class="p-1.5 rounded-md hover:bg-gray-100 transition-colors"
+                      [ngClass]="act.colorClass || 'text-gray-600'"
+                    >
+                      <span
+                        *ngIf="act.iconSvg"
+                        [innerHTML]="sanitizer.bypassSecurityTrustHtml(act.iconSvg)"
+                        class="w-4 h-4 block"
+                      ></span>
+                      <span
+                        *ngIf="act.icon && !act.iconSvg"
+                        [innerHTML]="getIcon(act.icon)"
+                        class="w-4 h-4 block"
+                      ></span>
+                    </button>
+                  </ng-container>
+                </div>
+              </ng-container>
+
+              <!-- Normal Content -->
+              <ng-template #normalCellContent>
+                <ng-container
+                  *ngIf="
+                    !isStatusColumn(col.key) && !isImageColumn(col.key) && col.type !== 'checkbox'
+                  "
+                >
+                  <ng-container *ngIf="col.editable; else readOnlyCell">
+                    <ng-container *ngIf="col.inputType === 'number'; else textInputCell">
+                      <input
+                        type="text"
+                        appNumeric
+                        [value]="getCellValue(row, col.key)"
+                        (input)="onCellInputChange(row, col.key, $any($event.target).value)"
+                        [placeholder]="col.inputPlaceholder || '0.00'"
+                        (click)="$event.stopPropagation()"
+                        class="w-full px-2 py-1 border border-gray-300 rounded text-[11px] md:text-xs! focus:outline-none focus:ring-2 focus:ring-blue-400 text-right placeholder:text-gray-400!"
+                        [disabled]="col.disabled"
+                        [ngClass]="{
+                          'bg-gray-100 text-gray-500 cursor-not-allowed': col.disabled,
+                          'bg-white text-gray-700': !col.disabled,
+                        }"
+                      />
+                    </ng-container>
+
+                    <ng-template #textInputCell>
+                      <input
+                        type="text"
+                        appStrictText
+                        [value]="getCellValue(row, col.key)"
+                        (input)="onCellInputChange(row, col.key, $any($event.target).value)"
+                        [placeholder]="col.inputPlaceholder || ''"
+                        (click)="$event.stopPropagation()"
+                        class="w-full px-2 py-1 border border-gray-300 rounded text-[11px] md:text-xs! focus:outline-none focus:ring-2 focus:ring-blue-400 placeholder:text-gray-400!"
+                        [disabled]="col.disabled"
+                        [ngClass]="{
+                          'bg-gray-100 text-gray-500 cursor-not-allowed': col.disabled,
+                          'bg-white text-gray-700': !col.disabled,
+                        }"
+                      />
+                    </ng-template>
+                  </ng-container>
+
+<ng-template #readOnlyCell>
+  <span class="block" [ngClass]="{ truncate: !col.wrapText && !col.fullText }">
+    <ng-container
+      *ngIf="col.type === 'number' || col.type === 'currency'; else checkDate"
+    >
+      {{
+        row[col.key] != null
+          ? formatIndianNumberSimple(row[col.key], col.type)
+          : '-'
+      }}
+    </ng-container>
+    <ng-template #checkDate>
+      <ng-container *ngIf="col.type === 'datetime'; else checkDateOnly">
+        {{ row[col.key] ? formatDateTime(row[col.key]) : '-' }}
+      </ng-container>
+      <ng-template #checkDateOnly>
+        <ng-container *ngIf="isDateColumn(col.key, col.label); else normalText">
+          {{ row[col.key] ? formatDate(row[col.key]) : '-' }}
+        </ng-container>
+      </ng-template>
+    </ng-template>
+    <!-- ↓↓↓ THIS WHOLE TEMPLATE IS REPLACED ↓↓↓ -->
+    <ng-template #normalText>
+      <ng-container *ngIf="col.fullText && col.wrapMode === 'comma' && row[col.key]; else plainTextOut">
+        <ng-container *ngFor="let part of splitByComma(row[col.key]); let last = last">
+          <span class="block">{{ part }}{{ last ? '' : ',' }}</span>
+        </ng-container>
+      </ng-container>
+      <ng-template #plainTextOut>
+        {{ col.key === 'sno' ? getRowSerialNumber(row) : (row[col.key] ?? '-') }}
+      </ng-template>
+    </ng-template>
+  </span>
+</ng-template>
+                </ng-container>
+              </ng-template>
+            </td>
+
+            <!-- Desktop Action Column -->
+            <td
+              *ngIf="showActionColumn"
+              class="px-1 py-1.5 text-center sticky right-0 bg-white border border-gray-300"
+              [style.width.px]="60"
+              [style.z-index]="activeOverflowRow === row ? 9999 : activeMobileMenuRow ? 1 : 10"
+            >
+              <div class="flex items-center justify-center gap-1 min-w-max relative">
+                <ng-container *ngFor="let slot of actionOrder">
+                  <button
+                    *ngIf="slot === 'view' && effectiveShowView && isActionVisible('view')"
+                    (click)="onView(row)"
+                    class="p-2 text-green-600 hover:bg-green-50 border-full transition-colors"
+                    title="View Details"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                  <button
+                    *ngIf="slot === 'edit' && effectiveShowEdit && isActionVisible('edit')"
+                    (click)="onEdit(row)"
+                    class="p-2 text-blue-600 hover:bg-blue-50 border-full transition-colors"
+                    title="Edit"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                    </svg>
+                  </button>
+                  <button
+                    *ngIf="slot === 'delete' && effectiveShowDelete && isActionVisible('delete')"
+                    (click)="onDelete(row)"
+                    class="p-2 text-red-600 hover:bg-red-50 border-full transition-colors"
+                    title="Delete"
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-8 0h8" />
+                      <path d="M5 6h14l-1.5 14.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 6z" />
+                    </svg>
+                  </button>
+                  <button
+                    *ngIf="slot === 'print' && showPrintButton && isActionVisible('print')"
+                    (click)="onPrint(row)"
+                    class="p-2 text-gray-600 hover:bg-gray-50 border-full transition-colors"
+                    title="Print"
+                  >
+                    <div [innerHTML]="getIcon('print-button')"></div>
+                  </button>
+                  <button
+                    *ngIf="slot === 'mail' && showMailButton && isActionVisible('mail')"
+                    (click)="onMail(row)"
+                    class="p-2 text-purple-600 hover:bg-purple-50 border-full transition-colors"
+                    title="Send Mail"
+                  >
+                    <div [innerHTML]="getIcon('mail-button')"></div>
+                  </button>
+                  <ng-container
+                    *ngIf="slot === 'custom' && customActions && customActions.length > 0"
+                  >
+                    <ng-container *ngFor="let action of customActions">
+                      <button
+                        *ngIf="(!action.show || action.show(row)) && isCustomActionAllowed(action)"
+                        (click)="handleActionClick(action, row)"
+                        [title]="action.tooltip || action.label"
+                        class="p-2 border-full transition-colors flex items-center justify-center"
+                        [ngClass]="action.colorClass || 'text-gray-600 hover:bg-gray-50'"
+                      >
+                        <span
+                          *ngIf="action.iconSvg"
+                          [innerHTML]="sanitizer.bypassSecurityTrustHtml(action.iconSvg)"
+                          class="w-[18px] h-[18px] flex items-center justify-center"
+                        ></span>
+                        <span
+                          *ngIf="action.icon && !action.iconSvg"
+                          [innerHTML]="getIcon(action.icon)"
+                          class="w-[18px] h-[18px] flex items-center justify-center"
+                        ></span>
+                        <span *ngIf="!action.icon && !action.iconSvg" class="text-sm font-medium">{{
+                          action.label
+                        }}</span>
+                      </button>
+                    </ng-container>
+                  </ng-container>
+                </ng-container>
+              </div>
+            </td>
+          </tr>
+
+          <!-- ── Mobile Card Row ── -->
+          <tr
+            class="md:hidden border-b border-gray-200"
+            [ngClass]="i % 2 === 0 ? 'bg-white' : 'bg-gray-50'"
+          >
+            <td [attr.colspan]="columns.length + (showActionColumn ? 1 : 0)" class="px-3 py-2">
+              <!-- Card Header - Always Visible -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2 flex-1 min-w-0">
+                  <!-- Serial Number Badge -->
+                  <span
+                    class="text-xs font-bold text-white px-2 py-1 rounded min-w-[32px] text-center flex-shrink-0"
+                    [ngClass]="i % 2 === 0 ? 'bg-blue-600' : 'bg-blue-400'"
+                  >
+                    {{ getRowSerialNumber(row) }}
+                  </span>
+
+                  <!-- Primary field: first non-sno, non-checkbox text column -->
+                  <span class="text-sm font-semibold text-gray-800 truncate">
+                    {{ row[getPrimaryColumn()] ?? '-' }}
+                  </span>
+
+                  <!-- Status Badge if exists -->
+                  <ng-container *ngFor="let col of columns">
+                    <span
+                      *ngIf="isStatusColumn(col.key) && !col.hide"
+                      class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-medium flex-shrink-0"
+                      [ngClass]="getStatusClass(row[col.key])"
+                    >
+                      <span
+                        class="w-1.5 h-1.5 rounded-full"
+                        [ngClass]="getStatusDotClass(row[col.key])"
+                      ></span>
+                      {{ getStatusText(row[col.key]) }}
+                    </span>
+                  </ng-container>
+                </div>
+
+                <div class="flex items-center gap-1 flex-shrink-0">
+                  <!-- Three-dot Action Button -->
+                  <button
+                    *ngIf="showActionColumn"
+                    (click)="toggleMobileMenu($event, row)"
+                    class="p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors"
+                    title="Actions"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="12" cy="5" r="2" />
+                      <circle cx="12" cy="12" r="2" />
+                      <circle cx="12" cy="19" r="2" />
+                    </svg>
+                  </button>
+
+                  <!-- Expand/Collapse -->
+                  <button
+                    type="button"
+                    (click)="row._expanded = !row._expanded"
+                    class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors"
+                  >
+                    <svg
+                      class="w-5 h-5 transition-transform duration-200"
+                      [class.rotate-180]="row._expanded"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Collapsible Detail Section -->
+              <div
+                [class.hidden]="!row._expanded"
+                class="mt-3 pt-3 border-t border-gray-200 space-y-2"
+              >
+                <ng-container *ngFor="let col of columns">
+                  <ng-container *ngIf="!col.hide && col.type !== 'checkbox'">
+                    <!-- Image fields -->
+                    <div *ngIf="isImageColumn(col.key)" class="flex items-start gap-2">
+                      <span class="text-xs font-medium text-gray-500 w-28 flex-shrink-0">{{
+                        col.label
+                      }}</span>
+                      <ng-container *ngIf="row[col.key]; else noImgMob">
+                        <ng-container
+                          *ngTemplateOutlet="
+                            imgTpl;
+                            context: { $implicit: row[col.key], col: col, row: row }
+                          "
+                        ></ng-container>
+                      </ng-container>
+                      <ng-template #noImgMob
+                        ><span class="text-xs text-gray-400">No Image</span></ng-template
+                      >
+                    </div>
+
+                    <!-- Status fields -->
+                    <div
+                      *ngIf="isStatusColumn(col.key) && !isImageColumn(col.key)"
+                      class="flex items-center gap-2"
+                    >
+                      <span class="text-xs font-medium text-gray-500 w-28 flex-shrink-0">{{
+                        col.label
+                      }}</span>
+                      <span
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium"
+                        [ngClass]="getStatusClass(row[col.key])"
+                      >
+                        <span
+                          class="w-1.5 h-1.5 rounded-full"
+                          [ngClass]="getStatusDotClass(row[col.key])"
+                        ></span>
+                        {{ getStatusText(row[col.key]) }}
+                      </span>
+                    </div>
+
+                    <!-- Regular fields -->
+                    <div
+                      *ngIf="!isImageColumn(col.key) && !isStatusColumn(col.key)"
+                      class="flex items-start gap-2"
+                    >
+                      <span class="text-xs font-medium text-gray-500 w-28 flex-shrink-0">{{
+                        col.label
+                      }}</span>
+                      <span class="text-xs text-gray-800 flex-1">
+                        <ng-container *ngIf="col.type === 'number' || col.type === 'currency'">
+                          {{
+                            row[col.key] != null
+                              ? formatIndianNumberSimple(row[col.key], col.type)
+                              : '-'
+                          }}
+                        </ng-container>
+                        <ng-container *ngIf="col.type === 'datetime'">
+                          {{ row[col.key] ? formatDateTime(row[col.key]) : '-' }}
+                        </ng-container>
+                        <ng-container
+                          *ngIf="
+                            col.type !== 'number' &&
+                            col.type !== 'currency' &&
+                            col.type !== 'datetime'
+                          "
+                        >
+                          {{
+                            isDateColumn(col.key, col.label)
+                              ? row[col.key]
+                                ? formatDate(row[col.key])
+                                : '-'
+                              : col.key === 'sno'
+                                ? getRowSerialNumber(row)
+                                : (row[col.key] ?? '-')
+                          }}
+                        </ng-container>
+                      </span>
+                    </div>
+                  </ng-container>
+                </ng-container>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+
+        <!-- Column Totals Row -->
+        <tr
+          *ngIf="
+            showTotalRow &&
+            columnTotals &&
+            (columnTotals | keyvalue).length > 0 &&
+            !isLoading &&
+            filteredData.length > 0
+          "
+          class="bg-blue-50 border-t-2 border-blue-300 font-semibold"
+        >
+          <td *ngIf="showCheckboxColumn" class="border-gray-300"></td>
+          <td
+            *ngFor="let col of columns; let i = index"
+            [hidden]="col.hide"
+            class="md:px-4 px-2 py-2 text-[11px] md:text-xs text-right"
+            [ngStyle]="getColumnTotal(col.key) !== null ? {} : {}"
+          >
+            <span *ngIf="getColumnTotal(col.key) !== null" class="text-blue-700 font-bold">{{
+              getColumnTotal(col.key)
+            }}</span>
+            <span
+              *ngIf="getColumnTotal(col.key) === null && i === 1"
+              class="text-gray-600 text-left block"
+              >Total</span
+            >
+          </td>
+          <td *ngIf="showActionColumn" class="border-gray-300"></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Overflow Popover Portal — fixed to viewport, outside table -->
+    <div
+      *ngIf="activeOverflowRow"
+      class="fixed z-[99999] bg-white border border-gray-200 rounded-lg shadow-xl min-w-[160px] py-1 animate-fade-up"
+      [style.top.px]="overflowPopoverTop"
+      [style.left.px]="overflowPopoverLeft - 200"
+      [style.transform]="overflowOpenUpward ? 'translateY(-100%)' : 'translateY(0)'"
+      (click)="$event.stopPropagation()"
+    >
+      <div
+        *ngFor="let item of getOverflowActions(activeOverflowRow)"
+        (click)="handleOverflowClick(item.slot, activeOverflowRow); closeOverflowMenu()"
+        class="flex items-center gap-2.5 px-3 py-2 text-sm cursor-pointer hover:bg-gray-50 transition-colors"
+        [ngClass]="item.colorClass"
+      >
+        <span
+          [innerHTML]="sanitizer.bypassSecurityTrustHtml(item.iconHtml)"
+          class="w-4 h-4 flex-shrink-0"
+        ></span>
+        <span class="font-medium">{{ item.label }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- imgTpl lives OUTSIDE <table> so Angular can resolve it from the td via ngTemplateOutlet -->
+  <ng-template #imgTpl let-src let-col="col" let-row="row">
+    <img
+      [src]="
+        src.startsWith('data:') || src.startsWith('http') || src.startsWith('assets')
+          ? src
+          : 'data:image/jpeg;base64,' + src
+      "
+      alt="Image"
+      [ngClass]="{
+        'h-10 w-10': (col.imageSize ?? imageSize) === 'normal',
+        'h-20 w-20': (col.imageSize ?? imageSize) === 'large',
+        'h-32 w-32': (col.imageSize ?? imageSize) === 'xl',
+      }"
+      class="object-cover rounded border border-gray-200 cursor-pointer hover:border-blue-500 hover:shadow-lg transition-all duration-200"
+      (click)="
+        onImageClick(
+          src.startsWith('data:') || src.startsWith('http') || src.startsWith('assets')
+            ? src
+            : 'data:image/jpeg;base64,' + src,
+          row
+        )
+      "
+      title="Click to view larger image"
+    />
+  </ng-template>
+
+  <!-- Mobile Action Modal -->
+  <div
+    *ngIf="activeMobileMenuRow"
+    class="md:hidden fixed inset-0 z-[9999] flex items-end justify-center"
+    style="-webkit-transform: translateZ(0); transform: translateZ(0)"
+    (click)="closeMobileMenu()"
+  >
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-sm"></div>
+
+    <!-- Bottom Sheet -->
+    <div
+      class="relative bg-white w-full rounded-t-2xl shadow-2xl"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Handle bar -->
+      <div class="flex justify-center pt-3 pb-1">
+        <div class="w-10 h-1.5 bg-gray-300 rounded-full"></div>
+      </div>
+
+      <!-- Header -->
+      <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+        <div class="flex items-center gap-2">
+          <h3 class="text-sm font-semibold text-gray-800">Actions</h3>
+        </div>
+        <button
+          (click)="closeMobileMenu()"
+          class="w-8 h-8 flex items-center justify-center rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-800 transition-colors"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Visible Action Buttons -->
+      <div class="flex justify-around gap-2 px-4 pt-4 pb-3">
+        <ng-container *ngFor="let slot of actionOrder">
+          <button
+            *ngIf="slot === 'view' && effectiveShowView && isActionVisible('view')"
+            (click)="onView(activeMobileMenuRow); closeMobileMenu()"
+            class="flex flex-col items-center gap-1.5 flex-1 py-3 rounded-xl bg-green-50 text-green-600 active:bg-green-100 transition-colors"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span class="text-xs font-medium">View</span>
+          </button>
+
+          <button
+            *ngIf="slot === 'edit' && effectiveShowEdit && isActionVisible('edit')"
+            (click)="onEdit(activeMobileMenuRow); closeMobileMenu()"
+            class="flex flex-col items-center gap-1.5 flex-1 py-3 rounded-xl bg-blue-50 text-blue-600 active:bg-blue-100 transition-colors"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+            </svg>
+            <span class="text-xs font-medium">Edit</span>
+          </button>
+
+          <button
+            *ngIf="slot === 'delete' && effectiveShowDelete && isActionVisible('delete')"
+            (click)="onDelete(activeMobileMenuRow); closeMobileMenu()"
+            class="flex flex-col items-center gap-1.5 flex-1 py-3 rounded-xl bg-red-50 text-red-600 active:bg-red-100 transition-colors"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-8 0h8" />
+              <path d="M5 6h14l-1.5 14.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 6z" />
+            </svg>
+            <span class="text-xs font-medium">Delete</span>
+          </button>
+
+          <button
+            *ngIf="slot === 'print' && showPrintButton && isActionVisible('print')"
+            (click)="onPrint(activeMobileMenuRow); closeMobileMenu()"
+            class="flex flex-col items-center gap-1.5 flex-1 py-3 rounded-xl bg-gray-50 text-gray-600 active:bg-gray-100 transition-colors"
+          >
+            <div
+              [innerHTML]="getIcon('print-button')"
+              class="w-[22px] h-[22px] flex items-center justify-center"
+            ></div>
+            <span class="text-xs font-medium">Print</span>
+          </button>
+
+          <button
+            *ngIf="slot === 'mail' && showMailButton && isActionVisible('mail')"
+            (click)="onMail(activeMobileMenuRow); closeMobileMenu()"
+            class="flex flex-col items-center gap-1.5 flex-1 py-3 rounded-xl bg-purple-50 text-purple-600 active:bg-purple-100 transition-colors"
+          >
+            <div
+              [innerHTML]="getIcon('mail-button')"
+              class="w-[22px] h-[22px] flex items-center justify-center"
+            ></div>
+            <span class="text-xs font-medium">Mail</span>
+          </button>
+
+          <!-- Custom Actions in Mobile Action Modal -->
+          <ng-container
+            *ngIf="
+              slot === 'custom' &&
+              customActions &&
+              customActions.length > 0 &&
+              isActionVisible('custom')
+            "
+          >
+            <button
+              *ngFor="let action of customActions"
+              [hidden]="action.show && !action.show(activeMobileMenuRow)"
+              (click)="handleActionClick(action, activeMobileMenuRow); closeMobileMenu()"
+              class="flex flex-col items-center gap-1.5 flex-1 rounded-xl bg-gray-50 active:bg-gray-100 transition-colors"
+              [ngClass]="[
+                action.colorClass || 'text-gray-600',
+                action.icon || action.iconSvg ? 'py-3' : 'py-2 px-3',
+              ]"
+            >
+              <span
+                *ngIf="action.iconSvg"
+                [innerHTML]="sanitizer.bypassSecurityTrustHtml(action.iconSvg)"
+                class="w-[22px] h-[22px] flex items-center justify-center"
+              ></span>
+              <span
+                *ngIf="action.icon && !action.iconSvg"
+                [innerHTML]="getIcon(action.icon)"
+                class="w-[22px] h-[22px] flex items-center justify-center"
+              ></span>
+              <span
+                class="text-xs font-medium"
+                [ngClass]="action.icon || action.iconSvg ? '' : 'text-sm'"
+              >
+                {{ action.label }}
+              </span>
+            </button>
+          </ng-container>
+        </ng-container>
+      </div>
+
+      <!-- Overflow Actions -->
+      <div
+        *ngIf="getOverflowActions(activeMobileMenuRow).length > 0"
+        class="flex justify-around gap-2 px-4 pt-3 pb-3 border-t border-gray-100 mx-4"
+      >
+        <ng-container *ngFor="let item of getOverflowActions(activeMobileMenuRow)">
+          <button
+            (click)="handleOverflowClick(item.slot, activeMobileMenuRow); closeMobileMenu()"
+            class="flex flex-col items-center gap-1.5 flex-1 py-3 rounded-xl bg-gray-50 active:bg-gray-100 transition-colors"
+            [ngClass]="item.colorClass"
+          >
+            <span
+              [innerHTML]="sanitizer.bypassSecurityTrustHtml(item.iconHtml)"
+              class="w-[22px] h-[22px] flex items-center justify-center"
+            ></span>
+            <span class="text-xs font-medium">{{ item.label }}</span>
+          </button>
+        </ng-container>
+      </div>
+
+      <!-- Safe area spacing for iOS -->
+      <div class="pb-safe h-4"></div>
+    </div>
+  </div>
+
+  <!-- Compact Grand Total -->
+  <div
+    *ngIf="showTotalRow && totalAmount !== null && !isLoading && filteredData.length > 0"
+    class="mt-4 flex justify-end"
+  >
+    <div class="rounded-lg! px-6">
+      <div class="flex items-center gap-2 md:gap-6">
+        <span class="text-xs md:text-base font-semibold text-gray-700">Overall Total:</span>
+        <span class="text-xs md:text-base font-bold text-blue-700 bg-blue-200 p-1 px-2 md:px-3">
+          {{ getFormattedTotal() }}
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination Footer -->
+  <div
+    *ngIf="showPagination && !isLoading"
+    class="flex md:flex-row flex-col items-center justify-between mt-6 gap-4"
+  >
+    <!-- desktop -->
+    <div class="md:flex items-center gap-2 hidden">
+      <span class="text-sm text-gray-600">Show</span>
+      <select
+        [(ngModel)]="entriesPerPage"
+        (change)="onEntriesChange()"
+        class="px-3 py-1.5 border border-gray-300 rounded-md text-sm! focus:outline-none focus:ring-2 focus:ring-blue-500"
+      >
+        <option [value]="5">5</option>
+        <option [value]="10">10</option>
+        <option [value]="25">25</option>
+      </select>
+      <span class="text-sm text-gray-600">Entries</span>
+    </div>
+
+    <div class="text-xs md:text-sm text-gray-600 text-center">
+      Showing {{ getStartIndex() }} to {{ getEndIndex() }} of {{ filteredData.length }} entries
+    </div>
+
+    <div class="flex flex-row items-center justify-between md:w-auto w-full">
+      <!-- mobile -->
+      <div class="md:hidden items-center gap-2 flex">
+        <span class="text-sm text-gray-600">Show</span>
+        <select
+          [(ngModel)]="entriesPerPage"
+          (change)="onEntriesChange()"
+          class="md:px-3 px-1.5 py-1.5 border border-gray-300 rounded-md text-sm! focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="25">25</option>
+        </select>
+        <span class="text-sm text-gray-600">Entries</span>
+      </div>
+
+      <div class="flex items-center justify-center gap-1">
+        <!-- Previous -->
+        <button
+          (click)="goToPage(currentPage - 1)"
+          [disabled]="currentPage === 1"
+          class="md:px-4 px-2 py-2 border border-gray-300 rounded-lg! disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M15 19l-7-7 7-7"
+            />
+          </svg>
+          <!-- <span class="hidden md:inline">Previous</span> -->
+        </button>
+
+        <!-- Mobile: from to range -->
+        <span class="md:hidden text-xs text-gray-600 px-2 whitespace-nowrap">
+          {{ getStartIndex() }} – {{ getEndIndex() }}
+        </span>
+
+        <!-- Page Numbers – hidden on mobile -->
+        <div class="hidden md:flex items-center gap-1">
+          <button
+            *ngFor="let page of getPageNumbers()"
+            (click)="goToPage(page)"
+            [disabled]="isEllipsis(page)"
+            [ngClass]="{
+              'bg-blue-600 text-white border-blue-600': isCurrentPage(page),
+              'cursor-default': isEllipsis(page),
+            }"
+            class="px-3 py-2 border border-gray-300 rounded-lg! text-sm! transition-colors min-w-10"
+          >
+            {{ page }}
+          </button>
+        </div>
+
+        <!-- Next -->
+        <button
+          (click)="goToPage(currentPage + 1)"
+          [disabled]="currentPage === getTotalPages()"
+          class="md:px-4 px-2 py-2 border border-gray-300 rounded-lg! disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+        >
+          <!-- <span class="hidden md:inline">Next</span> -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M9 5l7 7-7 7"
+            />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-stock-modal
+  [isOpen]="isStockModalOpen"
+  [data]="stockModalData"
+  [isLoading]="loadingStockData"
+  (close)="closeStockModal()"
+></app-stock-modal>
+
+<app-view-modal
+  [isOpen]="viewModalOpen"
+  [rowData]="selectedRowForView"
+  [columns]="modalColumns"
+  [tableConfig]="viewModalTableConfig"
+  [viewModalHeaderFields]="viewModalHeaderFields"
+  [isLoading]="viewModalLoading"
+  [modalTitle]="'View Details'"
+  [grandTotal]="modalGrandTotal"
+  (close)="closeViewModal()"
+></app-view-modal>
+
+<app-delete-modal
+  [isOpen]="deleteModalOpen"
+  [title]="'Confirm Delete'"
+  [message]="'Are you sure you want to delete this item?'"
+  [warningText]="'This action cannot be undone. All data will be permanently removed.'"
+  [confirmButtonText]="'Delete'"
+  [cancelButtonText]="'Cancel'"
+  [itemDetails]="deleteItemDetails"
+  [deleteStatus]="deleteStatus"
+  [errorMessage]="deleteErrorMessage"
+  [successMessage]="deleteSuccessMessage"
+  (confirm)="confirmDelete()"
+  (cancel)="closeDeleteModal()"
+></app-delete-modal>
+
+<app-export-modal
+  [isOpen]="exportModalOpen"
+  [columns]="exportColumns"
+  [exportType]="currentExportType"
+  (close)="closeExportModal()"
+  (confirm)="onExportConfirm($event)"
+></app-export-modal>
+
+<!-- Cancel Confirmation Modal -->
+<div
+  *ngIf="cancelModalOpen"
+  class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 backdrop-blur-sm"
+>
+  <div
+    class="bg-white rounded-xl shadow-2xl max-w-md w-full mx-4 overflow-hidden transform transition-all"
+  >
+    <!-- Header -->
+    <div class="px-6 py-4 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
+      <h3 class="text-lg font-semibold text-gray-900">Confirm Cancellation</h3>
+      <button
+        (click)="closeCancelModal()"
+        class="text-gray-400 hover:text-gray-600 focus:outline-none transition-colors"
+        aria-label="Close"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="px-6 py-5">
+      <p class="text-sm text-gray-600 leading-relaxed">
+        Are you sure you want to <span class="font-semibold text-red-600">cancel</span> this record?
+      </p>
+
+      <div
+        *ngIf="selectedRowForCancel"
+        class="mt-4 p-3 bg-gray-50 rounded-lg border border-gray-200"
+      >
+        <dl class="grid grid-cols-1 xs:grid-cols-2 gap-x-4 gap-y-2 text-sm">
+          <dt class="font-medium text-gray-700">PO No:</dt>
+          <dd class="text-gray-900">
+            {{ selectedRowForCancel.purchaseOrdNo || selectedRowForCancel.poNo || '—' }}
+          </dd>
+
+          <dt class="font-medium text-gray-700">Project:</dt>
+          <dd class="text-gray-900">{{ selectedRowForCancel.projectName || '—' }}</dd>
+
+          <dt class="font-medium text-gray-700">Supplier:</dt>
+          <dd class="text-gray-900">{{ selectedRowForCancel.supplierName || '—' }}</dd>
+
+          <dt class="font-medium text-gray-700">Net Amount:</dt>
+          <dd class="text-gray-900 font-medium">
+            {{
+              selectedRowForCancel.netAmount
+                ? formatIndianNumberSimple(selectedRowForCancel.netAmount)
+                : '—'
+            }}
+          </dd>
+        </dl>
+      </div>
+
+      <p class="mt-4 text-sm text-red-600 font-medium">
+        This action cannot be undone. The record will be marked as cancelled.
+      </p>
+    </div>
+
+    <!-- Footer -->
+    <div class="px-6 py-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-3">
+      <button
+        (click)="closeCancelModal()"
+        class="px-5 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-200 transition-colors"
+      >
+        No, Keep it
+      </button>
+
+      <button
+        (click)="confirmCancel()"
+        class="px-5 py-2.5 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition-colors shadow-sm"
+      >
+        Yes, Cancel Record
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,41 @@
+<app-smart-container [config]="containerConfig">
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="d-flex justify-content-center align-items-center" style="min-height: 400px">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="!loading && error" class="alert alert-danger" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    {{ error }}
+  </div>
+
+  <!-- Table — recreates after loading completes (same pattern as verification) -->
+  <app-data-table
+    *ngIf="!loading && !error && dataReady"
+    [columns]="columns"
+    [data]="pendingBillData"
+    [showFilterRow]="false"
+    [showViewButton]="false"
+    [showEditButton]="false"
+    [showDeleteButton]="false"
+    [showPagination]="true"
+    [showTotalRow]="true"
+    [columnTotals]="currentColumnTotals"
+   [pageSize]="5"
+    [customActions]="pendingBillCustomActions"
+    (customAction)="onCustomAction($event)"
+  ></app-data-table>
+
+</app-smart-container>
+
+
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  type="error"
+  (close)="hideAlert()"
+></app-alert-modal>

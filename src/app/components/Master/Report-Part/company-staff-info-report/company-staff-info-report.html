@@ -1,0 +1,459 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+>
+</app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+<div class="mb-2 p-2 pb-3 bg-white rounded-lg border border-gray-200">
+  <div class="grid grid-cols-1 lg:grid-cols-[1fr_1fr_1fr_auto_auto] gap-3 md:w-[95%] xl:w-[80%] mx-auto min-w-0 items-end">
+
+    <!-- Designation Dropdown -->
+    <app-form-input
+      type="dropdown"
+      label="Designation"
+      placeholder="--ALL--"
+      [options]="designationSelectOptions"
+      [(ngModel)]="filterDesignationId"
+      [searchable]="true"
+      (valueChange)="onDesignationChange($event)"
+      rounded="md"
+    ></app-form-input>
+
+    <!-- Company Dropdown -->
+    <app-form-input
+      type="dropdown"
+      label="Company"
+      placeholder="--ALL--"
+      [options]="companySelectOptions"
+      [(ngModel)]="filterCompanyId"
+      [searchable]="true"
+      (valueChange)="onCompanyChange($event)"
+      rounded="md"
+    ></app-form-input>
+
+    <!-- Department Dropdown -->
+    <app-form-input
+      type="dropdown"
+      label="Department"
+      placeholder="--ALL--"
+      [options]="departmentSelectOptions"
+      [(ngModel)]="filterDepartmentId"
+      [searchable]="true"
+      (valueChange)="onDepartmentChange($event)"
+      rounded="md"
+    ></app-form-input>
+
+    <!-- Status Toggle -->
+    <div class="flex flex-col justify-end pb-1">
+      <label class="block text-xs font-medium text-gray-700 mb-2">Status</label>
+      <app-status-toggle [value]="filterActive" (valueChange)="onFilterActiveToggle()" />
+    </div>
+
+    <!-- Search Button -->
+    <div class="flex flex-col justify-end pb-1">
+      <button
+        type="button"
+        class="px-4 py-2 bg-blue-600 text-white text-sm! border-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-center gap-2 whitespace-nowrap"
+        (click)="applyStaffFilter()"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z" />
+        </svg>
+        <span>Search</span>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+  <div
+    class="rounded-lg! shadow-sm border border-gray-200 p-2 px-3 pb-3 lg:px-6 lg:p-2 lg:pb-4 bg-white overflow-visible"
+  >
+    <!-- Top Bar: Export + Search -->
+    <div
+      *ngIf="!loading && companyStaffInfoData.length > 0"
+      class="flex flex-col lg:flex-row items-center justify-between gap-4 py-2 mb-1.5"
+    >
+      <!-- Export Buttons -->
+      <div
+        class="flex justify-center lg:justify-start gap-1.5 w-full lg:w-auto overflow-x-auto no-scrollbar rounded-md border-gray-200"
+      >
+        <button
+          *ngFor="let btn of exportButtons"
+          (click)="onExport(btn.action)"
+          class="group flex items-center gap-2 lg:px-4 px-3 py-2.5 rounded-md transition-all duration-200 hover:bg-gray-50 active:bg-gray-100 shrink-0"
+        >
+          <div
+            class="lg:w-6 lg:h-6 w-5 h-5 flex items-center justify-center text-gray-500 group-hover:scale-110 transition-all duration-200"
+            [innerHTML]="getIcon(btn.icon)"
+          ></div>
+          <span
+            class="text-sm! font-medium lg:inline hidden transition-colors duration-200 group-hover:font-semibold"
+            [ngClass]="btn.textColor"
+          >
+            {{ btn.label }}
+          </span>
+        </button>
+      </div>
+
+      <!-- Search -->
+      <div class="flex justify-start lg:justify-end w-full lg:w-auto">
+        <div class="flex items-center gap-2">
+          <span class="text-sm! text-gray-600 whitespace-nowrap">Search :</span>
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            (input)="onSearch()"
+            placeholder="Type Something..."
+            class="px-2 lg:px-3 py-1.5 lg:py-2 border border-gray-300 rounded-md text-sm! focus:outline-none focus:ring-2 focus:ring-blue-500 w-36 lg:w-80 placeholder:text-gray-400"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto w-full -mx-0" style="overflow-x: auto; overflow-y: visible">
+      <table class="w-full min-w-max border border-gray-300">
+        <thead>
+          <tr class="bg-blue-600">
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-center!"
+              style="width: 60px"
+            >
+              S.No
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-left!"
+              style="width: 200px"
+            >
+              Employee Name
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-left!"
+              style="width: 160px"
+            >
+              Designation
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-right!"
+              style="width: 130px"
+            >
+              Basic Salary
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-center!"
+              style="width: 100px"
+            >
+              DOB
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-center!"
+              style="width: 100px"
+            >
+              DOJ
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-left!"
+              style="width: 240px"
+            >
+              Address
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-left!"
+              style="width: 110px"
+            >
+              City
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-center!"
+              style="width: 130px"
+            >
+              Contact No
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-center!"
+              style="width: 120px"
+            >
+              Pan No
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-center!"
+              style="width: 130px"
+            >
+              Aadhar No
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-left!"
+              style="width: 150px"
+            >
+              Bank Name
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-left!"
+              style="width: 150px"
+            >
+              Acc Name
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-left!"
+              style="width: 150px"
+            >
+              Acc No
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-left!"
+              style="width: 130px"
+            >
+              Branch
+            </th>
+            <th
+              class="lg:px-4 px-2 lg:py-1.5 py-0.5 lg:text-xs text-[11px] font-semibold text-white border border-blue-500 whitespace-nowrap text-center!"
+              style="width: 100px"
+            >
+              IFSC
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <!-- Loading State -->
+          <tr *ngIf="loading">
+            <td colspan="16" class="px-4 py-16 text-center">
+              <div class="flex flex-col items-center justify-center gap-3">
+                <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-blue-600"></div>
+                <span class="text-sm! text-gray-500">Loading data...</span>
+              </div>
+            </td>
+          </tr>
+
+          <!-- No Data State -->
+          <tr *ngIf="!loading && filteredData.length === 0">
+            <td colspan="16" class="px-4 py-8 text-center text-gray-500 border border-gray-300">
+              <svg
+                class="w-12 h-12 text-gray-300 mx-auto mb-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                />
+              </svg>
+              <p class="text-sm! text-gray-500">
+                {{ searchTerm ? 'Try adjusting your search term' : 'No data available' }}
+              </p>
+            </td>
+          </tr>
+
+          <!-- Data Rows -->
+          <tr
+            *ngFor="let staff of paginatedData; let i = index"
+            class="border-b border-gray-200 transition-colors hover:bg-gray-50"
+          >
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 text-center"
+            >
+              {{ (currentPage - 1) * entriesPerPage + i + 1 }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 truncate max-w-[200px]"
+              [title]="staff.employeeName"
+            >
+              {{ staff.employeeName || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 truncate max-w-[200px]"
+              [title]="staff.designation"
+            >
+              {{ staff.designation || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 text-right"
+            >
+              {{ staff.basicSalary ?? '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 text-center"
+            >
+              {{ staff.dob || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 text-center"
+            >
+              {{ staff.doj || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 truncate max-w-[200px]"
+              [title]="staff.address"
+            >
+              {{ staff.address || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 truncate max-w-[200px]"
+              [title]="staff.city"
+            >
+              {{ staff.city || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 text-center"
+            >
+              {{ staff.contactNo || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 text-center"
+            >
+              {{ staff.panNo || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 text-center"
+            >
+              {{ staff.aadharNo || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 truncate max-w-[200px]"
+              [title]="staff.bankName"
+            >
+              {{ staff.bankName || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 truncate max-w-[200px]"
+              [title]="staff.accNAme"
+            >
+              {{ staff.accNAme || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 truncate max-w-[200px]"
+              [title]="staff.accNo"
+            >
+              {{ staff.accNo || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 truncate max-w-[200px]"
+              [title]="staff.branch"
+            >
+              {{ staff.branch || '-' }}
+            </td>
+            <td
+              class="lg:px-4 px-2 py-0.5 lg:py-1.5 text-[11px] lg:text-xs text-gray-700 border border-gray-300 text-center"
+            >
+              {{ staff.ifsc || '-' }}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div
+      *ngIf="!loading && filteredData.length > 0"
+      class="flex lg:flex-row flex-col items-center justify-between mt-6 gap-4"
+    >
+      <!-- Show Entries (desktop) -->
+      <div class="lg:flex items-center gap-2 hidden">
+        <span class="text-sm! text-gray-600">Show</span>
+        <select
+          [(ngModel)]="entriesPerPage"
+          (change)="onEntriesChange()"
+          class="px-3 py-1.5 border border-gray-300 rounded-md text-sm! focus:outline-none focus:ring-2 focus:ring-blue-500"
+        >
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="25">25</option>
+        </select>
+        <span class="text-sm! text-gray-600">Entries</span>
+      </div>
+
+      <!-- Showing X to Y of Z -->
+      <div class="text-xs lg:text-sm! text-gray-600 text-center">
+        Showing {{ getStartIndex() }} to {{ getEndIndex() }} of {{ filteredData.length }} entries
+      </div>
+
+      <div class="flex flex-row items-center justify-between lg:w-auto w-full">
+        <!-- Show Entries (mobile) -->
+        <div class="lg:hidden items-center gap-2 flex">
+          <span class="text-sm! text-gray-600">Show</span>
+          <select
+            [(ngModel)]="entriesPerPage"
+            (change)="onEntriesChange()"
+            class="px-1.5 py-1.5 border border-gray-300 rounded-md text-sm! focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option [value]="5">5</option>
+            <option [value]="10">10</option>
+            <option [value]="25">25</option>
+          </select>
+          <span class="text-sm! text-gray-600">Entries</span>
+        </div>
+
+        <!-- Page Controls -->
+        <div class="flex items-center justify-center gap-1">
+          <button
+            (click)="goToPage(currentPage - 1)"
+            [disabled]="currentPage === 1"
+            class="lg:px-4 px-2 py-2 border border-gray-300 rounded-lg! disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 19l-7-7 7-7"
+              />
+            </svg>
+          </button>
+
+          <!-- Mobile: range display -->
+          <span class="lg:hidden text-xs text-gray-600 px-2 whitespace-nowrap">
+            {{ getStartIndex() }} – {{ getEndIndex() }}
+          </span>
+
+          <!-- Page Numbers (desktop) -->
+          <div class="hidden lg:flex items-center gap-1">
+            <button
+              *ngFor="let page of getPageNumbers()"
+              (click)="goToPage(page)"
+              [disabled]="page === '...'"
+              [ngClass]="{
+                'bg-blue-600 text-white border-blue-600': page === currentPage,
+                'cursor-default': page === '...',
+              }"
+              class="px-3 py-2 border border-gray-300 rounded-lg! text-sm! transition-colors min-w-10"
+            >
+              {{ page }}
+            </button>
+          </div>
+
+          <button
+            (click)="goToPage(currentPage + 1)"
+            [disabled]="currentPage === getTotalPages()"
+            class="lg:px-4 px-2 py-2 border border-gray-300 rounded-lg! disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-smart-container>
+
+<app-export-modal
+  [isOpen]="exportModalOpen"
+  [columns]="columns"
+  [exportType]="currentExportType"
+  [defaultPageSize]="'a3'"
+  (close)="exportModalOpen = false"
+  (confirm)="onExportConfirm($event)"
+></app-export-modal>

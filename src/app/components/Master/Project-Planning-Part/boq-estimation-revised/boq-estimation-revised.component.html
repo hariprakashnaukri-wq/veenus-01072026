@@ -1,0 +1,523 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<!-- BOQ Item Selection Modal -->
+<div
+  class="fixed inset-0 bg-black/20 bg-opacity-50 flex items-center justify-center z-[9999] backdrop-blur-md"
+  *ngIf="showItemModal"
+  (click)="closeItemModal()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-xl w-[90%] max-w-3xl max-h-[85vh] flex flex-col relative"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Modal Header -->
+    <div class="bg-blue-600 text-white px-6 py-3 rounded-t-2xl flex items-center justify-between">
+      <h5 class="text-base font-semibold">Select BOQ Items</h5>
+      <button type="button" class="text-white hover:text-gray-200" (click)="closeItemModal()">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="flex-1 overflow-y-auto p-4">
+      <!-- Search + Add -->
+      <div class="flex gap-2 mb-4 sticky top-0 bg-white py-2">
+        <div class="flex-1 relative">
+          <input
+            type="text"
+            class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            [(ngModel)]="modalSearchText"
+            placeholder="Search"
+          />
+        </div>
+        <button
+          type="button"
+          class="px-5 py-2 bg-blue-600 text-white text-sm font-semibold rounded hover:bg-blue-700 transition flex items-center gap-1"
+          (click)="addSelectedItems()"
+        >
+          ADD
+        </button>
+        <!-- <button
+          type="button"
+          class="px-3 py-2 bg-red-500 text-white text-sm font-semibold rounded hover:bg-red-600 transition"
+          (click)="closeItemModal()"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button> -->
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="modalLoading" class="text-center py-10">
+        <div
+          class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"
+        ></div>
+        <p class="text-gray-500 mt-2 text-sm">Loading items...</p>
+      </div>
+
+      <!-- Table -->
+      <div class="overflow-x-auto" *ngIf="!modalLoading">
+        <table class="w-full border-collapse text-sm">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              <th class="px-3 py-2 text-left font-semibold border">Item Descriptions</th>
+              <th class="px-3 py-2 text-center font-semibold border w-[12%]">Unit</th>
+              <th class="px-3 py-2 text-right font-semibold border w-[14%]">Boq Qty</th>
+              <th class="px-3 py-2 text-center font-semibold border w-[10%]">
+                <input
+                  type="checkbox"
+                  [(ngModel)]="selectAllChecked"
+                  (change)="onSelectAllChange()"
+                  class="w-4 h-4 text-blue-600 rounded"
+                />
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let item of filteredModalItems">
+              <!-- Level 2 row (group header, not selectable) -->
+              <tr *ngIf="isLevel2Row(item)" class="bg-gray-100">
+                <td class="px-3 py-1.5 border text-gray-700 font-medium" colspan="3">
+                  {{ item.seqno }}. {{ item.subItem }}
+                </td>
+                <td class="px-3 py-1.5 border text-center">
+                  <span class="text-gray-300 text-xs">—</span>
+                </td>
+              </tr>
+
+              <!-- Level 3 row (selectable) -->
+              <tr
+                *ngIf="!isLevel2Row(item)"
+                class="hover:bg-blue-50"
+                [class.bg-blue-50]="item.selected"
+                [class.opacity-40]="item.alreadyAdded"
+              >
+                <td class="px-3 py-1.5 border text-gray-700">
+                  <span class="inline-flex items-center gap-1.5 pl-4">
+                    <svg
+                      class="w-3 h-3 text-blue-400 shrink-0"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M9 5l7 7-7 7"
+                      />
+                    </svg>
+                    {{ item.level3Name }}
+                  </span>
+                </td>
+                <td class="px-3 py-1.5 border text-center text-gray-700">
+                  {{ item.scaleName || '—' }}
+                </td>
+                <td class="px-3 py-1.5 border text-right text-gray-700">
+                  {{ (item.boqQty || 0).toFixed(3) }}
+                </td>
+                <td class="px-3 py-1.5 border text-center">
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="item.selected"
+                    (change)="onItemCheckChange()"
+                    [disabled]="item.alreadyAdded"
+                    class="w-4 h-4 text-blue-600 rounded"
+                    [class.cursor-not-allowed]="item.alreadyAdded"
+                  />
+                </td>
+              </tr>
+            </ng-container>
+            <tr *ngIf="filteredModalItems.length === 0 && !modalLoading">
+              <td colspan="4" class="px-4 py-8 text-center text-gray-500 border">No items found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-smart-container [config]="containerConfig">
+  <!-- Row 1: Entry No, Entry Date, Project Name, Site Name -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+    <app-form-input
+      label="Entry No"
+      type="text"
+      [(ngModel)]="entryNo"
+      [ngModelOptions]="{ standalone: true }"
+      [readonly]="true"
+      placeholder="Auto Generated"
+    ></app-form-input>
+
+    <app-form-input
+      label="Entry Date"
+      type="date"
+      [(ngModel)]="entryDate"
+      [ngModelOptions]="{ standalone: true }"
+      [max]="maxDate"
+      [required]="true"
+      [showRequired]="fieldValidationErrors['entryDate']"
+      [validation]="!!validationErrors['entryDate']"
+      [validationError]="validationErrors['entryDate']"
+      (valueChange)="clearFieldError('entryDate')"
+      [readonly]="isViewMode || isApproveMode"
+    ></app-form-input>
+
+    <!-- <app-form-input
+      label="Project Name"
+      type="dropdown"
+      [(ngModel)]="projectId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="projectOptions"
+      [disabled]="projectsLoading || isViewMode || isApproveMode"
+      [showRequired]="fieldValidationErrors['projectName']"
+      [validation]="!!validationErrors['projectName']"
+      [validationError]="validationErrors['projectName']"
+      [searchable]="true"
+      (valueChange)="onProjectChange($event)"
+    ></app-form-input> -->
+
+    <app-form-input
+      label="Project Name"
+      type="dropdown"
+      [(ngModel)]="projectId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="projectOptions"
+      [disabled]="projectsLoading || isEditMode || isViewMode || isApproveMode"
+      [showRequired]="fieldValidationErrors['projectName']"
+      [validation]="!!validationErrors['projectName']"
+      [validationError]="validationErrors['projectName']"
+      [searchable]="true"
+      (valueChange)="onProjectChange($event)"
+    ></app-form-input>
+
+    <!-- <app-form-input
+      label="Site Name"
+      type="dropdown"
+      [(ngModel)]="siteId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="siteOptions"
+      [disabled]="sitesLoading || !projectId || isViewMode || isApproveMode"
+      [showRequired]="fieldValidationErrors['siteName']"
+      [validation]="!!validationErrors['siteName']"
+      [validationError]="validationErrors['siteName']"
+      [searchable]="true"
+      (valueChange)="onSiteChange($event)"
+    ></app-form-input> -->
+
+    <app-form-input
+      label="Site Name"
+      type="dropdown"
+      [(ngModel)]="siteId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="siteOptions"
+      [disabled]="sitesLoading || !projectId || isEditMode || isViewMode || isApproveMode"
+      [showRequired]="fieldValidationErrors['siteName']"
+      [validation]="!!validationErrors['siteName']"
+      [validationError]="validationErrors['siteName']"
+      [searchable]="true"
+      (valueChange)="onSiteChange($event)"
+    ></app-form-input>
+  </div>
+
+  <!-- Row 2: Head Name + Show button -->
+  <div class="flex items-end gap-2 mb-4" *ngIf="!isApproveMode">
+    <div class="w-full md:w-1/4">
+      <!-- <app-form-input
+      label="Head Name"
+      type="dropdown"
+      [(ngModel)]="headItemId"
+      [ngModelOptions]="{ standalone: true }"
+      placeholder="--Select--"
+      [required]="true"
+      [options]="headItemOptions"
+      [disabled]="headItemsLoading || !siteId || isViewMode"
+      [showRequired]="fieldValidationErrors['headItemId']"
+      [validation]="!!validationErrors['headItemId']"
+      [validationError]="validationErrors['headItemId']"
+      [searchable]="true"
+      (valueChange)="onHeadItemChange($event)"
+    ></app-form-input> -->
+
+      <app-form-input
+        label="Head Name"
+        type="dropdown"
+        [(ngModel)]="headItemId"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="headItemOptions"
+        [disabled]="headItemsLoading || !siteId || isEditMode || isViewMode"
+        [showRequired]="fieldValidationErrors['headItemId']"
+        [validation]="!!validationErrors['headItemId']"
+        [validationError]="validationErrors['headItemId']"
+        [searchable]="true"
+        (valueChange)="onHeadItemChange($event)"
+      ></app-form-input>
+    </div>
+
+    <button
+      *ngIf="!isViewMode"
+      type="button"
+      class="px-3 py-2 bg-blue-600 text-white text-sm font-medium rounded hover:bg-blue-700 transition flex items-center gap-1.5 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+      (click)="onShowClick()"
+    >
+      <i class="fa-solid fa-eye text-xs"></i>
+      Show
+    </button>
+  </div>
+
+  <!-- Table -->
+  <div class="overflow-x-auto mb-4">
+    <table class="w-full border-collapse text-sm">
+      <thead class="bg-blue-600 text-white">
+        <tr>
+          <th class="px-2 py-2 text-center font-semibold border w-[4%]">S.No</th>
+          <th class="px-2 py-2 text-center font-semibold border w-[8%]">BOQ Code</th>
+          <th class="px-2 py-2 text-left font-semibold border w-[12%]">Head Name</th>
+          <th class="px-2 py-2 text-left font-semibold border">Item Description</th>
+          <th class="px-2 py-2 text-center font-semibold border w-[7%]">Unit</th>
+          <th class="px-2 py-2 text-right font-semibold border w-[8%]">Rate</th>
+          <th class="px-2 py-2 text-right font-semibold border w-[8%]">Boq Qty</th>
+          <th class="px-2 py-2 text-right font-semibold border w-[8%]" *ngIf="isApproveMode">
+            Revised Qty
+          </th>
+          <th class="px-2 py-2 text-right font-semibold border w-[8%]" *ngIf="isApproveMode">
+            Approved Qty
+          </th>
+          <th class="px-2 py-2 text-right font-semibold border w-[8%]" *ngIf="!isApproveMode">
+            Qty++
+          </th>
+          <th class="px-2 py-2 text-left font-semibold border w-[14%]">Remark</th>
+          <th class="px-2 py-2 text-center font-semibold border w-[6%]" *ngIf="isApproveMode">
+            Approve
+          </th>
+          <th
+            class="px-2 py-2 text-center font-semibold border w-[6%]"
+            *ngIf="!isViewMode && !isApproveMode"
+          >
+            Action
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let row of tableRows; let i = index" class="bg-white border-b hover:bg-gray-50">
+          <td class="px-2 py-1.5 border text-center text-gray-700">{{ i + 1 }}</td>
+          <td class="px-2 py-1.5 border text-center text-gray-700">{{ row.boqCode }}</td>
+          <td class="px-2 py-1.5 border text-gray-700">{{ row.headName }}</td>
+          <td class="px-2 py-1.5 border text-gray-700">{{ row.itemDescription }}</td>
+          <td class="px-2 py-1.5 border text-center text-gray-700">{{ row.scaleName || '—' }}</td>
+
+          <!-- Rate -->
+          <td class="px-2 py-1.5 border">
+            <input
+              type="text"
+              [value]="(row.rate || 0).toFixed(2)"
+              (focus)="onRateFocus($event)"
+              (blur)="onRateBlur($event, row)"
+              (input)="onRateInput($event)"
+              (keydown)="blockNonNumeric($event)"
+              placeholder="0.00"
+              [readonly]="isViewMode || isApproveMode || isEditMode"
+              class="w-full px-1 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-right"
+            />
+          </td>
+
+          <!-- Boq Qty (readonly) -->
+          <td class="px-2 py-1.5 border text-right text-gray-700">
+            {{ (row.boqQty || 0).toFixed(3) }}
+          </td>
+
+          <!-- Revised Qty (approve mode - readonly display) -->
+          <td class="px-2 py-1.5 border text-right text-gray-700" *ngIf="isApproveMode">
+            {{ (row.reviseQty || 0).toFixed(2) }}
+          </td>
+
+          <!-- Approved Qty (approve mode - editable) -->
+          <td class="px-2 py-1.5 border" *ngIf="isApproveMode">
+            <input
+              type="text"
+              [value]="(row.approvedQty || 0).toFixed(2)"
+              (focus)="onApprovedQtyFocus($event)"
+              (blur)="onApprovedQtyBlur($event, row)"
+              (input)="onApprovedQtyInput($event)"
+              (keydown)="blockNonNumeric($event)"
+              placeholder="0.00"
+              [class.border-red-500]="row.approveQtyError"
+              [class.ring-1]="row.approveQtyError"
+              [class.ring-red-500]="row.approveQtyError"
+              class="w-full px-1 py-1 text-sm border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-right"
+            />
+          </td>
+
+          <!-- Qty++ (normal/edit/view mode) -->
+          <td class="px-2 py-1.5 border" *ngIf="!isApproveMode">
+            <input
+              type="text"
+              [value]="(row.reviseQty || 0).toFixed(2)"
+              (focus)="onReviseQtyFocus($event)"
+              (blur)="onReviseQtyBlur($event, row)"
+              (input)="onReviseQtyInput($event)"
+              (keydown)="blockNonNumeric($event)"
+              placeholder="0.00"
+              [readonly]="isViewMode"
+              [class.border-red-500]="row.reviseQtyError"
+              [class.ring-1]="row.reviseQtyError"
+              [class.ring-red-500]="row.reviseQtyError"
+              class="w-full px-1 py-1 text-sm border rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-right"
+            />
+          </td>
+
+          <!-- Remark -->
+          <td class="px-2 py-1.5 border">
+            <input
+              type="text"
+              [(ngModel)]="row.remarks"
+              [ngModelOptions]="{ standalone: true }"
+              placeholder="Enter remark"
+              [readonly]="isViewMode"
+              class="w-full px-1 py-1 text-sm border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+            />
+          </td>
+
+          <!-- Approve checkbox (approve mode) -->
+          <td class="px-2 py-1.5 border text-center" *ngIf="isApproveMode">
+            <input
+              type="checkbox"
+              [(ngModel)]="row.approve"
+              [ngModelOptions]="{ standalone: true }"
+              class="w-4 h-4 text-green-600 rounded"
+            />
+          </td>
+
+          <!-- Delete -->
+          <td class="px-2 py-1.5 border text-center" *ngIf="!isViewMode && !isApproveMode">
+            <button
+              type="button"
+              class="px-2 py-1 bg-red-500 text-white rounded hover:bg-red-600 transition text-xs"
+              (click)="removeRow(i)"
+            >
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+        <tr *ngIf="tableRows.length === 0">
+          <td
+            [attr.colspan]="isApproveMode ? 11 : isViewMode ? 9 : 10"
+            class="px-4 py-8 text-center text-gray-500 border"
+          >
+            No items added. Select a Head Name and click Show to add items.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Remarks + Prepared By -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+    <div class="w-[75%]">
+      <app-form-input
+        label="Remarks"
+        type="textarea"
+        [(ngModel)]="remarks"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="Enter remarks"
+        [rows]="3"
+        [readonly]="isViewMode"
+      ></app-form-input>
+    </div>
+    <div class="w-[50%] justify-self-end">
+      <app-form-input
+        label="Prepared By"
+        type="text"
+        [(ngModel)]="preparedBy"
+        [ngModelOptions]="{ standalone: true }"
+        [readonly]="true"
+      ></app-form-input>
+    </div>
+  </div>
+
+  <!-- Action Buttons: Save / Update -->
+  <div class="flex items-center gap-3 justify-end" *ngIf="!isViewMode && !isApproveMode">
+    <button
+      type="button"
+      class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+      (click)="isEditMode ? onCancel() : onClearClick()"
+    >
+      <i class="fa-solid" [ngClass]="isEditMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+      {{ isEditMode ? 'Back' : 'Clear' }}
+    </button>
+    <button
+      type="button"
+      class="px-3 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+      [disabled]="isSaving || isUpdating"
+      (click)="isEditMode ? onUpdate() : onSave()"
+    >
+      <i class="fa-solid" [ngClass]="isEditMode ? 'fa-rotate' : 'fa-floppy-disk'"></i>
+      {{ isEditMode ? (isUpdating ? 'Updating...' : 'Update') : isSaving ? 'Saving...' : 'Save' }}
+    </button>
+  </div>
+
+  <!-- Action Buttons: View mode -->
+  <div class="flex items-center gap-3 justify-end" *ngIf="isViewMode">
+    <button
+      type="button"
+      class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+      (click)="onCancel()"
+    >
+      <i class="fa-solid fa-arrow-left"></i>
+      Back
+    </button>
+  </div>
+
+  <!-- Action Buttons: Approve mode -->
+  <div class="flex items-center gap-3 justify-end" *ngIf="isApproveMode">
+    <button
+      type="button"
+      class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition flex items-center gap-2"
+      (click)="onCancel()"
+    >
+      <i class="fa-solid fa-arrow-left"></i>
+      Back
+    </button>
+    <button
+      type="button"
+      class="px-3 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition flex items-center gap-2"
+      [disabled]="isApproving"
+      (click)="onApprove()"
+    >
+      <i class="fa-solid fa-circle-check"></i>
+      {{ isApproving ? 'Approving...' : 'Approve' }}
+    </button>
+  </div>
+</app-smart-container>
+
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data?"
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

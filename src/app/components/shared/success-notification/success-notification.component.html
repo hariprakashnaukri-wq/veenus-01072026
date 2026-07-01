@@ -1,0 +1,36 @@
+<!-- Modal Backdrop -->
+<div class="modal-backdrop" [class.closing]="isClosing" (click)="onGoToList()"></div>
+
+<!-- Modal Content -->
+<div class="modal-container" [class.closing]="isClosing">
+  <div class="card">
+    <button class="dismiss" (click)="onDismiss()">×</button>
+    
+    <div class="header">
+      <div class="image">
+        <svg class="checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+          <circle class="checkmark__circle" cx="26" cy="26" r="25" fill="none"/>
+          <path class="checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+        </svg>
+      </div>
+    </div>
+    
+    <div class="content">
+      <span class="title">{{ title }}</span>
+      <p class="message" *ngIf="showCountdown">
+        Redirecting you to the list page in <span class="countdown">{{ getCountdownText() }}</span>
+      </p>
+      <p class="message" *ngIf="!showCountdown">{{ message }}</p>
+    </div>
+    
+    <div class="actions" *ngIf="showGoToListButton">
+      <button class="track" (click)="onGoToList()">
+        {{ goToListButtonText }} <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+    
+    <div class="progress-bar" *ngIf="showProgressBar">
+      <div class="progress"></div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,241 @@
+<!-- staff-attendance.html -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="entryForm" class="space-y-8">
+    <!-- ====================== PUNCH IN SECTION ====================== -->
+    <div class="border border-gray-200 rounded-2xl p-4 bg-white">
+      <h3 class="text-xl! font-semibold text-gray-800 mb-3 flex items-center gap-2">
+        <span class="text-blue-600">●</span> Punch In Section
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-6">
+        <!-- Punch In No -->
+        <app-form-input
+          label="Punch In No"
+          type="text"
+          formControlName="punchInNo"
+          [readonly]="true"
+        ></app-form-input>
+
+        <!-- Staff Name -->
+        <app-form-input
+          label="Staff Name"
+          type="dropdown"
+          formControlName="staffName"
+          placeholder="--SELECT--"
+          [required]="true"
+          [options]="staffOptions"
+          [searchable]="true"
+          [showRequired]="isFieldInvalid('staffName')"
+        ></app-form-input>
+
+        <!-- Punch In Status -->
+        <app-form-input
+          label="Punch In Status"
+          type="dropdown"
+          formControlName="punchInStatus"
+          placeholder="--SELECT--"
+          [required]="true"
+          [options]="punchTypeOptions"
+          [searchable]="true"
+          [showRequired]="isFieldInvalid('punchInStatus')"
+        ></app-form-input>
+
+        <!-- Project In Location - Dropdown (for Alloted status) -->
+        <app-form-input
+          *ngIf="showPunchInProjectDropdown"
+          label="Project In Location"
+          type="dropdown"
+          formControlName="projectInLocation"
+          placeholder="--SELECT--"
+          [required]="true"
+          [options]="projectOptions"
+          [searchable]="true"
+          [showRequired]="isFieldInvalid('projectInLocation')"
+        ></app-form-input>
+
+        <!-- Project In Location - Text Input (for OnDuty/Non-Alloted) -->
+        <app-form-input
+          *ngIf="!showPunchInProjectDropdown"
+          label="Project In Address"
+          type="text"
+          formControlName="projectInLocationText"
+          placeholder="Enter location"
+          [required]="true"
+          [showRequired]="isFieldInvalid('projectInLocationText')"
+        ></app-form-input>
+
+        <!-- Punch In Date -->
+        <app-form-input
+          label="Punch In Date"
+          type="date"
+          formControlName="punchInDate"
+          [required]="true"
+          [showRequired]="isFieldInvalid('punchInDate')"
+        ></app-form-input>
+
+        <!-- Punch In Time -->
+        <app-time-picker
+          label="Punch In Time"
+          formControlName="punchInTime"
+          [showSeconds]="false"
+          [required]="true"
+          placeholder="Select Punch In Time"
+          (timeChange)="onPunchInTimeChange($event)"
+        ></app-time-picker>
+      </div>
+
+      <!-- Punch In NAP Remarks (Only for OnDuty/Non-Alloted) -->
+      <div class="mt-4" *ngIf="showPunchInNapRemarks">
+        <app-form-input
+          [label]="punchInRemarksLabel"
+          type="textarea"
+          formControlName="punchInNapRemarks"
+          placeholder="Enter remarks (if any)"
+          [rows]="2"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- ====================== PUNCH OUT SECTION ====================== -->
+    <div class="border border-gray-200 rounded-2xl p-6 bg-white">
+      <h3 class="text-xl! font-semibold text-gray-800 mb-3 flex items-center gap-2">
+        <span class="text-blue-600">●</span> Punch Out Section
+      </h3>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
+        <!-- Punch Out Status -->
+        <app-form-input
+          label="Punch Out Status"
+          type="dropdown"
+          formControlName="punchOutStatus"
+          placeholder="--SELECT--"
+          [options]="punchTypeOptions"
+          [searchable]="true"
+        ></app-form-input>
+
+        <!-- Project Out Location - Dropdown (for Alloted status) -->
+        <app-form-input
+          *ngIf="showPunchOutProjectDropdown"
+          label="Project Out Location"
+          type="dropdown"
+          formControlName="projectOutLocation"
+          placeholder="--SELECT--"
+          [options]="projectOptions"
+          [searchable]="true"
+        ></app-form-input>
+
+        <!-- Project Out Location - Text Input (for OnDuty/Non-Alloted) -->
+        <app-form-input
+          *ngIf="!showPunchOutProjectDropdown"
+          label="Project Out Address"
+          type="text"
+          formControlName="projectOutLocationText"
+          placeholder="Enter location"
+        ></app-form-input>
+
+        <!-- Punch Out Date -->
+        <app-form-input
+          label="Punch Out Date"
+          type="date"
+          formControlName="punchOutDate"
+        ></app-form-input>
+
+        <!-- Punch Out Time -->
+        <app-time-picker
+          label="Punch Out Time"
+          formControlName="punchOutTime"
+          [showSeconds]="false"
+          [required]="false"
+          (timeChange)="onPunchOutTimeChange($event)"
+          placeholder="Select Punch Out Time"
+        ></app-time-picker>
+      </div>
+
+      <div class="mt-4" *ngIf="showPunchOutNapRemarks">
+        <app-form-input
+          [label]="punchOutRemarksLabel"
+          type="textarea"
+          formControlName="punchOutNapRemarks"
+          placeholder="Enter remarks (if any)"
+          [rows]="2"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- ====================== TASK & REMARKS SECTION ====================== -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <app-form-input
+        label="Today Task"
+        type="textarea"
+        formControlName="todayTask"
+        placeholder="Describe today's completed tasks"
+        [rows]="4"
+      ></app-form-input>
+
+      <app-form-input
+        label="Tomorrow Task"
+        type="textarea"
+        formControlName="tomorrowTask"
+        placeholder="Plan for tomorrow's tasks"
+        [rows]="4"
+      ></app-form-input>
+
+      <app-form-input
+        label="Remarks"
+        type="textarea"
+        formControlName="remarks"
+        placeholder="Any additional remarks"
+        [rows]="4"
+      ></app-form-input>
+    </div>
+
+    <!-- ====================== BOTTOM BUTTONS ====================== -->
+    <div class="flex items-center justify-between gap-3">
+      <button
+        type="button"
+        (click)="onExit()"
+        class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+      >
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </button>
+
+      <div class="flex flex-row items-center gap-4">
+        <button
+          type="button"
+          (click)="onClearClick()"
+          class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+        >
+          <i class="fa-solid fa-eraser"></i>
+          Clear
+        </button>
+
+        <button
+          type="button"
+          (click)="onSave()"
+          [disabled]="isLoading"
+          class="px-3 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2"
+        >
+          <i class="fa-solid fa-floppy-disk"></i>
+          {{ isLoading ? 'Saving...' : 'Save' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all fields?"
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

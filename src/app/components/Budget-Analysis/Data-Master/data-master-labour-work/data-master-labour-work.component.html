@@ -1,0 +1,28 @@
+<app-alert-modal [isOpen]="showAlertModal" [message]="alertModalMessage" [type]="'error'" (close)="hideAlert()"></app-alert-modal>
+
+<app-smart-container [config]="containerConfig" (onSave)="onSave()">
+  <div class="flex justify-end mb-3">
+    <button type="button" class="px-4 py-2 bg-green-600 text-white text-sm border-full font-medium hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 flex items-center gap-2 rounded-md" (click)="addNewRow()">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+      New Row
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-8">
+    <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent"></div>
+    <p class="text-gray-600 mt-2">Loading...</p>
+  </div>
+
+  <div *ngIf="!loading">
+    <app-entry-table
+      [data]="rows"
+      [columns]="tableColumns"
+      [actions]="tableActions"
+      [showPagination]="true"
+      [defaultEntriesPerPage]="10"
+      (valueChange)="handleTableValueChange($event)"
+      (actionClick)="handleTableAction($event)"
+    ></app-entry-table>
+  </div>
+
+</app-smart-container>

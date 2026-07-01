@@ -1,0 +1,88 @@
+<app-smart-container [config]="containerConfig">
+  <!-- Filter Section -->
+  <div class="mb-4 p-3 bg-white rounded-lg border border-gray-200">
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_auto] gap-4 w-[95%] mx-auto">
+      <!-- From Date -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">From Date</label>
+        <input
+          type="date"
+          [(ngModel)]="fromDate"
+          [max]="maxDate"
+          class="w-full px-3 py-2 border text-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <!-- To Date -->
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">To Date</label>
+        <input
+          type="date"
+          [(ngModel)]="toDate"
+          [min]="fromDate"
+          [max]="maxDate"
+          class="w-full px-3 py-2 border text-sm border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <!-- Search Button -->
+      <div class="flex items-end">
+        <button
+          type="button"
+          class="w-full px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition flex items-center justify-center gap-2"
+          (click)="onSearch()"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
+                  d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z"/>
+          </svg>
+          <span>Search</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-4 text-gray-600">Loading records...</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !loading" class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded">
+    <p class="text-red-700">{{ error }}</p>
+    <button (click)="loadList()" class="text-blue-600 hover:underline mt-2">Retry</button>
+  </div>
+
+  <!-- Data Table -->
+  <app-data-table
+    *ngIf="!loading && !error"
+    [columns]="columns"
+    [data]="listData"
+    [columnTotals]="columnTotals"
+    [showTotalRow]="true"
+    [showViewButton]="true"
+    [showEditButton]="true"
+    [showDeleteButton]="true"
+     [showFilterRow]="false"
+    [showPagination]="true"
+    [pageSize]="15"
+    [filterableColumns]="['contraVoucherNo', 'companyName', 'voucherType', 'particulars', 'createdByName']"
+    [customActions]="customActions"
+    (view)="handleView($event)"
+    (edit)="handleEdit($event)"
+    (delete)="handleDelete($event)"
+    (customAction)="onCustomAction($event)"
+  >
+  </app-data-table>
+</app-smart-container>
+
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="alertModalType"
+  (close)="hideAlert()"
+></app-alert-modal>

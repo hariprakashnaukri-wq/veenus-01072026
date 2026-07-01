@@ -1,0 +1,426 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container
+  [config]="containerConfig"
+  [isPendingMode]="redircetedFromPending"
+  (onCancel)="onCancel()"
+>
+  <div class="bg-white rounded-lg shadow-sm p-6">
+    <!-- Header Section -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+      <app-form-input
+        label="Request No"
+        [required]="true"
+        type="text"
+        [(ngModel)]="formModel.reqOrdNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Request Date"
+        type="date"
+        [required]="true"
+        [(ngModel)]="formModel.reqOrdDate"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Name"
+        type="text"
+        [required]="true"
+        [(ngModel)]="formModel.projectName"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Site Name"
+        type="text"
+        [required]="true"
+        [(ngModel)]="formModel.siteName"
+        [readonly]="true"
+      ></app-form-input>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+      <app-form-input
+        label="Due Date"
+        type="date"
+        [min]="formModel.reqOrdDate"
+        [required]="true"
+        [(ngModel)]="formModel.dueDate"
+      ></app-form-input>
+
+      <!-- Material SubHead stays on the main form -->
+      <app-form-input
+        label="Material SubHead Name"
+        type="dropdown"
+        [(ngModel)]="newItem.materialSubItemId"
+        (ngModelChange)="onMaterialSubItemChange($event)"
+        [options]="getMaterialSubItemOptions()"
+        placeholder="--Select--"
+      ></app-form-input>
+    </div>
+
+    <!-- Add New Item button -->
+    <div class="flex items-center justify-end">
+      <button
+        type="button"
+        (click)="openAddItemModal()"
+        class="flex items-center gap-2 px-4 py-2 text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition border-full"
+      >
+        <i class="fa-solid fa-plus"></i>
+        Add New
+      </button>
+    </div>
+
+    <!-- Added Items Table -->
+    <div class="mb-6" *ngIf="addedItems.length > 0">
+      <div class="flex justify-between items-center mb-4">
+        <h5 class="text-lg font-semibold text-gray-700">
+          Newly Added Items ({{ addedItemsCount }})
+        </h5>
+      </div>
+
+      <app-entry-table
+        #addedItemsTable
+        [data]="addedItems"
+        [columns]="addedItemsTableColumns"
+        [actions]="addedItemsTableActions"
+        [paginationService]="addedItemsPaginationService"
+        [showSerialNo]="true"
+        [isAsset]="isAsset"
+        [trackByField]="'materialId'"
+        [trackValidationBy]="'materialId'"
+        (actionClick)="onAddedItemsAction($event)"
+        (valueChange)="onAddedItemValueChange($event)"
+      ></app-entry-table>
+    </div>
+
+    <!-- Existing Items Table -->
+    <div class="mb-6" *ngIf="existingItems.length > 0">
+      <h5 class="text-lg font-semibold text-gray-700 mb-4">
+        Existing Items ({{ existingItemsCount }})
+      </h5>
+
+      <app-entry-table
+        #existingItemsTable
+        [data]="existingItems"
+        [columns]="existingItemsTableColumns"
+        [actions]="existingItemsActions"
+        [paginationService]="existingItemsPaginationService"
+        [showSerialNo]="true"
+        [trackByField]="'id'"
+        [trackValidationBy]="'id'"
+        [materialRequestService]="materialRequestService"
+        (actionClick)="onExistingItemsAction($event)"
+        (valueChange)="onExistingItemValueChange($event)"
+        (materialUpdated)="handleMaterialUpdateFromTable($event)"
+      ></app-entry-table>
+    </div>
+
+    <div class="flex justify-between gap-10 mb-10">
+      <div class="grid grid-cols-1 md:grid-cols-1 gap-3 2xl:w-[40%] md:w-[30%] justify-items-start">
+        <app-form-input
+          label="Request Remarks"
+          type="textarea"
+          [(ngModel)]="formModel.requestRemarks"
+           placeholder="Enter request remarks..."
+          [readonly]="false"
+          [titleCase]="true"
+          [rows]="3"
+          class="w-full"
+        ></app-form-input>
+
+        <app-form-input
+          label="Approval Remarks"
+          type="textarea"
+          [(ngModel)]="formModel.approvalRemarks"
+          placeholder="Enter approval remarks..."
+          [rows]="3"
+          [titleCase]="true"
+          class="w-full"
+        ></app-form-input>
+      </div>
+
+      <div  class="grid grid-cols-1 md:grid-cols-1 gap-3 2xl:w-[20%] lg:w-[30%] md:w-[35%] content-end">
+        <app-form-input
+          label="Approved By"
+          type="text"
+          [(ngModel)]="formModel.approvedBy"
+          [readonly]="true"
+        ></app-form-input>
+        <app-form-input
+          *ngIf="showVerifiedBy"
+          label="Verified By"
+          type="text"
+          [(ngModel)]="formModel.verifiedBy"
+          [readonly]="true"
+        ></app-form-input>
+        <app-form-input
+          label="Prepared By"
+          type="text"
+          [(ngModel)]="formModel.preparedBy"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex justify-end gap-4">
+      <button
+        type="button"
+        (click)="onCancel()"
+        class="px-6 py-2.5 text-sm font-medium text-gray-700 bg-gray-200 border-full hover:bg-gray-300 transition-colors duration-200"
+      >
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </button>
+      <button
+        type="button"
+        (click)="onSave()"
+        [disabled]="isSaving"
+        class="px-6 py-2 bg-blue-600 text-white border-full hover:bg-blue-700 transition-colors text-sm font-medium disabled:opacity-50"
+      >
+        <i class="fa-solid fa-floppy-disk"></i>
+        {{ isSaving ? 'Saving...' : 'Approval' }}
+      </button>
+    </div>
+  </div>
+</app-smart-container>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!--            ADD ITEM MODAL                       -->
+<!-- ═══════════════════════════════════════════════ -->
+<div
+  *ngIf="showAddItemModal"
+  class="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+  style="background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px)"
+  (click)="onAddItemModalBackdropClick($event)"
+>
+  <div
+    class="bg-white w-full max-w-3xl flex flex-col rounded-xl shadow-2xl"
+    style="animation: modalSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); overflow: visible"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header -->
+    <div
+      class="px-6 py-3 flex items-center justify-between shrink-0"
+      style="
+        background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 60%, #3b82f6 100%);
+        border-radius: 12px 12px 0 0;
+      "
+    >
+      <div class="flex items-center gap-3">
+        <div
+          class="flex items-center justify-center"
+          style="
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+          "
+        >
+          <i class="fa-solid fa-plus text-white" style="font-size: 12px !important"></i>
+        </div>
+        <div class="flex flex-col items-start">
+          <span class="text-white font-semibold" style="font-size: 13px">Add New Item</span>
+          <span class="text-blue-200" style="font-size: 11px"
+            >Fill in the details and click Add Item</span
+          >
+        </div>
+      </div>
+      <button
+        type="button"
+        (click)="closeAddItemModal()"
+        class="flex items-center justify-center text-white focus:outline-none"
+        style="
+          width: 28px;
+          height: 28px;
+          background: rgba(255, 255, 255, 0.12);
+          border-radius: 6px;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+        "
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.5"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+    <div style="height: 3px; background: linear-gradient(90deg, #2563eb, #60a5fa, #e0f2fe)"></div>
+
+    <!-- Body -->
+    <div class="p-6 bg-gray-50" style="overflow: visible; border-radius: 0 0 12px 12px">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" style="overflow: visible">
+        <!-- Material Name -->
+        <div style="position: relative; z-index: 50">
+          <app-form-input
+            label="Material Name"
+            type="dropdown"
+            [(ngModel)]="newItem.materialId"
+            (ngModelChange)="onMaterialNameChange($event); clearFieldError('materialName')"
+            (labelRightIconClick)="onRefreshMaterialNames()"
+            [options]="getMaterialSubHeadOptions()"
+            placeholder="--Select--"
+            [required]="true"
+            [labelRightIcom]="'fa fa-refresh'"
+            [showRequired]="fieldValidationErrors['materialName']"
+            [validation]="!!validationErrors['materialName']"
+            [validationError]="validationErrors['materialName']"
+          ></app-form-input>
+        </div>
+
+        <!-- Description -->
+        <div style="position: relative; z-index: 40">
+          <app-form-input
+            label="Description"
+            type="text"
+            [(ngModel)]="newItem.description"
+            placeholder="Enter description"
+          ></app-form-input>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4" style="overflow: visible">
+        <!-- Approval Type -->
+        <div style="position: relative; z-index: 30">
+          <app-form-input
+            label="Approval"
+            type="dropdown"
+            [(ngModel)]="newItem.approvalType"
+            (ngModelChange)="onApprovalTypeChange($event); clearFieldError('approvalType')"
+            [options]="getApprovalTypeOptions()"
+            placeholder="--Select--"
+            [required]="true"
+            [showRequired]="fieldValidationErrors['approvalType']"
+            [validation]="!!validationErrors['approvalType']"
+            [validationError]="validationErrors['approvalType']"
+          ></app-form-input>
+        </div>
+
+        <!-- Transfer From Project -->
+        <div style="position: relative; z-index: 20">
+          <app-form-input
+            label="Transfer From Project"
+            type="dropdown"
+            [(ngModel)]="newItem.transferProjectId"
+            [options]="getProjectOptions()"
+            [disabled]="isTransferProjectDisabled()"
+            placeholder="--SELECT--"
+            [required]="newItem.approvalType === 'T'"
+            [showRequired]="fieldValidationErrors['transferProjectId']"
+            [validation]="!!validationErrors['transferProjectId']"
+            [validationError]="validationErrors['transferProjectId']"
+            (ngModelChange)="clearFieldError('transferProjectId')"
+          ></app-form-input>
+        </div>
+      </div>
+
+      <!-- Bal Qty / Stock Qty / Qty / Unit / Remarks -->
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4" style="overflow: visible">
+<app-form-input
+  *ngIf="showBalQty"
+  label="Balance Qty"
+  type="text"
+  [(ngModel)]="materialBalanceQty"
+  [readonly]="true"
+  textAlign="right"
+  [formatAsNumber]="true"
+></app-form-input>
+
+        <!-- ✅ ADD THIS -->
+        <app-form-input
+          label="Stock Qty"
+          type="text"
+          [(ngModel)]="newItem.stockQty"
+          [readonly]="true"
+          textAlign="right"
+          [formatAsNumber]="true"
+        ></app-form-input>
+
+        <app-form-input
+          label="Qty"
+          type="text"
+          [(ngModel)]="newItem.qty"
+          placeholder="0.00"
+          [decimalFormat]="true"
+          textAlign="right"
+          [required]="true"
+          [showRequired]="fieldValidationErrors['qty']"
+          [validation]="!!validationErrors['qty']"
+          [validationError]="validationErrors['qty']"
+          (ngModelChange)="onNewItemQtyChange($event)"
+        ></app-form-input>
+
+        <app-form-input
+          label="Unit"
+          type="text"
+          [(ngModel)]="newItem.unit"
+          placeholder="-"
+          [readonly]="true"
+        ></app-form-input>
+
+        <app-form-input
+          label="Remarks"
+          type="text"
+          [(ngModel)]="newItem.remarks"
+          placeholder="Enter remarks"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div
+      class="flex items-center justify-end gap-2 shrink-0 px-6 py-3"
+      style="background: #fff; border-top: 1px solid #e2e8f0; border-radius: 0 0 12px 12px"
+    >
+      <button
+        type="button"
+        (click)="closeAddItemModal()"
+        class="flex items-center gap-1.5 font-medium px-4 py-2 text-sm text-gray-600 bg-white border border-gray-300 border-full hover:bg-gray-50 transition"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+        Cancel
+      </button>
+      <button
+        type="button"
+        (click)="onAddItemFromModal()"
+        [disabled]="loading"
+        class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 border-full transition disabled:opacity-50"
+      >
+        <i class="fa-solid fa-plus" style="font-size: 10px"></i>
+        Add Item
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  @keyframes modalSlideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-16px) scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+</style>

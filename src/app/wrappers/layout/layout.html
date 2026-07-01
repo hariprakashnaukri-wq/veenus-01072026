@@ -1,0 +1,52 @@
+<app-maintenance-banner></app-maintenance-banner>
+
+<div class="h-screen w-screen bg-gray-50 app-container">
+  <!-- Desktop only: Topnav + Sidenav -->
+  <ng-container *ngIf="!isMobile">
+    <div
+      class="fixed right-0 h-[56px] z-[900] bg-white border-b border-gray-200 transition-all duration-300 ease-in-out"
+      [ngClass]="{
+        'left-[180px] md:left-[200px] lg:left-[210px] xl:left-[240px] 2xl:left-[260px]': !isSidebarCollapsed,
+        'left-[60px]': isSidebarCollapsed,
+        'top-[40px]': showBanner(),
+        'top-0':      !showBanner()
+      }"
+    >
+      <app-topnavbar></app-topnavbar>
+    </div>
+    <app-sidenavbar [isSidebarCollapsed]="isSidebarCollapsed" (sidebarToggle)="onSidebarToggle()">
+    </app-sidenavbar>
+    <app-notification-sidenav></app-notification-sidenav>
+  </ng-container>
+
+  <!-- Mobile + Tablet: Bottom Nav -->
+  <ng-container *ngIf="isMobile">
+    <app-mobile-nav-element></app-mobile-nav-element>
+  </ng-container>
+
+  <!-- Main Content Area -->
+  <div
+    class="w-full bg-gray-50 transition-all duration-300"
+    [ngClass]="{
+      'h-full overflow-auto': !isMobile,
+      'h-screen overflow-hidden': isMobile,
+      'pt-[96px]': !isMobile && showBanner(),
+      'pt-[56px]': !isMobile && !showBanner(),
+      'pt-0': isMobile,
+      'pl-[60px]': !isMobile && isSidebarCollapsed,
+      'pl-[180px] md:pl-[200px] lg:pl-[210px] xl:pl-[240px] 2xl:pl-[260px]': !isMobile && !isSidebarCollapsed,
+      'pl-0': isMobile
+    }"
+  >
+    <div
+      class="w-full"
+      [ngClass]="{
+        'h-full': !isMobile,
+        'h-[calc(100vh-64px)] overflow-y-auto pb-4': isMobile
+      }"
+    >
+      <router-outlet></router-outlet>
+      <app-footer></app-footer>
+    </div>
+  </div>
+</div>

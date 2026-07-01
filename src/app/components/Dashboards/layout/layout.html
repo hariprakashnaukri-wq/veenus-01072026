@@ -1,0 +1,40 @@
+<!-- Dashboard Layout -->
+<div class="min-h-screen text-white">
+  <!-- Tab Bar -->
+  <div class="px-6 pt-1">
+    <nav class="flex items-center justify-center space-x-1 py-2! pt-3" role="tablist">
+      <button
+        *ngFor="let tab of tabs"
+        (click)="setTab(tab.id)"
+        [attr.role]="'tab'"
+        [attr.aria-selected]="activeTab === tab.id"
+        class="relative text-sm! px-2.5 py-1 border-full font-medium transition-all duration-200"
+        [ngClass]="
+          activeTab === tab.id
+             ? 'bg-blue-600 text-white shadow-sm scale-[1.03]'
+          : 'text-gray-500 hover:bg-blue-50 hover:text-blue-500 '
+        "
+      >
+        {{ tab.label }}
+      </button>
+    </nav>
+  </div>
+
+  <!-- Tab Content Area -->
+  <div class="px-6">
+    <!-- Project Wise Dashboard -->
+    <div *ngIf="activeTab === 'project'">
+      <app-project-wise-filter />
+    </div>
+
+    <!-- Material Head Dashboard -->
+    <div *ngIf="activeTab === 'material-head'">
+      <app-material-head-wise-filter />
+    </div>
+
+    <!-- Supplier Wise Dashboard -->
+    <div *ngIf="activeTab === 'supplier'">
+      <app-supplier-wise-filter />
+    </div>
+  </div>
+</div>

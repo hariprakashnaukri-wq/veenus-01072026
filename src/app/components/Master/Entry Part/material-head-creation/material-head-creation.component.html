@@ -1,0 +1,352 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+<app-smart-container *ngIf="!isModal" [config]="containerConfig">
+  <ng-container *ngTemplateOutlet="content"></ng-container>
+</app-smart-container>
+
+<div *ngIf="isModal">
+  <ng-container *ngTemplateOutlet="content"></ng-container>
+</div>
+
+<ng-template #content>
+  <div class="max-w-7xl mx-auto">
+    <div class="col-lg-12">
+      <!-- ── MOBILE TAB BAR (only when isMobileList=true) ── -->
+      <div *ngIf="isMobileList" class="flex md:hidden border-b border-gray-200 bg-white mb-3">
+        <button
+          type="button"
+          (click)="activeMobileTab = 'form'"
+          class="flex-1 py-2.5 text-sm font-medium transition-colors"
+          [ngClass]="
+            activeMobileTab === 'form'
+              ? 'border-b-2 border-blue-600 text-blue-600'
+              : 'text-gray-500 hover:text-gray-700'
+          "
+        >
+          Creation
+        </button>
+        <button
+          type="button"
+          (click)="activeMobileTab = 'list'"
+          class="flex-1 py-2.5 text-sm font-medium transition-colors"
+          [ngClass]="
+            activeMobileTab === 'list'
+              ? 'border-b-2 border-blue-600 text-blue-600'
+              : 'text-gray-500 hover:text-gray-700'
+          "
+        >
+          List
+        </button>
+      </div>
+
+      <!-- Two Column Layout: Form and Table Side by Side -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <!-- Form Section -->
+        <div
+          class="md:col-span-5"
+          [ngClass]="{ 'hidden md:block': isMobileList && activeMobileTab === 'list' }"
+        >
+          <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+            <form (ngSubmit)="onSubmit()" class="space-y-4">
+              <div>
+                <app-form-input
+                  label="Material Head Name"
+                  type="text"
+                  [titleCase]="true"
+                  placeholder="Enter Material Head Name"
+                  [(ngModel)]="formData.materialHeadName"
+                  name="materialHeadName"
+                  [required]="true"
+                  [clearable]="true"
+                  [showRequired]="fieldValidationErrors['materialHeadName']"
+                  [validation]="!!validationErrors['materialHeadName']"
+                  [validationError]="validationErrors['materialHeadName']"
+                  (ngModelChange)="clearFieldError('materialHeadName')"
+                ></app-form-input>
+              </div>
+
+              <div>
+                <div class="flex items-end gap-3">
+                  <div class="flex-1">
+                    <app-form-input
+                      label="Main Category Name"
+                      type="dropdown"
+                      [options]="mainCategoryOptions"
+                      [(ngModel)]="formData.mainCategory"
+                      name="mainCategory"
+                      placeholder="--Select--"
+                      [required]="true"
+                      [searchable]="true"
+                      [showRequired]="fieldValidationErrors['mainCategory']"
+                      [validation]="!!validationErrors['mainCategory']"
+                      [validationError]="validationErrors['mainCategory']"
+                      (ngModelChange)="clearFieldError('mainCategory')"
+                    ></app-form-input>
+                  </div>
+                  <button
+                    type="button"
+                    (click)="openMainCategoryModal()"
+                    style="border-radius: 25px !important"
+                    class="save-btn px-[16px] lg:px-8 py-2 border-full bg-blue-600 text-white font-medium hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+                  >
+                    Add
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between pt-2">
+                <div class="flex items-center gap-6">
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="isTools"
+                      [(ngModel)]="formData.isTools"
+                      name="isTools"
+                      class="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+                    />
+                    <label for="isTools" class="text-sm font-medium text-gray-700 cursor-pointer">
+                      Asset Materials?
+                    </label>
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <label class="text-sm font-medium text-gray-700">Active</label>
+                    <button
+                      type="button"
+                      (click)="toggleActive()"
+                      [class.bg-green-500]="formData.active === 'Y'"
+                      [class.bg-red-500]="formData.active !== 'Y'"
+                      class="toggle-switch relative inline-flex items-center h-9.5 rounded-full w-[87px] transition-colors duration-300 focus:outline-none"
+                    >
+                      <span class="sr-only">Toggle active status</span>
+                      <span
+                        [class.translate-x-[52px]]="formData.active === 'Y'"
+                        [class.translate-x-1]="formData.active !== 'Y'"
+                        class="inline-block h-8 w-8 transform rounded-full bg-white shadow-lg transition-transform duration-300"
+                      ></span>
+                      <span
+                        class="absolute left-2 text-[10px] font-semibold text-white transition-opacity duration-300"
+                        [class.opacity-100]="formData.active === 'Y'"
+                        [class.opacity-0]="formData.active !== 'Y'"
+                      >
+                        Active
+                      </span>
+                      <span
+                        class="absolute right-2 text-[10px] font-semibold text-white transition-opacity duration-300"
+                        [class.opacity-100]="formData.active !== 'Y'"
+                        [class.opacity-0]="formData.active === 'Y'"
+                      >
+                        Inactive
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex justify-end pt-3">
+                <div class="grid grid-cols-2 items-center gap-2 w-[70%]">
+                  <button
+                    type="button"
+                    (click)="isEditMode ? onClear() : onClearClick()"
+                    style="border-radius: 25px !important"
+                    class="px-8! py-2! border border-full border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center justify-center gap-2"
+                  >
+                    <i class="fa-solid" [ngClass]="isEditMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+                    {{ isEditMode ? 'Back' : 'Clear' }}
+                  </button>
+
+                  <button
+                    type="submit"
+                    style="border-radius: 25px !important"
+                    class="save-btn px-8! py-2! border-full bg-blue-600 text-white font-medium hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2 justify-center"
+                  >
+                    <fa-icon [icon]="icons.save"></fa-icon>
+                    {{ isEditMode ? 'Update' : 'Save' }}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Data Table Section -->
+        <div
+          class="md:col-span-7"
+          [ngClass]="{ 'hidden md:block': isMobileList && activeMobileTab === 'form' }"
+        >
+          <div
+            [ngClass]="{
+              'bg-white rounded-lg md:shadow-sm md:border border-gray-200 md:p-4': isModal,
+            }"
+          >
+            <app-data-table
+              #mainTable
+              [columns]="tableColumns"
+              [data]="materialHeads"
+              [showViewButton]="false"
+              [showEditButton]="true"
+              [showDeleteButton]="true"
+              [showPagination]="true"
+              [pageSize]="10"
+              [showFilterRow]="false"
+              [hideExportBackground]="true"
+              (edit)="onEdit($event)"
+              (delete)="onDelete($event)"
+            ></app-data-table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<!-- Main Category Modal -->
+<div
+  *ngIf="isMainCategoryModalOpen"
+  class="fixed inset-0 z-[10000] flex items-center justify-center p-2 sm:p-4 bg-black/50 animate-fadeIn"
+  (click)="closeMainCategoryModal()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full flex flex-col animate-slideUp"
+    style="max-height: min(90vh, calc(100dvh - 16px))"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Modal Header -->
+    <div
+      class="flex items-center justify-between px-4 py-2.5 border-b border-gray-200 bg-blue-600 shrink-0 rounded-t-2xl"
+    >
+      <div class="text-base font-semibold text-white tracking-wide flex items-center gap-2">
+        <i class="fa-solid fa-layer-group text-blue-300 text-sm"></i>
+        <span>Main Category Management</span>
+      </div>
+      <button
+        type="button"
+        (click)="closeMainCategoryModal()"
+        class="rounded-full px-1 text-white transition hover:bg-white/15 focus:outline-none"
+        aria-label="Close"
+      >
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="overflow-y-auto flex-1 min-h-0">
+      <div class="px-4 py-3">
+<div class="mb-4 flex flex-col sm:flex-row sm:items-end gap-3">
+  <!-- Input Field -->
+  <div class="flex-1">
+    <app-form-input
+      label="Main Category Name"
+      type="text"
+      [(ngModel)]="modalFormData.mainCategory"
+      name="modalMainCategory"
+      placeholder="Enter category name..."
+      [required]="true"
+      variant="outlined"
+      [showRequired]="mainCategoryModalFieldErrors['mainCategory']"
+      [titleCase]="true"
+      [validation]="mainCategoryModalFieldErrors['mainCategory']"
+      [validationError]="mainCategoryModalErrorMessages['mainCategory']"
+      (input)="clearMainCategoryModalError('mainCategory')"
+    ></app-form-input>
+  </div>
+
+  <!-- Toggle + Buttons (same row on mobile too) -->
+  <div class="flex items-end gap-2 shrink-0">
+    <!-- Toggle -->
+                  <div class="flex items-center gap-3">
+                    <label class="text-sm font-medium text-gray-700">Active</label>
+                    <button
+                      type="button"
+                      (click)="toggleActive()"
+                      [class.bg-green-500]="formData.active === 'Y'"
+                      [class.bg-red-500]="formData.active !== 'Y'"
+                      class="toggle-switch relative inline-flex items-center h-9.5 rounded-full w-[87px] transition-colors duration-300 focus:outline-none"
+                    >
+                      <span class="sr-only">Toggle active status</span>
+                      <span
+                        [class.translate-x-[52px]]="formData.active === 'Y'"
+                        [class.translate-x-1]="formData.active !== 'Y'"
+                        class="inline-block h-8 w-8 transform rounded-full bg-white shadow-lg transition-transform duration-300"
+                      ></span>
+                      <span
+                        class="absolute left-2 text-[10px] font-semibold text-white transition-opacity duration-300"
+                        [class.opacity-100]="formData.active === 'Y'"
+                        [class.opacity-0]="formData.active !== 'Y'"
+                      >
+                        Active
+                      </span>
+                      <span
+                        class="absolute right-2 text-[10px] font-semibold text-white transition-opacity duration-300"
+                        [class.opacity-100]="formData.active !== 'Y'"
+                        [class.opacity-0]="formData.active === 'Y'"
+                      >
+                        Inactive
+                      </span>
+                    </button>
+                  </div>
+
+    <!-- CTA Buttons -->
+    <button
+      type="button"
+      (click)="onModalClearClick()"
+      class="px-4 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center justify-center gap-2"
+    >
+      <fa-icon [icon]="icons.eraser"></fa-icon>
+      Clear
+    </button>
+
+    <button
+      type="button"
+      (click)="onModalSubmit()"
+      class="save-btn px-4 py-2 border-full bg-blue-600 text-white font-medium hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center justify-center gap-2"
+    >
+      <fa-icon [icon]="icons.save"></fa-icon>
+      {{ isEditingMainCategory ? 'Update' : 'Save' }}
+    </button>
+  </div>
+</div>
+
+        <div class="border-t border-gray-100 main-category-modal-table">
+          <app-data-table
+            #modalTable
+            [columns]="mainCategoryTableColumns"
+            [data]="mainCategories"
+            [showViewButton]="false"
+            [showEditButton]="true"
+            [showDeleteButton]="true"
+            [showPagination]="true"
+            [pageSize]="5"
+            [exportButtons]="[]"
+            [showFilterRow]="false"
+            [hideExportBackground]="true"
+            (edit)="onEditMainCategory($event)"
+            (delete)="onDeleteMainCategory($event)"
+          ></app-data-table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-clear-confirm-modal
+    [isOpen]="showModalClearConfirm"
+    title="Clear Form"
+    message="Are you sure you want to clear all the data? This action cannot be undone."
+    (confirmed)="onModalClearConfirmed()"
+    (cancelled)="onModalClearCancelled()"
+  >
+  </app-clear-confirm-modal>
+</div>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+>
+</app-clear-confirm-modal>

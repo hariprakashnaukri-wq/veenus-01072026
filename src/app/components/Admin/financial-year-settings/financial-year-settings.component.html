@@ -1,0 +1,113 @@
+<app-smart-container [config]="containerConfig" [isEditMode]="editMode" (onSave)="onSave()" (onClear)="onClearClick()">
+
+
+  <form>
+    <!-- Row 1: Form Fields -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-2">
+      <app-form-input label="Prefix" type="text" [(ngModel)]="financialYear.accountYear"
+        (ngModelChange)="clearFieldError('accountYear')" (input)="onAccountYearInput($event)"
+        [ngModelOptions]="{standalone: true}" placeholder="Enter Account Year (e.g., 46-56)" [required]="true"
+        [showRequired]="fieldValidationErrors['accountYear']" [validation]="!!validationErrors['accountYear']"
+        [validationError]="validationErrors['accountYear']" [maxlength]="5"></app-form-input>
+
+      <app-form-input label="From Date" type="date" [(ngModel)]="financialYear.startDate"
+        (ngModelChange)="clearFieldError('startDate')" [ngModelOptions]="{standalone: true}" [required]="true"
+        [showRequired]="fieldValidationErrors['startDate']" [validation]="!!validationErrors['startDate']"
+        [validationError]="validationErrors['startDate']"></app-form-input>
+
+      <app-form-input label="To Date" type="date" [(ngModel)]="financialYear.endDate"
+        (ngModelChange)="clearFieldError('endDate')" [ngModelOptions]="{standalone: true}" [required]="true"
+        [showRequired]="fieldValidationErrors['endDate']" [validation]="!!validationErrors['endDate']"
+        [validationError]="validationErrors['endDate']"></app-form-input>
+
+<div class="flex flex-wrap items-end gap-2">
+
+  <!-- Active Status Toggle -->
+  <div class="toggle-container flex flex-col">
+    <label class="block text-sm font-medium text-gray-700 mb-0.5">
+      Active Status
+    </label>
+
+    <button
+      type="button"
+      (click)="toggleActive()"
+      [class.bg-green-500]="financialYear.active === 'Y'"
+      [class.bg-red-500]="financialYear.active === 'N'"
+      class="toggle-switch relative inline-flex items-center h-9.5 rounded-full w-[87px] transition-colors duration-300"
+    >
+      <span class="sr-only">Toggle active status</span>
+
+      <span
+        [class.translate-x-[52px]]="financialYear.active === 'Y'"
+        [class.translate-x-1]="financialYear.active === 'N'"
+        class="inline-block h-8 w-8 transform rounded-full bg-white shadow-lg transition-transform duration-300"
+      ></span>
+
+      <span
+        class="absolute left-2 text-[10px] font-semibold text-white transition-opacity duration-300"
+        [class.opacity-100]="financialYear.active === 'Y'"
+        [class.opacity-0]="financialYear.active === 'N'"
+      >
+        Active
+      </span>
+
+      <span
+        class="absolute right-2 text-[10px] font-semibold text-white transition-opacity duration-300"
+        [class.opacity-100]="financialYear.active === 'N'"
+        [class.opacity-0]="financialYear.active === 'Y'"
+      >
+        Inactive
+      </span>
+    </button>
+  </div>
+
+  <!-- Buttons Wrapper -->
+  <div class="flex gap-2 ml-auto md:ml-0">
+
+    <!-- Clear Button -->
+    <button
+      type="button"
+      (click)="onClearClick()"
+      class="px-3 py-1.5 border border-full border-gray-300 text-gray-700 font-medium rounded-md hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center justify-center gap-1.5 text-sm h-[38px]"
+    >
+      <i class="fa-solid text-sm" [ngClass]="editMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+      {{ editMode ? 'Back' : 'Clear' }}
+    </button>
+
+        <!-- Save Button -->
+    <button
+      type="button"
+      (click)="onSave()"
+      class="save-btn px-3 py-1.5 border-full bg-blue-600 text-white font-medium rounded-md hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center justify-center gap-1.5 text-sm h-[38px]"
+    >
+      <i class="fa-solid text-sm" [ngClass]="editMode ? 'fa-rotate' : 'fa-floppy-disk'"></i>
+      {{ editMode ? 'Update' : 'Save' }}
+    </button>
+  </div>
+</div>
+
+    </div>
+
+  </form>
+  <!-- Data Table -->
+  <div class="mt-8">
+    <app-data-table [columns]="columns" [data]="financialYears" [showViewButton]="true" [showEditButton]="true"
+      [showDeleteButton]="true" [showPagination]="true" [pageSize]="10" [filterableColumns]="['accountYear']"
+      [showFilterRow]="false" [viewModalOpen]="showViewModal" [viewModalLoading]="loadingViewData"
+      (view)="handleView($event)" (edit)="handleEdit($event)" (delete)="onDeleteConfirm($event)"></app-data-table>
+  </div>
+</app-smart-container>
+
+<!-- View Details Modal - Reusable Component -->
+<app-view-modal [isOpen]="showViewModal" [rowData]="selectedFinancialYear"
+  [viewModalHeaderFields]="viewModalHeaderFields" [modalTitle]="'Financial Year Details'"
+  [modalSubtitle]="'View complete financial year information'" [isLoading]="loadingViewData"
+  (close)="closeViewModal()"></app-view-modal>
+
+<!-- Alert Modal -->
+<app-alert-modal [isOpen]="showAlertModal" [message]="alertModalMessage" type="error"
+  (close)="hideAlert()"></app-alert-modal>
+
+<app-clear-confirm-modal [isOpen]="showClearConfirm" title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone." (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"></app-clear-confirm-modal>

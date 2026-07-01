@@ -1,0 +1,382 @@
+<style>
+    .rpt-tbl th,
+    .rpt-tbl td {
+        padding: 4px !important;
+        border: 1px solid #999 !important;
+        font-size: 10px;
+        word-break: break-word;
+        white-space: normal;
+    }
+
+    .rpt-tbl thead tr th {
+        background-color: #1e3a8a !important;
+        color: white !important;
+        text-align: center;
+        font-size: 8.5px !important;
+        padding: 2px !important;
+    }
+
+    .rpt-tbl tbody tr:nth-child(even) {
+        background-color: #eff6ff !important;
+    }
+
+    .rpt-tbl tbody tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+
+    @media print {
+        * {
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+            color-adjust: exact !important;
+        }
+
+        @page {
+            size: A4;
+            margin: 10mm;
+        }
+
+        /* Hide everything on the page first */
+        body * {
+            visibility: hidden;
+        }
+
+        /* Make only the report container and its contents visible */
+        #reportContainer,
+        #reportContainer * {
+            visibility: visible;
+        }
+
+        /* Position the report container at the top left of the page */
+        #reportContainer {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        .no-print,
+        .no-print * {
+            display: none !important;
+            visibility: hidden !important;
+        }
+
+        .sig-footer {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+    }
+</style>
+
+<div class="flex justify-center p-3 font-[Verdana,Helvetica,Arial,sans-serif]">
+    <div class="w-full max-w-[900px]">
+
+        <!-- Action Bar -->
+        <div class="no-print flex flex-row justify-between items-center mb-3">
+            <div (click)="goBack()"
+                class="px-3 py-2.5 hover:cursor-pointer border-full bg-blue-600 text-white font-medium hover:bg-blue-700 transition flex items-center justify-center gap-2 text-sm">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Back</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- PDF Button -->
+                <button (click)="print()"
+                    class="inline-flex items-center gap-1.5 px-3.5! py-1.5! border-[1.5px]! border-[#D14747] border-full cursor-pointer transition-colors duration-150 group hover:bg-[#D14747]"
+                    title="Export PDF">
+                    <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path
+                            d="M11.5756 20.5557C11.3179 20.5557 11.1443 20.5809 11.0547 20.6061V22.2555C11.1611 22.2808 11.2941 22.2878 11.4776 22.2878C12.1483 22.2878 12.5613 21.9489 12.5613 21.3762C12.5613 20.8637 12.2057 20.5557 11.5756 20.5557ZM16.4582 20.5725C16.1781 20.5725 15.9961 20.5977 15.8883 20.6229V24.2775C15.9961 24.3027 16.3266 24.3027 16.3266 24.3027C17.4706 24.3111 18.2155 23.681 18.2155 22.348C18.2239 21.1858 17.5448 20.5725 16.4582 20.5725Z"
+                            class="fill-[#D14747] group-hover:fill-white transition-colors" />
+                        <path
+                            d="M19.6034 2.80029H8.40154C7.65881 2.80029 6.9465 3.09534 6.42131 3.62053C5.89612 4.14572 5.60107 4.85803 5.60107 5.60076V28.0045C5.60107 28.7472 5.89612 29.4595 6.42131 29.9847C6.9465 30.5099 7.65881 30.805 8.40154 30.805H25.2043C25.9471 30.805 26.6594 30.5099 27.1846 29.9847C27.7098 29.4595 28.0048 28.7472 28.0048 28.0045V11.2017L19.6034 2.80029ZM13.2996 22.6696C12.8669 23.0757 12.2284 23.2577 11.4849 23.2577C11.3407 23.2604 11.1965 23.252 11.0536 23.2325V25.2292H9.80177V19.7179C10.3667 19.6339 10.9375 19.5955 11.5087 19.6031C12.2886 19.6031 12.8431 19.7515 13.2169 20.0498C13.5726 20.3326 13.8134 20.7961 13.8134 21.3422C13.812 21.8911 13.63 22.3546 13.2996 22.6696ZM18.6302 24.5669C18.0421 25.0556 17.1474 25.288 16.0538 25.288C15.3985 25.288 14.935 25.246 14.62 25.204V19.7193C15.1851 19.6371 15.7558 19.5983 16.3269 19.6031C17.3868 19.6031 18.0758 19.7935 18.6134 20.1996C19.1945 20.6309 19.5586 21.3184 19.5586 22.3055C19.5586 23.3739 19.1679 24.1118 18.6302 24.5669ZM23.8041 20.6813H21.659V21.9569H23.6641V22.9847H21.659V25.2306H20.3903V19.6451H23.8041V20.6813ZM19.6034 12.6019H18.2032V5.60076L25.2043 12.6019H19.6034Z"
+                            class="fill-[#D14747] transition-colors group-hover:fill-white" />
+                    </svg>
+                    <span
+                        class="text-[13px]! group-hover:text-white font-semibold text-[#D14747] transition-colors">PDF</span>
+                </button>
+
+                <!-- Print Button -->
+                <button (click)="printInvoice()"
+                    class="inline-flex items-center gap-1.5 px-3.5! py-1.5! border-[1.5px]! border-[#1e3a8a] border-full cursor-pointer transition-colors duration-150 group hover:bg-[#1e3a8a]"
+                    title="Print Bill">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M6 9V2H18V9" class="stroke-[#1e3a8a] group-hover:stroke-white transition-colors"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                        <path
+                            d="M6 18H4C3.46957 18 2.96086 17.7893 2.58579 17.4142C2.21071 17.0391 2 16.5304 2 16V11C2 10.4696 2.21071 9.96086 2.58579 9.58579C2.96086 9.21071 3.46957 9 4 9H20C20.5304 9 21.0391 9.21071 21.4142 9.58579C21.7893 9.96086 22 10.4696 22 11V16C22 16.5304 21.7893 17.0391 21.4142 17.4142C21.0391 17.7893 20.5304 18 20 18H18"
+                            class="stroke-[#1e3a8a] group-hover:stroke-white transition-colors" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round" />
+                        <path d="M18 14H6V22H18V14Z" class="stroke-[#1e3a8a] group-hover:stroke-white transition-colors"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span
+                        class="text-[13px]! group-hover:text-white font-semibold text-[#1e3a8a] transition-colors">Print</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div *ngIf="loading" class="flex justify-center items-center py-16">
+            <div class="text-center">
+                <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+                <p class="mt-4 text-gray-600">Loading BOQ bill...</p>
+            </div>
+        </div>
+
+        <!-- Error -->
+        <div *ngIf="error && !loading" class="bg-red-50 border-l-4 border-red-500 p-4 rounded">
+            <p class="text-sm text-red-700">{{ error }}</p>
+        </div>
+
+        <!-- Report Container -->
+        <div *ngIf="!loading && !error" id="reportContainer" #reportContainer
+            class="border border-gray-500 bg-white px-4 py-3">
+
+            <!-- ── Header ─────────────────────────────────────────────────────── -->
+            <div class="grid grid-cols-[160px_1fr_1fr] gap-3! items-start border border-gray-400 px-2! py-2! mb-2!">
+                <!-- Logo -->
+                <div class="flex justify-center items-center">
+                    <img *ngIf="logoBase64" [src]="logoBase64" alt="Company Logo"
+                        class="max-w-full max-h-[120px] object-contain" />
+                    <div *ngIf="!logoBase64"
+                        class="w-[100px] h-[100px] bg-gray-100 flex items-center justify-center text-gray-400 text-xs">
+                        No Logo
+                    </div>
+                </div>
+
+                <!-- Company Info -->
+                <div class="flex flex-col min-w-0">
+                    <div class="text-[15px] font-bold uppercase">{{ header.CompanyName || 'N/A' }}</div>
+                    <div class="text-[11px] leading-snug mt-0.5! whitespace-pre-line break-words">{{
+                        header.CompanyAddress || '' }}</div>
+                    <div *ngIf="header.ContactPerson || header.ContactNo" class="text-[11px] leading-snug">TEL : {{
+                        header.ContactNo || header.ContactPerson }}</div>
+                    <div *ngIf="header.Website" class="text-[11px] leading-snug">Website : {{ header.Website }}</div>
+                    <div *ngIf="header.CompanyEmail" class="text-[11px] leading-snug">Email &nbsp; : {{
+                        header.CompanyEmail }}</div>
+                    <div *ngIf="header.CompanyGSTNo" class="text-[11px] leading-snug">GSTIN &nbsp; : {{
+                        header.CompanyGSTNo }}</div>
+                </div>
+
+                <!-- Contractor Info -->
+                <div class="flex flex-col min-w-0">
+                    <div class="text-[11px] font-bold text-[#1e3a8a] uppercase mb-0.5!">Name of the Contractor</div>
+                    <div class="text-[13px] font-bold uppercase break-words">{{ header.SubcontractName || '-' }}</div>
+                    <div *ngIf="header.SubContAddress && header.SubContAddress !== '-'"
+                        class="text-[11px] leading-snug whitespace-pre-line break-words">{{ header.SubContAddress }}
+                    </div>
+                    <div *ngIf="header.SubContractorContactNo && header.SubContractorContactNo !== '-'"
+                        class="text-[11px] leading-snug">TEL : {{ header.SubContractorContactNo }}</div>
+                    <div *ngIf="header.SubContractorEmail && header.SubContractorEmail !== '-'"
+                        class="text-[11px] leading-snug">Email Id : {{ header.SubContractorEmail }}</div>
+                    <div *ngIf="header.SubcontractorGSTNo" class="text-[11px] leading-snug">GST Number: {{
+                        header.SubcontractorGSTNo }}</div>
+                    <div *ngIf="header.SubcontractorPAN" class="text-[11px] leading-snug">PAN Number: {{
+                        header.SubcontractorPAN }}</div>
+                    <div *ngIf="header.SubContractorCategoryName && header.SubContractorCategoryName !== '-'"
+                        class="text-[11px] leading-snug">Category : {{ header.SubContractorCategoryName }}</div>
+                </div>
+            </div>
+
+            <!-- ── Bill No + Date ────────────────────────────────────────── -->
+            <div class="grid grid-cols-2 gap-4 border border-gray-400 px-3! py-2! mb-2! text-[12px]">
+                <div>
+                    <div><strong>Bill No :</strong> &nbsp;{{ master.WorkNo || master.workNo || '-' }}</div>
+                    <div><strong>RABill No :</strong> &nbsp;{{ header.RABillNo || master.RABillNo || master.raBillNo ||
+                        '-' }}</div>
+                    <div><strong>Work Order No :</strong> &nbsp;{{ header.WorkOrderNo || master.WorkOrderNo ||
+                        master.workOrderNo || '-' }}
+                    </div>
+                </div>
+                <div class="text-left">
+                    <div><strong>Date :</strong> &nbsp;{{ formatDate(master.WorkDate || master.workDate) }}</div>
+                    <div><strong>Period :</strong> &nbsp;<strong>From :</strong> {{ formatDate(master.FromWorkDate ||
+                        master.fromWorkDate) }} <strong>To :</strong> {{
+                        formatDate(master.ToWorkDate || master.toWorkDate) }}</div>
+
+                </div>
+            </div>
+
+            <!-- ── Title ──────────────────────────────────────────────────────── -->
+            <div class="text-center font-bold text-[14px] underline py-1! mb-1!">Labour Contractor Bill (LC)</div>
+
+            <!-- ── Project / Site details ─────────────────────────────────────── -->
+            <div class="grid grid-cols-2 border border-gray-400 px-3! py-2! mb-2! text-[12px]">
+                <div>
+                    <div><strong>Project :</strong> {{ master.ProjectName || master.projectName || '-' }}</div>
+                    <div *ngIf="header.WorkType || master.SubContWorkType"><strong>Category :</strong> {{
+                        (header.WorkType || master.SubContWorkType || '').trim() || '-' }}</div>
+                </div>
+                <div>
+                    <div><strong>Site Name :</strong> {{ master.SiteName || master.siteName || '-' }}</div>
+                </div>
+            </div>
+
+            <!-- ── Items Table ─────────────────────────────────────────────────── -->
+            <div class="overflow-x-auto mb-1!">
+                <table class="rpt-tbl w-full border-collapse">
+                    <thead>
+                        <tr>
+                            <th rowspan="2" style="width:7%; text-align:center; vertical-align:middle;">CODE</th>
+                            <th rowspan="2" style="width:16%; text-align:center; vertical-align:middle;">Description of Work</th>
+                            <th rowspan="2" style="width:4%; text-align:center; vertical-align:middle;">Unit</th>
+                            <th rowspan="2" style="width:5%; text-align:center; vertical-align:middle;">Rate</th>
+                            <th rowspan="2" style="width:5%; text-align:center; vertical-align:middle;">BOQ Qty</th>
+                            <th colspan="3" style="width:24%; text-align:center; border-bottom: 1px solid white;">Qty</th>
+                            <th style="width:6%; text-align:center; border-bottom: 1px solid white;">BOQ</th>
+                            <th colspan="3" style="width:33%; text-align:center; border-bottom: 1px solid white;">Amount</th>
+                        </tr>
+                        <tr>
+                            <th style="width:8%; text-align:center;">Previous</th>
+                            <th style="width:8%; text-align:center;">Current</th>
+                            <th style="width:8%; text-align:center;">Total</th>
+                            <th style="width:6%; text-align:center;">Bal Qty</th>
+                            <th style="width:10%; text-align:center;">Previous</th>
+                            <th style="width:10%; text-align:center;">Current</th>
+                            <th style="width:13%; text-align:center;">Cum. Amt</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <ng-container *ngFor="let head of itemDetails">
+                            <!-- Group Header Row -->
+                            <tr class="font-bold"
+                                style="background-color: #f3f4f6; page-break-inside:avoid; break-inside:avoid;">
+                                <td colspan="12" class="px-2 py-1.5 border ">
+                                    <strong>{{ (head.headItem || 'General').toUpperCase() }}</strong>
+                                </td>
+                            </tr>
+                            <!-- Subitems -->
+                            <tr *ngFor="let sub of head.subItems">
+                                <td style="text-align:center">{{ sub.seqNo || '-' }}</td>
+                                <td style="text-align:left;">{{ sub.subItem || '-' }}</td>
+                                <td style="text-align:center">{{ sub.unit || '-' }}</td>
+                                <td style="text-align:right; white-space:nowrap;">{{ formatINR(sub.rate) }}</td>
+                                <td style="text-align:right; white-space:nowrap">{{ formatINR(sub.boqQty) }}</td>
+                                <td style="text-align:right; white-space:nowrap">{{ formatINR(sub.preQty) }}</td>
+                                <td style="text-align:right; white-space:nowrap;">{{ formatINR(sub.qty) }}</td>
+                                <td style="text-align:right; white-space:nowrap">{{ formatINR(sub.totalQty) }}</td>
+                                <td style="text-align:right; white-space:nowrap">{{ formatINR(sub.boqBalQty) }}</td>
+                                <td style="text-align:right; white-space:nowrap">{{ formatINR(sub.preAmount) }}</td>
+                                <td style="text-align:right; white-space:nowrap;">{{ formatINR(sub.amount) }}</td>
+                                <td style="text-align:right; white-space:nowrap">{{ formatINR(sub.cumAmount) }}</td>
+                            </tr>
+                        </ng-container>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ── Invoice Summary (PO-Invoice style) ─────────────────────────────────── -->
+            <div class="mb-4! bg-white border border-[#e2e8f0] rounded-md! font-[Verdana,Helvetica,Arial,sans-serif]">
+                <div class="w-full px-4! py-3!">
+                    <!-- Total Amt -->
+                    <div
+                        class="flex justify-between items-center py-1.5! text-[10px]! text-[#333] border-b border-dashed border-[#e5e5e5]">
+                        <span class="font-semibold">Total Amt:</span>
+                        <span class="font-semibold">₹ {{ formatINR(itemTotalAmount) }}</span>
+                    </div>
+
+                    <!-- Material Debit -->
+                    <div
+                        class="flex justify-between items-center py-1.5! text-[10px]! text-[#333] border-b border-dashed border-[#e5e5e5]">
+                        <span>{{ master.MaterialDebitRemarks ? (master.MaterialDebitRemarks | uppercase) + ' ' : ''
+                            }}Material Debit Amount:</span>
+                        <span>-₹ {{ formatINR(master.MaterialDebitAmount) }}</span>
+                    </div>
+
+                    <!-- Debit Amount -->
+                    <div
+                        class="flex justify-between items-center py-1.5! text-[10px]! text-[#333] border-b border-dashed border-[#e5e5e5]">
+                        <span>{{ master.DebitRemarks ? (master.DebitRemarks | uppercase) + ' ' : '' }}Debit
+                            Amount:</span>
+                        <span>-₹ {{ formatINR(master.DebitAmount) }}</span>
+                    </div>
+
+                    <!-- Credit Amount -->
+                    <div
+                        class="flex justify-between items-center py-1.5! text-[10px]! text-[#333] border-b border-dashed border-[#e5e5e5]">
+                        <span>{{ master.CreditRemarks ? (master.CreditRemarks | uppercase) + ' ' : '' }}Credit
+                            Amount:</span>
+                        <span>+₹ {{ formatINR(master.CreditAmount) }}</span>
+                    </div>
+
+                    <!-- Round Off -->
+                    <div
+                        class="flex justify-between items-center py-1.5! text-[10px]! text-[#333] border-b border-dashed border-[#e5e5e5]">
+                        <span>Round Off:</span>
+                        <span>{{ master.RoundOff >= 0 ? '+' : '' }}₹ {{ formatINR(master.RoundOff) }}</span>
+                    </div>
+
+                    <!-- Net Pay Amount -->
+                    <div
+                        class="flex justify-between items-center py-2! mt-2! text-[12px]! font-bold text-black border-t border-[#333]">
+                        <span>Net Pay Amount:</span>
+                        <span class="text-[#1e3a8a]">₹ {{ formatINR(netAmount) }}</span>
+                    </div>
+
+                    <!-- Rupees in Words -->
+                    <div class="mt-2 text-[11px] font-semibold text-[#222]">
+                        Rupees : {{ netAmountInRupees }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Remarks/Notes ──────────────────────────────────────────────── -->
+            <div *ngIf="master.Remarks && master.Remarks !== '-'"
+                class="rounded-md px-4! py-3! mb-2.5! bg-white border border-[#e2e8f0] font-[Verdana,Helvetica,Arial,sans-serif]">
+                <div class="text-[13px] font-bold mb-1.5! text-[#222]">Remarks:</div>
+                <div class="text-[12px] font-medium leading-relaxed text-[#444] whitespace-pre-line break-words">
+                    {{ master.Remarks }}
+                </div>
+            </div>
+
+            <!-- ── Signature + Footer ─────────────────────────────────────────── -->
+            <div class="sig-footer mt-4!">
+                <!-- Signature Row -->
+                <div class="grid grid-cols-4 gap-4! border-t border-gray-500 pt-3!">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="min-h-[32px] flex items-end justify-center w-full">
+                            <span class="text-[11px]">{{ master.PreparedByName || '' }}</span>
+                        </div>
+                        <div class="w-4/5 h-px bg-gray-700 my-1!"></div>
+                        <div class="text-[10px] font-bold uppercase">Prepared By</div>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center">
+                        <div class="min-h-[32px] flex items-end justify-center w-full">
+                            <span class="text-[11px]">{{ master.VerifiedByName || '' }}</span>
+                        </div>
+                        <div class="w-4/5 h-px bg-gray-700 my-1!"></div>
+                        <div class="text-[10px] font-bold uppercase">Verified By</div>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center">
+                        <div class="min-h-[32px] flex items-end justify-center w-full">
+                            <span class="text-[11px]">{{ master.ApprovedByName || '' }}</span>
+                        </div>
+                        <div class="w-4/5 h-px bg-gray-700 my-1!"></div>
+                        <div class="text-[10px] font-bold uppercase">Approved By</div>
+                    </div>
+
+                    <div class="flex flex-col items-center text-center">
+                        <div class="min-h-[32px] flex items-end justify-center w-full">
+                        </div>
+                        <div class="w-4/5 h-px bg-gray-700 my-1!"></div>
+                        <div class="text-[10px] font-bold uppercase">Authorized Signature</div>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="flex justify-end border-t border-gray-400 mt-3! pt-2! text-[11px] font-semibold">
+                    This is a Computer Generated Document
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

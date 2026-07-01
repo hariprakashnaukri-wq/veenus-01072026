@@ -1,0 +1,400 @@
+<app-smart-container [config]="containerConfig">
+
+  <!-- ── Filter Bar ───────────────────────────────────────────────────────── -->
+  <div class="mb-2 p-3 pb-3 bg-white rounded-lg border border-gray-200">
+
+    <!-- Row 1: Company | Project | Site | Supplier -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 w-full mb-3">
+
+      <!-- Company -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">Company Name</label>
+        <div class="relative" (click)="$event.stopPropagation()">
+          <button type="button"
+            class="w-full px-3 py-2 text-left border border-gray-300 rounded-md! bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center overflow-hidden"
+            (click)="toggleDropdown('company', $event)">
+            <span class="text-sm! truncate flex-1 min-w-0 block">{{ selectedCompanyName || '--ALL--' }}</span>
+            <svg class="w-5 h-5 text-gray-400 flex-none ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div *ngIf="companyDropdownOpen"
+            class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 text-sm! overflow-hidden">
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-200">
+              <input type="text" [(ngModel)]="companySearchText" [ngModelOptions]="{standalone:true}"
+                placeholder="Search company..." autocomplete="off"
+                class="w-full px-3 py-1.5 text-sm! border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                (click)="$event.stopPropagation()" />
+            </div>
+            <div class="overflow-y-auto max-h-48">
+              <button type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none font-medium"
+                [class.bg-blue-100]="!selectedCompanyId"
+                (click)="clearCompanySelection()">
+                <span class="text-gray-600">--ALL--</span>
+              </button>
+              <button *ngFor="let c of companies | filter: companySearchText : 'label'"
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none"
+                [class.bg-blue-100]="selectedCompanyId === +c.value"
+                (click)="selectCompany(c)">
+                <span class="truncate block">{{ c.label }}</span>
+              </button>
+              <div *ngIf="(companies | filter: companySearchText : 'label').length === 0"
+                class="px-3 py-2 text-sm! text-gray-500 text-center italic">No companies found</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">Project Name</label>
+        <div class="relative" (click)="$event.stopPropagation()">
+          <button type="button"
+            class="w-full px-3 py-2 text-left border border-gray-300 rounded-md! bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center overflow-hidden"
+            (click)="toggleDropdown('project', $event)">
+            <span class="text-sm! truncate flex-1 min-w-0 block">{{ selectedProjectName || '--ALL--' }}</span>
+            <svg class="w-5 h-5 text-gray-400 flex-none ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div *ngIf="projectDropdownOpen"
+            class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 text-sm! overflow-hidden">
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-200">
+              <input type="text" [(ngModel)]="projectSearchText" [ngModelOptions]="{standalone:true}"
+                placeholder="Search project..." autocomplete="off"
+                class="w-full px-3 py-1.5 text-sm! border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                (click)="$event.stopPropagation()" />
+            </div>
+            <div class="overflow-y-auto max-h-48">
+              <button type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none font-medium"
+                [class.bg-blue-100]="!selectedProjectId"
+                (click)="clearProjectSelection()">
+                <span class="text-gray-600">--ALL--</span>
+              </button>
+              <button *ngFor="let p of projects | filter: projectSearchText : 'label'"
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none"
+                [class.bg-blue-100]="selectedProjectId === +p.value"
+                (click)="selectProject(p)">
+                <span class="truncate block">{{ p.label }}</span>
+              </button>
+              <div *ngIf="(projects | filter: projectSearchText : 'label').length === 0"
+                class="px-3 py-2 text-sm! text-gray-500 text-center italic">No projects found</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Site -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">Site Name</label>
+        <div class="relative" (click)="$event.stopPropagation()">
+          <button type="button"
+            class="w-full px-3 py-2 text-left border border-gray-300 rounded-md! bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center overflow-hidden"
+            (click)="toggleDropdown('site', $event)">
+            <span class="text-sm! truncate flex-1 min-w-0 block">{{ selectedSiteName || '--ALL--' }}</span>
+            <svg class="w-5 h-5 text-gray-400 flex-none ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div *ngIf="siteDropdownOpen"
+            class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 text-sm! overflow-hidden">
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-200">
+              <input type="text" [(ngModel)]="siteSearchText" [ngModelOptions]="{standalone:true}"
+                placeholder="Search site..." autocomplete="off"
+                class="w-full px-3 py-1.5 text-sm! border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                (click)="$event.stopPropagation()" />
+            </div>
+            <div class="overflow-y-auto max-h-48">
+              <button type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none font-medium"
+                [class.bg-blue-100]="!selectedSiteId"
+                (click)="clearSiteSelection()">
+                <span class="text-gray-600">--ALL--</span>
+              </button>
+              <button *ngFor="let s of sites | filter: siteSearchText : 'label'"
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none"
+                [class.bg-blue-100]="selectedSiteId === +s.value"
+                (click)="selectSite(s)">
+                <span class="truncate block">{{ s.label }}</span>
+              </button>
+              <div *ngIf="(sites | filter: siteSearchText : 'label').length === 0"
+                class="px-3 py-2 text-sm! text-gray-500 text-center italic">No sites found</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Supplier -->
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">Supplier Name</label>
+        <div class="relative" (click)="$event.stopPropagation()">
+          <button type="button"
+            class="w-full px-3 py-2 text-left border border-gray-300 rounded-md! bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center overflow-hidden"
+            (click)="toggleDropdown('supplier', $event)">
+            <span class="text-sm! truncate flex-1 min-w-0 block">{{ selectedSupplierName || '--ALL--' }}</span>
+            <svg class="w-5 h-5 text-gray-400 flex-none ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div *ngIf="supplierDropdownOpen"
+            class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 text-sm! overflow-hidden">
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-200">
+              <input type="text" [(ngModel)]="supplierSearchText" [ngModelOptions]="{standalone:true}"
+                placeholder="Search supplier..." autocomplete="off"
+                class="w-full px-3 py-1.5 text-sm! border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                (click)="$event.stopPropagation()" />
+            </div>
+            <div class="overflow-y-auto max-h-48">
+              <button type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none font-medium"
+                [class.bg-blue-100]="!selectedSupplierId"
+                (click)="clearSupplierSelection()">
+                <span class="text-gray-600">--ALL--</span>
+              </button>
+              <button *ngFor="let s of suppliers | filter: supplierSearchText : 'label'"
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:outline-none"
+                [class.bg-blue-100]="selectedSupplierId === +s.value"
+                (click)="selectSupplier(s)">
+                <span class="truncate block">{{ s.label }}</span>
+              </button>
+              <div *ngIf="(suppliers | filter: supplierSearchText : 'label').length === 0"
+                class="px-3 py-2 text-sm! text-gray-500 text-center italic">No suppliers found</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Row 2: From Date | To Date | Search -->
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_0.35fr] gap-4 w-full md:w-[60%]">
+
+      <!-- From Date -->
+      <div class="min-w-0">
+        <label for="fromDate" class="block text-sm! font-medium text-gray-700 mb-1">From Date</label>
+        <input type="date" id="fromDate" [(ngModel)]="fromDate" [max]="maxDate"
+          class="w-full px-3 py-2 border text-sm! border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <!-- To Date -->
+      <div class="min-w-0">
+        <label for="toDate" class="block text-sm! font-medium text-gray-700 mb-1">To Date</label>
+        <input type="date" id="toDate" [(ngModel)]="toDate" [max]="maxDate"
+          class="w-full px-3 py-2 border text-sm! border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" />
+      </div>
+
+      <!-- Search Button -->
+      <div class="flex items-end">
+        <button type="button" (click)="onSearch()"
+          class="w-full px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z" />
+          </svg>
+          Search
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Loading ───────────────────────────────────────────────────────────── -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <p class="mt-4 text-gray-600">Loading PO vs Bill data...</p>
+    </div>
+  </div>
+
+  <!-- ── Table Section ─────────────────────────────────────────────────────── -->
+  <div *ngIf="!loading && reportData.length"
+    class="rounded-lg shadow-sm border border-gray-200 md:px-6 md:p-2 md:pb-4 bg-white">
+
+    <!-- Top Bar: Export Buttons + Search -->
+    <div class="flex flex-col lg:flex-row items-center justify-between gap-4 py-2 mb-1.5">
+      <div class="flex justify-start gap-1.5 w-full lg:w-auto overflow-x-auto no-scrollbar rounded-md border-gray-200">
+        <button *ngFor="let btn of exportButtons" (click)="onExport(btn.action)"
+          class="group flex items-center gap-2 md:px-4 px-3 py-2.5 rounded-md transition-all duration-200 hover:bg-gray-50 active:bg-gray-100 shrink-0">
+          <div class="md:w-6 md:h-6 w-5 h-5 flex items-center justify-center text-gray-500 group-hover:scale-110 transition-all duration-200"
+            [innerHTML]="getIcon(btn.icon)"></div>
+          <span class="text-sm font-medium md:inline hidden transition-colors duration-200 group-hover:font-semibold"
+            [ngClass]="btn.textColor">{{ btn.label }}</span>
+        </button>
+      </div>
+      <div class="flex justify-end w-full lg:w-auto">
+        <div class="flex items-center gap-2">
+          <span class="text-base text-gray-600">Search :</span>
+          <input type="text" [(ngModel)]="searchTerm" (input)="onTableSearch()"
+            placeholder="Search company / project / PO No / invoice..."
+            class="md:px-3 px-2 py-1 md:py-2 border border-gray-300 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-blue-500 w-3xs md:w-80 placeholder:text-gray-400" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="overflow-x-auto border border-gray-300 rounded-lg">
+      <table class="min-w-full border-collapse" style="min-width: 1800px;">
+
+        <!-- Group Headers -->
+        <thead>
+          <tr class="bg-blue-800 text-white">
+            <th colspan="5" class="border border-blue-700 px-3 py-1.5 text-[11px] font-semibold text-center">Basic Info</th>
+            <th colspan="3" class="border border-blue-700 px-3 py-1.5 text-[11px] font-semibold text-center">PO Details</th>
+            <th colspan="2" class="border border-blue-700 px-3 py-1.5 text-[11px] font-semibold text-center">Inward</th>
+            <th colspan="2" class="border border-blue-700 px-3 py-1.5 text-[11px] font-semibold text-center">Invoice</th>
+            <th colspan="3" class="border border-blue-700 px-3 py-1.5 text-[11px] font-semibold text-center">Entry Details</th>
+          </tr>
+          <tr class="bg-blue-600 text-white">
+            <!-- Basic Info -->
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-center" style="min-width:50px;">S.No</th>
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-left" style="min-width:130px;">Company Name</th>
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-left" style="min-width:130px;">Project Name</th>
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-left" style="min-width:120px;">Site Name</th>
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-left" style="min-width:130px;">Supplier</th>
+            <!-- PO Details -->
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-left" style="min-width:140px;">PO No</th>
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-center" style="min-width:100px;">PO Date</th>
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-right" style="min-width:100px;">PO Amount</th>
+            <!-- Inward -->
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-left" style="min-width:140px;">Inward No</th>
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-center" style="min-width:100px;">Inward Date</th>
+            <!-- Invoice -->
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-left" style="min-width:130px;">Invoice No</th>
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-center" style="min-width:100px;">Invoice Date</th>
+            <!-- Bill Comparison -->
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-center" style="min-width:140px;">Sw Entry No</th>
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-center" style="min-width:100px;">Bill Amount</th>
+            <th class="border border-blue-500 px-2 py-2 text-[11px] font-semibold text-center" style="min-width:100px;">Diff. Amount</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <ng-container *ngIf="pagedData.length > 0; else noData">
+            <tr *ngFor="let row of pagedData; let i = index"
+              class="hover:bg-gray-50 border-b border-gray-200 transition-colors"
+              [class.bg-gray-50]="i % 2 !== 0">
+              <!-- Basic Info -->
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700 text-center">{{ getStartIndex() + i }}</td>
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700">{{ row.companyName || '-' }}</td>
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700">{{ row.projectName || '-' }}</td>
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700">{{ row.siteName || '-' }}</td>
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700">{{ row.supplierName || '-' }}</td>
+              <!-- PO Details -->
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700">{{ row.poNo || '-' }}</td>
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700 text-center">{{ row.poDate || '-' }}</td>
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700 text-right">{{ row.poAmount }}</td>
+              <!-- Inward -->
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700">{{ row.inwardNo || '-' }}</td>
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700 text-center">{{ row.inwardDate || '-' }}</td>
+              <!-- Invoice -->
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700">{{ row.invoiceNo || '-' }}</td>
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700 text-center">{{ row.invoiceDate || '-' }}</td>
+              <!-- Bill Comparison -->
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700">{{ row.swPaymentNo || '-' }}</td>
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] text-gray-700 text-right">{{ row.billAmount }}</td>
+              <td class="border border-gray-300 px-2 py-1.5 text-[11px] font-medium text-right"
+                [class.text-red-600]="row.diffAmount < 0"
+                [class.text-green-600]="row.diffAmount >= 0">{{ row.diffAmount }}</td>
+            </tr>
+            <!-- Totals Row -->
+            <tr class="bg-blue-50 font-semibold border-t-2 border-blue-400">
+              <td colspan="7" class="border border-gray-300 px-2 py-2 text-[11px] text-blue-800 text-right font-bold">Total Amount :</td>
+              <td class="border border-gray-300 px-2 py-2 text-[11px] text-blue-800 text-right font-bold">{{ totalPoAmount | number:'1.2-2' }}</td>
+              <td colspan="4" class="border border-gray-300 px-2 py-2 text-[11px]"></td>
+              <td class="border border-gray-300 px-2 py-2 text-[11px]"></td>
+              <td class="border border-gray-300 px-2 py-2 text-[11px] text-blue-800 text-right font-bold">{{ totalBillAmount | number:'1.2-2' }}</td>
+              <td class="border border-gray-300 px-2 py-2 text-[11px] text-right font-bold"
+                [class.text-red-600]="totalDiffAmount < 0"
+                [class.text-green-600]="totalDiffAmount >= 0">{{ totalDiffAmount | number:'1.2-2' }}</td>
+            </tr>
+          </ng-container>
+          <ng-template #noData>
+            <tr>
+              <td colspan="15" class="px-4 py-8 text-center text-gray-500 border border-gray-300">
+                <svg class="w-12 h-12 text-gray-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                </svg>
+                No data available
+              </td>
+            </tr>
+          </ng-template>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Footer -->
+    <div class="flex md:flex-row flex-col items-center justify-between mt-6 gap-4">
+      <div class="md:flex items-center gap-2 hidden">
+        <span class="text-sm text-gray-600">Show</span>
+        <select [(ngModel)]="entriesPerPage" (change)="onEntriesChange()"
+          class="px-3 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <option [value]="5">5</option>
+          <option [value]="10">10</option>
+          <option [value]="25">25</option>
+        </select>
+        <span class="text-sm text-gray-600">Entries</span>
+      </div>
+
+      <div class="md:text-sm text-gray-600 text-xs">
+        Showing {{ getStartIndex() }} to {{ getEndIndex() }} of {{ filteredData.length }} entries
+      </div>
+
+      <div class="flex flex-row items-center justify-between md:w-auto w-full">
+        <div class="md:hidden items-center gap-2 flex">
+          <span class="text-sm text-gray-600">Show</span>
+          <select [(ngModel)]="entriesPerPage" (change)="onEntriesChange()"
+            class="px-1.5 py-1.5 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option [value]="5">5</option>
+            <option [value]="10">10</option>
+            <option [value]="25">25</option>
+          </select>
+          <span class="text-sm text-gray-600">Entries</span>
+        </div>
+
+        <div class="flex items-center justify-center gap-1">
+          <button (click)="goToPage(currentPage - 1)" [disabled]="currentPage === 1"
+            class="md:px-4 px-2 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <div class="hidden md:flex items-center gap-1">
+            <button *ngFor="let page of getPageNumbers()" (click)="goToPage(page)" [disabled]="page === '...'"
+              [ngClass]="{
+                'bg-blue-600 text-white border-blue-600': page === currentPage,
+                'cursor-default': page === '...'
+              }" class="px-3 py-2 border border-gray-300 rounded-lg text-sm transition-colors min-w-10">
+              {{ page }}
+            </button>
+          </div>
+
+          <button (click)="goToPage(currentPage + 1)" [disabled]="currentPage === getTotalPages()"
+            class="md:px-4 px-2 py-2 border border-gray-300 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── No Data ────────────────────────────────────────────────────────────── -->
+  <div *ngIf="!loading && !reportData.length" class="text-center p-6 text-gray-500">
+    No PO vs Bill data found.
+  </div>
+
+</app-smart-container>
+
+<!-- EXPORT MODAL -->
+<app-export-modal [isOpen]="exportModalOpen" [columns]="columns" [exportType]="currentExportType"
+  (close)="exportModalOpen=false" (confirm)="onExportConfirm($event)"></app-export-modal>

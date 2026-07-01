@@ -1,0 +1,227 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<!-- Delete Modal -->
+<app-delete-modal
+  [isOpen]="showDeleteModal"
+  title="Remove File(s) from Folder"
+  message="Are you sure you want to remove the selected file(s)?"
+  warningText="This action cannot be undone."
+  confirmButtonText="Remove"
+  cancelButtonText="Cancel"
+  [itemDetails]="selectedFileDetails"
+  [deleteStatus]="deleteStatus"
+  [errorMessage]="deleteErrorMessage"
+  [successMessage]="deleteSuccessMessage"
+  (confirm)="onConfirmDelete()"
+  (cancel)="onCancelDelete()"
+></app-delete-modal>
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="uploadForm">
+
+    <!-- ── Header Fields ────────────────────────────────────────────────── -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+
+      <app-form-input
+        label="Project Name"
+        type="dropdown"
+        formControlName="projectName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="projectOptions"
+        [searchable]="true"
+        [disabled]="projectsLoading"
+        [showRequired]="fieldValidationErrors['projectName']"
+        [validation]="!!validationErrors['projectName']"
+        [validationError]="validationErrors['projectName']"
+        (valueChange)="onProjectChange($event)"
+      ></app-form-input>
+
+      <app-form-input
+        label="Site Name"
+        type="dropdown"
+        formControlName="siteName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="siteOptions"
+        [searchable]="true"
+        [disabled]="sitesLoading || !uploadForm.get('projectName')?.value"
+        [showRequired]="fieldValidationErrors['siteName']"
+        [validation]="!!validationErrors['siteName']"
+        [validationError]="validationErrors['siteName']"
+        (valueChange)="onSiteChange($event)"
+      ></app-form-input>
+
+      <app-form-input
+        label="Head Item Name"
+        type="dropdown"
+        formControlName="headItemName"
+        placeholder="--Select--"
+        [required]="true"
+        [options]="headItemOptions"
+        [searchable]="true"
+        [disabled]="headItemsLoading || !uploadForm.get('siteName')?.value"
+        [showRequired]="fieldValidationErrors['headItemName']"
+        [validation]="!!validationErrors['headItemName']"
+        [validationError]="validationErrors['headItemName']"
+        (valueChange)="onHeadItemChange($event)"
+      ></app-form-input>
+
+    </div>
+
+    <!-- ── File Upload Row ───────────────────────────────────────────────── -->
+    <div class="flex items-center gap-3 mb-6">
+
+      <input
+        type="file"
+        id="boqFileInput"
+        accept=".xls,.xlsx,.csv"
+        class="hidden"
+        (change)="onFileSelected($event)"
+      />
+
+      <label
+        for="boqFileInput"
+        class="cursor-pointer px-3 py-2 border border-gray-300 rounded text-sm text-gray-600 bg-white hover:bg-gray-50 transition flex items-center gap-2 whitespace-nowrap"
+      >
+        <i class="fa-solid fa-folder-open text-gray-500"></i> Choose File
+      </label>
+
+      <div class="flex-1 px-3 py-2 border border-gray-300 rounded text-sm text-gray-500 bg-gray-50 truncate min-w-0">
+        {{ selectedFile ? selectedFile.name : 'No file chosen' }}
+      </div>
+
+      <button
+        type="button"
+        [disabled]="isUploading || !selectedFile"
+        (click)="onExcelSaveToFolder()"
+        class="relative px-4 py-2 bg-blue-600 text-white text-sm font-semibold border-full hover:bg-blue-700 transition flex items-center gap-2 whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <i *ngIf="!isUploading" class="fa-solid fa-upload"></i>
+        <i *ngIf="isUploading"  class="fa-solid fa-spinner fa-spin"></i>
+        {{ isUploading ? 'Uploading...' : 'Excel Save To Folder' }}
+
+        <!-- Recently uploaded indicator -->
+        <span
+          *ngIf="lastUploadedFileName"
+          class="absolute -top-2 -right-2 flex items-center justify-center w-5 h-5 bg-emerald-500 text-white rounded-full shadow-md animate-bounce"
+          title="File uploaded: {{ lastUploadedFileName }}"
+        >
+          <i class="fa-solid fa-check text-[10px]"></i>
+        </span>
+      </button>
+
+    </div>
+
+
+
+    <!-- ── Uploaded Files Table ──────────────────────────────────────────── -->
+    <div class="mb-6 overflow-x-auto">
+      <table class="w-full border-collapse border border-gray-300 text-sm">
+        <thead class="bg-blue-600 text-white">
+          <tr>
+            <th class="px-3 py-2 border text-center w-16">S.No</th>
+            <th class="px-3 py-2 border text-left">File Name</th>
+            <th class="px-3 py-2 border text-center w-20">
+              <div class="flex items-center justify-center gap-1.5">
+                <input
+                  type="checkbox"
+                  [checked]="allFilesSelected"
+                  (change)="toggleSelectAll($any($event.target).checked)"
+                  class="w-4 h-4 accent-white cursor-pointer"
+                />
+                <span>Select</span>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let file of uploadedFiles; let i = index"
+            class="hover:bg-gray-50 transition-colors duration-300"
+            [class.bg-blue-50]="file.selected"
+
+          >
+            <td class="px-3 py-2 border text-center text-gray-700">{{ i + 1 }}</td>
+            <td class="px-3 py-2 border text-gray-700">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-file-excel text-blue-600 text-xs"></i>
+                {{ file.fileName }}
+                <!-- <span
+                  *ngIf="file.isNew"
+                  class="inline-flex items-center gap-1 px-1.5 py-0.5 bg-emerald-100 text-emerald-700 text-[10px] font-semibold rounded-full"
+                >
+                  <i class="fa-solid fa-check text-[9px]"></i> New
+                </span> -->
+              </div>
+            </td>
+            <td class="px-3 py-2 border text-center">
+              <input
+                type="checkbox"
+                [(ngModel)]="file.selected"
+                [ngModelOptions]="{ standalone: true }"
+                class="w-4 h-4 accent-blue-600 cursor-pointer"
+              />
+            </td>
+          </tr>
+
+          <tr *ngIf="uploadedFiles.length === 0 && uploadForm.get('headItemName')?.value">
+            <td colspan="3" class="px-4 py-8 text-center text-gray-500 text-sm">
+              No files uploaded yet. Choose a file and click
+              <strong>Excel Save To Folder</strong> to upload.
+            </td>
+          </tr>
+
+          <tr *ngIf="uploadedFiles.length === 0 && !uploadForm.get('headItemName')?.value">
+            <td colspan="3" class="px-4 py-8 text-center text-gray-400 text-sm">
+              Select Project, Site, and Head Item Name to view uploaded files.
+            </td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ── Action Buttons ────────────────────────────────────────────────── -->
+    <div class="flex items-center justify-end gap-2 pt-4 border-t border-gray-200">
+
+      <button
+        type="button"
+        [disabled]="isUploading || uploadedFiles.length === 0"
+        (click)="onExcelUpload()"
+        class="px-3 py-1.5 bg-blue-600 text-white text-sm font-semibold border-full hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <i *ngIf="!isUploading" class="fa-solid fa-file-import"></i>
+        <i *ngIf="isUploading"  class="fa-solid fa-spinner fa-spin"></i>
+        {{ isUploading ? 'Processing...' : 'Excel Upload' }}
+      </button>
+
+      <!-- <button
+        type="button"
+        (click)="onExit()"
+        class="px-3 py-1.5 bg-blue-600 text-white text-sm font-semibold border-full hover:bg-blue-700 transition flex items-center gap-2"
+      >
+        <i class="fa-solid fa-right-from-bracket"></i> Exit
+      </button> -->
+
+      <button
+        type="button"
+        [disabled]="isRemoving || !anyFileSelected"
+        (click)="onRemoveFiles()"
+        class="px-3 py-1.5 bg-red-500 text-white text-sm font-semibold border-full hover:bg-red-600 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        <i *ngIf="!isRemoving" class="fa-solid fa-trash"></i>
+        <i *ngIf="isRemoving"  class="fa-solid fa-spinner fa-spin"></i>
+        {{ isRemoving ? 'Removing...' : 'Remove from Folder' }}
+      </button>
+
+    </div>
+
+  </form>
+</app-smart-container>

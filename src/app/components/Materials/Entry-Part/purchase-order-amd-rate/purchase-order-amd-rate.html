@@ -1,0 +1,309 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="amendmentForm" (ngSubmit)="onSave()">
+    <!-- Row 1: Amendment No, Project Name, Site Name, Supplier Name -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="Amendment No"
+        type="text"
+        formControlName="amendmentNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Name"
+        type="text"
+        formControlName="projectName"
+        [readonly]="true"
+        [options]="[]"
+      ></app-form-input>
+
+      <app-form-input
+        label="Site Name"
+        type="text"
+        formControlName="siteName"
+        [readonly]="true"
+        [options]="[]"
+      ></app-form-input>
+
+      <app-form-input
+        label="Supplier Name"
+        type="text"
+        formControlName="supplierName"
+        [readonly]="true"
+        [options]="[]"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 2: PO No, PO Date, Amendment Date, Amendment Type -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="PO No"
+        type="text"
+        formControlName="poNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="PO Date"
+        type="date"
+        formControlName="poDate"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Amendment Date"
+        type="date"
+        formControlName="amendmentDate"
+        [required]="true"
+        [max]="maxDate"
+      ></app-form-input>
+
+      <app-form-input
+        label="Amendment Type"
+        type="text"
+        formControlName="amendmentType"
+        [readonly]="true"
+      ></app-form-input>
+    </div>
+
+    <!-- Materials Table - Rate Amendment -->
+    <div class="bg-gray-50 p-4 rounded-lg mb-6 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse min-w-max">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              <th class="w-12 px-3 py-2 text-center text-xs! font-semibold border border-blue-600">
+                S.No
+              </th>
+              <th class="w-52 px-4 py-3 text-left text-xs! font-semibold border border-blue-600">
+                Item Name
+              </th>
+              <th class="w-20 px-3 py-2 text-center text-xs! font-semibold border border-blue-600">
+                Unit
+              </th>
+              <th class="w-20 px-3 py-2 text-right! text-xs! font-semibold border border-blue-600">
+                PO Rate
+              </th>
+              <th class="w-20 px-3 py-2 text-right! text-xs! font-semibold border border-blue-600">
+                S-GST%
+              </th>
+              <th class="w-20 px-3 py-2 text-right! text-xs! font-semibold border border-blue-600">
+                C-GST%
+              </th>
+              <th class="w-20 px-3 py-2 text-right! text-xs! font-semibold border border-blue-600">
+                I-GST%
+              </th>
+
+              <th
+                class="w-24 px-3 py-2 text-right! text-xs! font-semibold border border-blue-600 bg-blue-600"
+              >
+                Amd Rate
+              </th>
+
+                           <th class="w-24 px-3 py-2 text-right! text-xs! font-semibold border border-blue-600">
+                Disc%
+              </th>
+
+              <th
+                class="w-24 px-3 py-2 text-right! text-xs! font-semibold border border-blue-600 bg-blue-600"
+              >
+                Amd S-GST%
+              </th>
+              <th
+                class="w-24 px-3 py-2 text-right! text-xs! font-semibold border border-blue-600 bg-blue-600"
+              >
+                Amd C-GST%
+              </th>
+              <th
+                class="w-24 px-3 py-2 text-right! text-xs! font-semibold border border-blue-600 bg-blue-600"
+              >
+                Amd I-GST%`
+              </th>
+              <th
+                class="w-24 px-3 py-2 text-center text-xs! font-semibold border border-blue-600 bg-blue-600"
+              >
+                GST Revised
+              </th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <tr
+              *ngFor="let material of materials; let i = index"
+              class="hover:bg-blue-50 transition-colors"
+            >
+              <td class="w-12 px-3 py-2 text-center text-xs! text-gray-700 border">
+                {{ material.sno }}
+              </td>
+              <td class="w-52 px-4 py-3 text-xs! text-gray-800 border">
+                {{ material.materialName }}
+              </td>
+              <td class="w-20 px-3 py-2 text-center text-xs! text-gray-700 border">
+                {{ material.unit }}
+              </td>
+              <td class="w-28 px-3 py-2 text-right text-xs! text-gray-600 border bg-gray-50">
+                {{ material.poRate | number: '1.2-2' }}
+              </td>
+              <td class="w-24 px-3 py-2 text-right text-xs! text-gray-600 border bg-gray-50">
+                {{ material.sgstPer | number: '1.2-2' }}
+              </td>
+              <td class="w-24 px-3 py-2 text-right text-xs! text-gray-600 border bg-gray-50">
+                {{ material.cgstPer | number: '1.2-2' }}
+              </td>
+              <td class="w-24 px-3 py-2 text-right text-xs! text-gray-600 border bg-gray-50">
+                {{ material.igstPer | number: '1.2-2' }}
+              </td>
+
+              <!-- Amd Rate -->
+              <td class="w-32 px-3 py-2 border">
+                <input
+                  type="text"
+                  [value]="material.amdRate || '0.00'"
+                  (input)="onAmdRateInput($event, material)"
+                  (blur)="onQtyBlur($event)"
+                  (focus)="onAmdFieldFocus($event)"
+                  [ngClass]="{
+                    'border-red-500 ring-1 ring-red-500 bg-red-50': invalidRateRows.has(
+                      material.sno
+                    ),
+                    'border-gray-300': !invalidRateRows.has(material.sno),
+                  }"
+                  class="w-full px-2 py-1.5 text-right text-xs! border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white placeholder:text-gray-400"
+                  placeholder="0.00"
+                />
+              </td>
+
+                            <td class="w-24 px-3 py-2 border">
+                <input
+                  type="text"
+                  [value]="material.discntPercentage || '0.00'"
+                  (input)="onDiscntPercentageInput($event, material)"
+                  (blur)="onQtyBlur($event)"
+                  (focus)="onAmdFieldFocus($event)"
+                  class="w-full px-2 py-1.5 text-right text-xs! border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white placeholder:text-gray-400"
+                  placeholder="0.00"
+                />
+              </td>
+
+              <!-- Amd S-GST% -->
+              <td class="w-28 px-3 py-2 border">
+                <input
+                  type="text"
+                  [value]="material.amdSgstPer || '0.00'"
+                  (input)="onAmdSgstInput($event, material)"
+                  (blur)="onQtyBlur($event)"
+                  (focus)="onAmdFieldFocus($event)"
+                  [disabled]="material.amdIgstPer > 0"
+                  [ngClass]="{
+                    'bg-gray-100 cursor-not-allowed opacity-60': material.amdIgstPer > 0,
+                    'bg-white': material.amdIgstPer === 0,
+                  }"
+                  class="w-full px-2 py-1.5 text-right text-xs! border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder:text-gray-400"
+                  placeholder="0.00"
+                />
+              </td>
+
+              <!-- Amd C-GST% — always readonly, mirrors S-GST -->
+              <td class="w-28 px-3 py-2 border">
+                <input
+                  type="text"
+                  [value]="material.amdCgstPer | number: '1.2-2'"
+                  readonly
+                  class="w-full px-2 py-1.5 text-right text-xs! border border-gray-300 rounded-md bg-gray-100 cursor-not-allowed placeholder:text-gray-400"
+                  placeholder="0.00"
+                />
+              </td>
+
+              <!-- Amd I-GST% -->
+              <td class="w-28 px-3 py-2 border">
+                <input
+                  type="text"
+                  [value]="material.amdIgstPer || '0.00'"
+                  (input)="onAmdIgstInput($event, material)"
+                  (blur)="onQtyBlur($event)"
+                  (focus)="onAmdFieldFocus($event)"
+                  [disabled]="material.amdSgstPer > 0"
+                  [ngClass]="{
+                    'bg-gray-100 cursor-not-allowed opacity-60': material.amdSgstPer > 0,
+                    'bg-white': material.amdSgstPer === 0,
+                  }"
+                  class="w-full px-2 py-1.5 text-right text-xs! border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 placeholder:text-gray-400"
+                  placeholder="0.00"
+                />
+              </td>
+
+              <!-- Checkbox -->
+              <td class="w-28 px-3 py-2 border text-center">
+                <input
+                  type="checkbox"
+                  [checked]="material.gstRevised"
+                  (change)="onGstRevisedChange(material, $event)"
+                  class="h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                />
+              </td>
+            </tr>
+
+            <tr *ngIf="materials.length === 0">
+              <td colspan="12" class="px-6 py-10 text-center text-gray-500 border bg-white">
+                No materials available for amendment
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Row 3: Remarks and Prepared By -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="w-[75%] justify-self-start">
+        <app-form-input
+          label="Remarks"
+          type="textarea"
+          formControlName="remarks"
+          placeholder="Please Enter Remarks"
+          [rows]="3"
+        ></app-form-input>
+      </div>
+
+      <div class="w-[50%] justify-self-end">
+        <app-form-input
+          label="Prepared By"
+          type="text"
+          formControlName="preparedBy"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex items-center gap-3 justify-end">
+      <button
+        type="button"
+        class="px-6 py-2 border-full border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+        (click)="goBack()"
+      >
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </button>
+
+      <button
+        type="submit"
+        class="px-6 py-2 font-medium transition-all duration-200 text-white! focus:outline-none focus:ring-2 focus:ring-offset-2 flex items-center gap-2 border-full"
+        [ngClass]="{
+          'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500': !isRevertMode,
+          'bg-red-600 hover:bg-red-700 focus:ring-red-500': isRevertMode,
+        }"
+      >
+        <i class="fa-solid fa-floppy-disk"></i>
+        {{ isRevertMode ? 'Revert' : isEditMode ? 'Approve' : 'Save' }}
+      </button>
+    </div>
+  </form>
+</app-smart-container>

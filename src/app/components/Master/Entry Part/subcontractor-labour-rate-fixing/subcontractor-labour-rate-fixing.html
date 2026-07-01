@@ -1,0 +1,410 @@
+<app-smart-container
+  [config]="containerConfig"
+  [form]="rateFixingForm"
+  [isEditMode]="isEditMode"
+  [isViewMode]="isViewMode"
+  (onSave)="onSave()"
+  (onClear)="onClearClick()"
+  (onCancel)="onCancel()"
+>
+  <form [formGroup]="rateFixingForm">
+    <!-- Top Section - Basic Details -->
+    <div class="md:bg-gray-50 rounded-lg md:p-4 mb-6 md:border border-gray-200">
+      <div class="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Rate Fixing No -->
+        <app-form-input
+          [id]="'rateFixingNo'"
+          [label]="'Rate Fixing No'"
+          [type]="'text'"
+          [placeholder]="'Auto generated'"
+          [required]="false"
+          [readonly]="true"
+          formControlName="rateFixingNo"
+          [showRequired]="isFieldInvalid('rateFixingNo')"
+        ></app-form-input>
+
+        <!-- Date -->
+        <app-form-input
+          [id]="'date'"
+          [label]="'Date'"
+          [type]="'date'"
+          [required]="true"
+          formControlName="date"
+          [showRequired]="isFieldInvalid('date')"
+        ></app-form-input>
+
+        <!-- Project Name -->
+        <app-form-input
+          [id]="'projectName'"
+          [label]="'Project Name'"
+          [type]="'dropdown'"
+          [placeholder]="'--Select--'"
+          [required]="true"
+          [options]="projectOptions"
+          [searchable]="true"
+          formControlName="projectName"
+          [showRequired]="fieldValidationErrors['projectName']"
+          [validation]="!!validationErrors['projectName']"
+          [validationError]="validationErrors['projectName']"
+          (valueChange)="onProjectChange($event)"
+        ></app-form-input>
+
+        <!-- Sub-Contractor Name -->
+        <app-form-input
+          [id]="'subContractorName'"
+          [label]="'Sub-Contractor Name'"
+          [type]="'dropdown'"
+          [placeholder]="'--Select--'"
+          [required]="true"
+          [options]="subContractorOptions"
+          [searchable]="true"
+          formControlName="subContractorName"
+          [showRequired]="fieldValidationErrors['subContractorName']"
+          [validation]="!!validationErrors['subContractorName']"
+          [validationError]="validationErrors['subContractorName']"
+          (valueChange)="clearFieldError('subContractorName')"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6 ">
+      <!-- Category Section -->
+      <div>
+        <!-- Category Input aligned with table - hidden in view mode -->
+        <div class="flex gap-2 mb-2" *ngIf="!isViewMode">
+          <div class="flex-1">
+            <app-form-input
+              [id]="'categoryName'"
+              [label]="'Category Name'"
+              [type]="'dropdown'"
+              [placeholder]="'--Select--'"
+              [required]="true"
+              [options]="categoryOptions"
+              [searchable]="true"
+              formControlName="categoryName"
+              [showRequired]="fieldValidationErrors['categoryName']"
+              [validation]="!!validationErrors['categoryName']"
+              [validationError]="validationErrors['categoryName']"
+              (valueChange)="onCategoryChange($event)"
+            ></app-form-input>
+          </div>
+          <div class="w-32">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Wages</label>
+            <input
+              type="text"
+              inputmode="decimal"
+              placeholder="0.00"
+              [value]="displayWages"
+              (focus)="onFormWagesFocus()"
+              (blur)="onFormWagesBlur()"
+              (input)="onFormWagesInput($event)"
+              (keydown)="blockNonNumeric($event)"
+              class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all placeholder-gray-400 text-right"
+              autocomplete="off"
+            />
+          </div>
+          <div class="flex items-end">
+            <button
+              type="button"
+              (click)="addCategoryRow()"
+              class="w-auto px-3 py-2.5 text-sm! bg-blue-600 text-white hover:bg-blue-700 transition font-medium border-five"
+            >
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Category Table -->
+        <div class="overflow-x-auto border border-gray-300 rounded-lg">
+          <table class="w-full border-collapse">
+            <thead>
+              <tr class="bg-blue-600">
+                <th
+                  class="px-2 py-2.5 text-left text-xs font-bold text-white border border-gray-300 w-12"
+                >
+                  S.NO
+                </th>
+                <th
+                  class="px-2 py-2.5 text-left text-xs font-bold text-white border border-gray-300"
+                >
+                  CATEGORY NAME
+                </th>
+                <th
+                  class="px-2 py-2.5 text-right text-xs font-bold text-white border border-gray-300 w-28"
+                >
+                  WAGES
+                </th>
+                <th
+                  *ngIf="!isViewMode"
+                  class="px-2 py-2.5 text-center text-xs font-bold text-white border border-gray-300 w-16"
+                >
+                  ACTION
+                </th>
+              </tr>
+            </thead>
+            <tbody class="bg-white">
+              <!-- Empty State Message -->
+              <tr *ngIf="categoryRows.length === 0">
+                <td
+                  [attr.colspan]="isViewMode ? 3 : 4"
+                  class="px-2 py-6 text-center text-xs text-gray-500 italic border border-gray-300"
+                >
+                  No categories added yet. Select a category and wages, then click the + button to
+                  add.
+                </td>
+              </tr>
+
+              <!-- Category Rows -->
+              <tr
+                *ngFor="let row of categoryRows; let i = index"
+                class="hover:bg-gray-50 transition-colors"
+              >
+                <td class="px-2 py-1.5 text-xs text-gray-700 border border-gray-300 text-center">
+                  {{ row.sno }}
+                </td>
+                <td class="px-2 py-1.5 text-sm text-gray-700 border border-gray-300">
+                  {{ row.categoryName || '' }}
+                </td>
+                <td class="px-2 py-1.5 border border-gray-300">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [value]="(row.wages || 0).toFixed(2)"
+                    (focus)="onTableWagesFocus($event)"
+                    (blur)="onTableWagesBlur($event, i)"
+                    (input)="sanitizeDecimalInput($event)"
+                    (keydown)="blockNonNumeric($event)"
+                    [disabled]="isViewMode"
+                    class="w-full px-1.5 py-0.5 border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-right placeholder-gray-400 text-xs disabled:bg-gray-50 disabled:cursor-not-allowed"
+                    placeholder="0.00"
+                    autocomplete="off"
+                  />
+                </td>
+                <td *ngIf="!isViewMode" class="px-2 py-1.5 text-center border border-gray-300">
+                  <button
+                    type="button"
+                    (click)="deleteCategoryRow(i)"
+                    class="inline-flex p-0.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+                    title="Delete"
+                  >
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                      />
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Deduction Table -->
+      <div class="overflow-x-auto border border-gray-300 rounded-lg">
+        <table class="w-full border-collapse table-fixed">
+          <thead>
+            <tr class="bg-blue-600">
+              <th
+                class="px-2 py-2.5 text-left text-xs font-bold text-white border border-gray-300 w-[55%]"
+              >
+                DESCRIPTION
+              </th>
+              <th
+                class="px-2 py-2.5 text-center text-xs font-bold text-white border border-gray-300 w-[20%]"
+              >
+                +/-
+              </th>
+              <th
+                class="px-2 py-2.5 text-center text-xs font-bold text-white border border-gray-300 w-[25%]"
+              >
+                %
+              </th>
+            </tr>
+          </thead>
+          <tbody class="bg-white">
+            <tr
+              *ngFor="let row of deductionRows; let i = index"
+              class="hover:bg-gray-50 transition-colors"
+            >
+              <td
+                class="px-2 py-1.5 text-xs font-medium text-gray-700 bg-gray-50 border border-gray-300 w-48"
+              >
+                {{ row.description }}
+              </td>
+              <td class="px-2 py-1.5 text-center border border-gray-300 w-20">
+                <span
+                  class="inline-flex items-center justify-center w-6 h-6 rounded-full font-semibold text-sm"
+                  [ngClass]="{
+                    'bg-green-100 text-green-700': row.operator === '+',
+                    'bg-red-100 text-red-700': row.operator === '-',
+                  }"
+                >
+                  {{ row.operator }}
+                </span>
+              </td>
+              <td class="px-2 py-1.5 border border-gray-300 w-32">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  [value]="(row.percentage || 0).toFixed(2)"
+                  (focus)="onTablePercentageFocus($event)"
+                  (blur)="onTablePercentageBlur($event, i)"
+                  (input)="sanitizeDecimalInput($event)"
+                  (keydown)="blockNonNumeric($event)"
+                  [disabled]="isViewMode"
+                  class="w-full px-1.5 py-0.5 text-xs text-right border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 placeholder-gray-400 disabled:bg-gray-50 disabled:cursor-not-allowed"
+                  placeholder="0.00"
+                  autocomplete="off"
+                />
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Bottom Section -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 relative">
+      <!-- Remarks -->
+      <app-form-input
+        [id]="'remarks'"
+        [label]="'Remarks'"
+        [type]="'textarea'"
+        [placeholder]="'Enter remarks...'"
+        [titleCase]="true"
+        [rows]="3"
+        formControlName="remarks"
+      ></app-form-input>
+
+      <!-- Prepared By (Positioned to right with small width) -->
+      <div class="flex justify-end items-end">
+        <app-form-input
+          [id]="'preparedBy'"
+          [label]="'Prepared By'"
+          [type]="'text'"
+          [readonly]="true"
+          formControlName="preparedBy"
+          class="w-[40%]"
+        ></app-form-input>
+      </div>
+    </div>
+  </form>
+
+  <!-- Action Buttons -->
+  <div class="flex items-center justify-between mt-6 pt-4 border-t border-gray-200">
+    <div class="flex items-center gap-3">
+      <button
+        *ngIf="isViewMode"
+        type="button"
+        class="px-4 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 transition flex items-center gap-2"
+        (click)="onExit()"
+      >
+        <i class="fa-solid fa-times"></i> Exit
+      </button>
+    </div>
+
+    <div *ngIf="!isViewMode" class="flex items-center gap-3">
+      <button
+        type="button"
+        class="px-4 py-2 border border-gray-300 text-gray-700 font-medium rounded hover:bg-gray-50 transition flex items-center gap-2"
+        (click)="isEditMode ? onCancel() : onClearClick()"
+      >
+        <i class="fa-solid" [ngClass]="isEditMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+        {{ isEditMode ? 'Back' : 'Clear' }}
+      </button>
+
+      <button
+        type="button"
+        [disabled]="isLoading"
+        class="px-6 py-2 bg-blue-600 text-white font-medium rounded hover:bg-blue-700 transition flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+        (click)="onSave()"
+      >
+        <i class="fa-solid" [ngClass]="isEditMode ? 'fa-rotate' : 'fa-floppy-disk'"></i>
+        {{ isEditMode ? 'Update' : 'Save' }}
+      </button>
+    </div>
+  </div>
+</app-smart-container>
+
+<!-- Alert Modal -->
+<div
+  class="fixed inset-0 bg-black/20 bg-opacity-50 flex items-center justify-center z-9999 backdrop-blur-md"
+  *ngIf="showAlertModal"
+  (click)="hideAlert()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-xl p-8 w-[90%] max-w-[380px] text-center relative"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Close Button -->
+    <button
+      class="absolute top-4 right-4 text-gray-500 hover:text-black text-2xl font-bold leading-none"
+      (click)="hideAlert()"
+      type="button"
+    >
+      <svg
+        class="w-6 h-6 text-gray-500 group-hover:text-gray-700"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+      >
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          d="M6 18L18 6M6 6l12 12"
+        />
+      </svg>
+    </button>
+
+    <!-- Lottie Animation -->
+    <div class="flex justify-center mb-4">
+      <!-- development -->
+      <!-- <lottie-player
+          src="../../../assets/Common/error.json"
+          background="transparent"
+          speed="1"
+          style="width: 140px; height: 140px"
+          autoplay
+          loop
+        ></lottie-player> -->
+
+      <!-- production -->
+      <lottie-player
+        src="./assets/Common/error.json"
+        background="transparent"
+        speed="1"
+        style="width: 140px; height: 140px"
+        autoplay
+        loop
+      ></lottie-player>
+    </div>
+
+    <!-- Message -->
+    <p class="text-gray-700 text-base mt-2 mb-6">
+      {{ alertModalMessage }}
+    </p>
+
+    <!-- CTA -->
+    <button
+      type="button"
+      class="mt-2 bg-red-600 text-white px-8 py-2.5 border-full hover:bg-red-700 transition font-medium"
+      (click)="hideAlert()"
+    >
+      Close
+    </button>
+  </div>
+</div>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

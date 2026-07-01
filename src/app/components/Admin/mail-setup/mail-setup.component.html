@@ -1,0 +1,124 @@
+<app-smart-container [config]="containerConfig" [form]="mailSetupForm" [isEditMode]="isEditMode"
+  (onSave)="saveMailSetup()" (onClear)="onClearClick()" (onCancel)="handleRedirect()">
+
+  <form [formGroup]="mailSetupForm" class="max-w-7xl mx-auto">
+
+
+    <!-- Row 1: Mail Id, Password -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+      <app-form-input label="Email" labelHelper="(example@gmail.com)" type="email" [lowercase]="true"
+        formControlName="mailId" placeholder="Enter email" [required]="true"
+        [showRequired]="fieldValidationErrors['mailId']" [validation]="!!validationErrors['mailId']"
+        [validationError]="validationErrors['mailId']" (valueChange)="clearFieldError('mailId')"></app-form-input>
+
+      <div>
+        <app-form-input label="Password" type="password" formControlName="password" placeholder="Enter Password"
+          [required]="true" [showRequired]="fieldValidationErrors['password']"
+          [validation]="!!validationErrors['password']" [validationError]="validationErrors['password']"
+          (valueChange)="clearFieldError('password')"></app-form-input>
+
+        <!-- Password Strength Indicator - Commented out for later use -->
+        <!-- <div *ngIf="mailSetupForm.get('password')?.value" class="mt-2"> -->
+        <!-- Background bar -->
+        <!-- <div class="h-2 bg-gray-200 rounded-full overflow-hidden mb-1"> -->
+        <!-- Filling bar with color change -->
+        <!-- <div class="h-full rounded-full transition-all duration-300 ease-out"
+                         [style.width.%]="getPasswordStrength() === 1 ? 33 : (getPasswordStrength() === 2 ? 66 : 100)"
+                         [class.bg-red-500]="getPasswordStrength() === 1"
+                         [class.bg-orange-500]="getPasswordStrength() === 2"
+                         [class.bg-green-500]="getPasswordStrength() === 3">
+                    </div> -->
+        <!-- </div> -->
+        <!-- Text label -->
+        <!-- <div class="text-xs font-medium"
+                       [class.text-red-600]="getPasswordStrength() === 1"
+                       [class.text-orange-500]="getPasswordStrength() === 2"
+                       [class.text-green-600]="getPasswordStrength() === 3">
+                    {{ getPasswordStrengthText() }}
+                  </div> -->
+        <!-- </div> -->
+
+      </div>
+    </div>
+
+    <!-- Row 2: SMTP Server, SMTP Port -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+      <app-form-input label="SMTP Server" type="text" [lowercase]="true" formControlName="smtpServer"
+        placeholder="Enter SMTP Server (e.g., smtp.gmail.com)" [required]="true"
+        [showRequired]="fieldValidationErrors['smtpServer']" [validation]="!!validationErrors['smtpServer']"
+        [validationError]="validationErrors['smtpServer']"
+        (valueChange)="clearFieldError('smtpServer')"></app-form-input>
+
+      <app-form-input label="SMTP Port" type="text" formControlName="smtpPort" placeholder="Enter SMTP Port (e.g., 587)"
+        [customPattern]="'[0-9\\-]'" [required]="true" [showRequired]="fieldValidationErrors['smtpPort']"
+        [validation]="!!validationErrors['smtpPort']" [validationError]="validationErrors['smtpPort']"
+        (valueChange)="clearFieldError('smtpPort')" (valueChange)="onSmtpPortChange($event)"
+        (focusEvent)="onNumericFieldFocus('smtpPort')" (blurEvent)="onNumericFieldBlur('smtpPort')"></app-form-input>
+    </div>
+
+    <!-- Row 3: Department, CC Mail -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+      <app-form-input label="Department" type="dropdown" formControlName="department" placeholder="--SELECT--"
+        [required]="true" [options]="departmentOptions" [searchable]="true"
+        [showRequired]="fieldValidationErrors['department']" [validation]="!!validationErrors['department']"
+        [validationError]="validationErrors['department']"
+        (valueChange)="clearFieldError('department')"></app-form-input>
+
+      <app-form-input label="CC Mail" labelHelper="(example@gmail.com)" type="email" [lowercase]="true"
+        formControlName="ccMail" placeholder="Enter CC mail (optional)"></app-form-input>
+    </div>
+
+    <!-- Toggles - Side by Side -->
+    <div class="pt-2">
+      <div class="flex flex-row flex-wrap items-start justify-end md:justify-start gap-2 sm:gap-8 lg:gap-12">
+
+        <!-- Enable SSL/TLS -->
+        <div class="toggle-container flex flex-col">
+          <label class="block text-sm font-medium text-gray-700 mb-2 whitespace-nowrap">Enable SSL/TLS</label>
+          <button type="button" (click)="toggleSSL()" [class.bg-green-500]="mailSetupForm.get('enableSSL')?.value"
+            [class.bg-red-500]="!mailSetupForm.get('enableSSL')?.value"
+            class="toggle-switch relative inline-flex items-center h-9 rounded-full w-[90px] transition-colors duration-300">
+            <span class="sr-only">Toggle SSL/TLS</span>
+            <span class="absolute left-2 text-[11px] font-semibold text-white transition-opacity duration-300 z-10"
+              [class.opacity-100]="mailSetupForm.get('enableSSL')?.value"
+              [class.opacity-0]="!mailSetupForm.get('enableSSL')?.value">Enabled</span>
+            <span class="absolute right-2 text-[11px] font-semibold text-white transition-opacity duration-300 z-10"
+              [class.opacity-100]="!mailSetupForm.get('enableSSL')?.value"
+              [class.opacity-0]="mailSetupForm.get('enableSSL')?.value">Disabled</span>
+            <span [class.translate-x-[58px]]="mailSetupForm.get('enableSSL')?.value"
+              [class.translate-x-1]="!mailSetupForm.get('enableSSL')?.value"
+              class="inline-block h-7 w-7 transform rounded-full bg-white shadow-lg transition-transform duration-300 z-20 relative"></span>
+          </button>
+        </div>
+
+        <!-- Status – right next to it -->
+        <div class="toggle-container flex flex-col">
+          <label class="block text-sm font-medium text-gray-700 mb-2 whitespace-nowrap">Status</label>
+          <button type="button" (click)="toggleActive()" [class.bg-green-500]="mailSetupForm.get('active')?.value"
+            [class.bg-red-500]="!mailSetupForm.get('active')?.value"
+            class="toggle-switch relative inline-flex items-center h-9 rounded-full w-[90px] transition-colors duration-300">
+            <span class="sr-only">Toggle Status</span>
+            <span class="absolute left-2 text-[11px] font-semibold text-white transition-opacity duration-300 z-10"
+              [class.opacity-100]="mailSetupForm.get('active')?.value"
+              [class.opacity-0]="!mailSetupForm.get('active')?.value">Active</span>
+            <span class="absolute right-2 text-[11px] font-semibold text-white transition-opacity duration-300 z-10"
+              [class.opacity-100]="!mailSetupForm.get('active')?.value"
+              [class.opacity-0]="mailSetupForm.get('active')?.value">Inactive</span>
+            <span [class.translate-x-[58px]]="mailSetupForm.get('active')?.value"
+              [class.translate-x-1]="!mailSetupForm.get('active')?.value"
+              class="inline-block h-7 w-7 transform rounded-full bg-white shadow-lg transition-transform duration-300 z-20 relative"></span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+  </form>
+</app-smart-container>
+
+<app-alert-modal [isOpen]="showAlertModal" type="error" [message]="alertMessage"
+  (close)="showAlertModal = false"></app-alert-modal>
+<app-clear-confirm-modal [isOpen]="showClearConfirm" title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone." (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"></app-clear-confirm-modal>

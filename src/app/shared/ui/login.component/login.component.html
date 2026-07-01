@@ -1,0 +1,47 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-100">
+  <!-- SVG Container -->
+  <div class="relative w-[420px] h-[520px]">
+    <!-- SVG Background -->
+    <img
+      src="./assets/svgs/InvertBorderSVG.svg"
+      alt="container"
+      class="absolute inset-0 w-full h-full object-contain"
+    />
+
+    <div class="absolute inset-0 left-2 -top-2 w-[120px] h-[120px]">
+      <!-- SVG inside div -->
+      <img src="./assets/veenus-logo.png" alt="circle" class="w-full h-full object-contain" />
+    </div>
+
+    <!-- Content inside SVG -->
+    <div class="absolute inset-0 flex flex-col py-2 px-10">
+      <div class="flex flex-col items-end">
+        <p class="text-2xl! text-right! mr-[20%] mt-4 border font-semibold">VEENUS ERP</p>
+        <p class="text-sm! text-right! mr-[20%] -top-3">One line description here</p>
+      </div>
+
+      <div class="flex flex-col justify-center items-center h-full">
+        <!-- Username -->
+        <input
+          type="text"
+          placeholder="Username"
+          class="flex items-center gap-3 w-[90%] px-4 py-2.5 mb-3 bg-white border border-gray-300 rounded-full shadow-sm transition-all focus-within:ring-2 focus-within:ring-blue-500"
+        />
+
+        <!-- Password -->
+        <input
+          type="password"
+          placeholder="Password"
+          class="flex items-center gap-3 w-[90%] px-4 py-2.5 mb-3 bg-white border border-gray-300 rounded-full shadow-sm transition-all focus-within:ring-2 focus-within:ring-blue-500"
+        />
+
+        <!-- Button -->
+        <button
+          class="w-[90%] py-2.5 mb-3 rounded-full border-full bg-linear-to-r from-blue-600 to-indigo-600 text-white font-semibold shadow-lg hover:shadow-xl transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+        >
+          Login
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

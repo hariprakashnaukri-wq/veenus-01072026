@@ -1,0 +1,64 @@
+<div class="searchable-dropdown position-relative w-100">
+  <div class="dropdown-trigger">
+    <input
+      class="form-control dropdown-toggle-field"
+      [placeholder]="placeholder"
+      [disabled]="disabled"
+      [ngModel]="selectedLabel || ''"
+      readonly
+      (focus)="onFocus()"
+      (click)="onClickInput()"
+      (blur)="onBlur()"
+      type="text"
+      autocomplete="off"
+    />
+    <span class="dropdown-icon" aria-hidden="true">
+      <svg width="12" height="8" viewBox="0 0 12 8" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 8L0 0H12L6 8Z"/>
+      </svg>
+    </span>
+  </div>
+
+  <ul class="dropdown-menu show w-100" *ngIf="showDropdown && (hasOptions() || openWhenEmpty)">
+    <li class="sticky-search">
+      <div class="search-input-wrapper">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M7.33333 12.6667C10.2789 12.6667 12.6667 10.2789 12.6667 7.33333C12.6667 4.38781 10.2789 2 7.33333 2C4.38781 2 2 4.38781 2 7.33333C2 10.2789 4.38781 12.6667 7.33333 12.6667Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14 14L11.1 11.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <input
+          type="text"
+          class="form-control dropdown-search"
+          #searchInput
+          [placeholder]="'Search...'"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilter()"
+          (keydown)="onKeyDown($event)"
+        />
+      </div>
+    </li>
+    <li>
+      <div class="dropdown-item select-default" [class.active]="isDefaultActive()" (mousedown)="$event.preventDefault()" (click)="clear()">
+        <span class="select-text">--Select--</span>
+      </div>
+    </li>
+    <li *ngIf="filtered.length === 0 && !openWhenEmpty" class="dropdown-item-empty">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M10 18C14.4183 18 18 14.4183 18 10C18 5.58172 14.4183 2 10 2C5.58172 2 2 5.58172 2 10C2 14.4183 5.58172 18 10 18Z" stroke="#94a3b8" stroke-width="1.5"/>
+        <path d="M10 6V10" stroke="#94a3b8" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M10 14H10.01" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      {{ noDataText }}
+    </li>
+    <li *ngFor="let opt of filtered; let i = index">
+      <button type="button" class="dropdown-item" [title]="opt.label" [class.active]="isOptionActive(opt)" (mouseenter)="hoveredValue = opt.value; highlightedIndex = i" (mouseleave)="hoveredValue = null; highlightedIndex = -1" (mousedown)="$event.preventDefault()" (click)="select(opt)">
+        <span class="item-text">{{ opt.label }}</span>
+        <svg *ngIf="isOptionActive(opt)" class="check-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M13.3334 4L6.00002 11.3333L2.66669 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </li>
+  </ul>
+</div>
+
+

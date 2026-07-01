@@ -1,0 +1,395 @@
+<section class="master">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-12">
+        <div class="info-page">
+          <div class="inf-left">
+            <div class="inf-i">
+              <i class="fa-solid fa-house-user"></i>
+            </div>
+            <div class="inf-txt">
+              <p>Materials | <span class="color">Material Approval</span></p>
+            </div>
+          </div>
+          <div class="inf-center">
+            <div class="glitch-radio-wrapper" role="status" aria-live="polite">
+              <label class="glitch-radio-container">
+                <input type="radio" name="approval-mode" checked disabled />
+                <div class="radio-circle">
+                  <div class="radio-dot"></div>
+                  <div class="pulse" style="--d: 0s"></div>
+                  <div class="pulse" style="--d: 0.3s"></div>
+                </div>
+                <span class="radio-label" data-text="APPROVAL MODE">APPROVAL MODE</span>
+              </label>
+            </div>
+          </div>
+          <div class="inf-actions">
+            <button class="web-btn" onclick="window.history.back()" title="Back to List">
+              <i class="fas fa-arrow-left"></i>
+              Back
+            </button>
+          </div>
+        </div>
+
+        <div class="mrn-approval-container">
+          <!-- Alert Messages -->
+          <div class="alert alert-success" role="alert" style="display: none">
+            <span id="alertMessage"></span>
+            <button type="button" class="btn-close" aria-label="Close" onclick="closeAlert()">
+              ×
+            </button>
+          </div>
+
+          <!-- Error Message -->
+          <div class="alert alert-danger" role="alert" style="display: none">
+            <span id="errorMessage"></span>
+          </div>
+
+          <!-- Loading State -->
+          <div class="loading-container" style="display: none">
+            <div class="loading-spinner"></div>
+            <p>Loading approval details...</p>
+          </div>
+
+          <!-- Main Content -->
+          <div class="form-container">
+            <!-- Request Information -->
+            <div class="basic-info-container">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Request No</label>
+                  <input type="text" class="form-control" value="REQ001" readonly />
+                </div>
+                <div class="form-group">
+                  <label>Request Date</label>
+                  <input type="text" class="form-control" value="01-Jan-2025" readonly />
+                </div>
+                <div class="form-group">
+                  <label>Due Date</label>
+                  <input type="text" class="form-control" value="10-Jan-2025" readonly />
+                </div>
+                <div class="form-group">
+                  <label>Approval No</label>
+                  <input type="text" class="form-control" value="APR2025001" readonly />
+                </div>
+                <div class="form-group">
+                  <label>Approval Date</label>
+                  <input type="text" class="form-control" value="05-Jan-2025" readonly />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group wide">
+                  <label>Project Name <span class="required"></span></label>
+                  <select class="form-control">
+                    <option value="">--Select--</option>
+                    <option value="project-a" selected>Project A</option>
+                    <option value="project-b">Project B</option>
+                    <option value="project-c">Project C</option>
+                  </select>
+                </div>
+                <div class="form-group wide">
+                  <label>Site Name <span class="required"></span></label>
+                  <select class="form-control">
+                    <option value="">--Select--</option>
+                    <option value="site-x" selected>Site X</option>
+                    <option value="site-y">Site Y</option>
+                    <option value="site-z">Site Z</option>
+                  </select>
+                </div>
+                <div class="form-group wide">
+                  <label>Material SubHead Name <span class="required"></span></label>
+                  <select class="form-control">
+                    <option value="">--Select--</option>
+                    <option value="subhead-1" selected>General Items</option>
+                    <option value="subhead-2">Electrical</option>
+                    <option value="subhead-3">Plumbing</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Item Entry Section -->
+            <div class="item-entry-container">
+              <div class="form-row">
+                <div class="form-group wide">
+                  <label>Item Name <span class="required">*</span></label>
+                  <div class="input-with-icon">
+                    <select class="form-control">
+                      <option value="">--Select--</option>
+                      <option value="item-1">Item 1</option>
+                      <option value="item-2">Item 2</option>
+                      <option value="item-3">Item 3</option>
+                    </select>
+                    <button class="refresh-btn" title="Refresh Items">
+                      <i class="fa fa-refresh" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="form-group wide">
+                  <label>Description</label>
+                  <textarea
+                    class="form-control"
+                    placeholder="Enter description"
+                    rows="2"
+                  ></textarea>
+                </div>
+                <div class="form-group">
+                  <label>Approval <span class="required">*</span></label>
+                  <select class="form-control">
+                    <option value="">--Select--</option>
+                    <option value="PO">PO</option>
+                    <option value="STOCK">STOCK</option>
+                    <option value="TRANSFER">TRANSFER</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Transfer Project</label>
+                  <select class="form-control">
+                    <option value="">--Select--</option>
+                    <option value="project-a">Project A</option>
+                    <option value="project-b">Project B</option>
+                    <option value="project-c">Project C</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Qty <span class="required">*</span></label>
+                  <input
+                    type="number"
+                    class="form-control"
+                    placeholder="0.00"
+                    step="0.01"
+                    min="0"
+                  />
+                </div>
+                <div class="form-group">
+                  <label>Unit</label>
+                  <input type="text" class="form-control" placeholder="Enter unit" readonly />
+                </div>
+                <div class="form-group">
+                  <label>Remarks</label>
+                  <div class="input-with-icon">
+                    <textarea class="form-control" placeholder="Enter remarks" rows="2"></textarea>
+                    <button class="add-btn" title="Add Item">
+                      <i class="fas fa-plus"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="table-container">
+                  <table class="approval-table">
+                    <thead>
+                      <tr>
+                        <th class="col-sno">S.NO</th>
+                        <th class="col-item">ITEM NAME</th>
+                        <th class="col-unit">UNIT</th>
+                        <th class="col-description">DESCRIPTION</th>
+                        <th class="col-approval">APPROVAL</th>
+                        <th class="col-transfer">FROM PROJECT</th>
+                        <th class="col-qty">QTY</th>
+                        <th class="col-remarks">REMARKS</th>
+                        <th class="col-actions">ACTIONS</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td class="col-sno text-center">1</td>
+                        <td class="col-item">Construction Material A</td>
+                        <td class="col-unit">PCS</td>
+                        <td class="col-description">
+                          <input type="text" class="form-control" placeholder="Enter description" />
+                        </td>
+                        <td class="col-approval">
+                          <select class="form-control">
+                            <option value="">--Select--</option>
+                            <option value="PO">PO</option>
+                            <option value="STOCK" selected>STOCK</option>
+                            <option value="TRANSFER">TRANSFER</option>
+                          </select>
+                        </td>
+                        <td class="col-transfer">
+                          <select class="form-control">
+                            <option value="">--Select--</option>
+                            <option value="project-a">Project A</option>
+                            <option value="project-b">Project B</option>
+                            <option value="project-c">Project C</option>
+                          </select>
+                        </td>
+                        <td class="col-qty">
+                          <input
+                            type="number"
+                            class="form-control"
+                            placeholder="0.00"
+                            step="0.01"
+                            min="0"
+                          />
+                        </td>
+                        <td class="col-remarks">
+                          <input type="text" class="form-control" placeholder="Enter remarks" />
+                        </td>
+                        <td class="col-actions">
+                          <button class="btn btn-primary btn-sm">Delete</button>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Items Table -->
+            <div class="items-container">
+              <div class="table-container">
+                <table class="approval-table">
+                  <thead>
+                    <tr>
+                      <th class="col-sno">S.NO</th>
+                      <th class="col-search" style="width: 0%"></th>
+                      <th class="col-item">ITEM NAME</th>
+                      <th class="col-unit">UNIT</th>
+                      <th class="col-description">DESCRIPTION</th>
+                      <th class="col-qty">BAL QTY</th>
+                      <th class="col-qty">REQ QTY</th>
+                      <th class="col-qty">APPROVAL QTY</th>
+                      <th class="col-approval">APPROVAL</th>
+                      <th class="col-transfer">TRANSFER FROM PROJECT</th>
+                      <th class="col-remarks">REMARKS</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="col-sno text-center">1</td>
+                      <td class="col-search">
+                        <i class="fa fa-search" aria-hidden="true" (click)="openStockModal()"></i>
+                      </td>
+                      <td class="col-item">Construction Material A</td>
+                      <td class="col-unit">PCS</td>
+                      <td class="col-description">
+                        <input type="text" class="form-control" placeholder="Enter description" />
+                      </td>
+                      <td class="col-qty">50.00</td>
+                      <td class="col-qty">25.00</td>
+                      <td class="col-qty">
+                        <input
+                          type="number"
+                          class="form-control number-input"
+                          value="20.00"
+                          step="0.01"
+                          min="0"
+                        />
+                      </td>
+
+                      <td class="col-approval">
+                        <select class="form-control">
+                          <option value="">--Select--</option>
+                          <option value="PO">PO</option>
+                          <option value="STOCK" selected>STOCK</option>
+                          <option value="TRANSFER">TRANSFER</option>
+                        </select>
+                      </td>
+                      <td class="col-transfer">
+                        <select class="form-control">
+                          <option value="">--Select--</option>
+                          <option value="project-a">Project A</option>
+                          <option value="project-b">Project B</option>
+                          <option value="project-c">Project C</option>
+                        </select>
+                      </td>
+                      <td class="col-remarks">
+                        <input type="text" class="form-control" placeholder="Enter remarks" />
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Remarks and Sign-off Section -->
+            <div class="remarks-section">
+              <div class="remarks-row">
+                <div class="remarks-group">
+                  <label>Request Remarks</label>
+                  <textarea class="form-control" placeholder="Enter request remarks"></textarea>
+                </div>
+                <div class="remarks-group">
+                  <label>Approval Remarks</label>
+                  <textarea class="form-control" placeholder="Enter approval remarks"></textarea>
+                </div>
+              </div>
+              <div class="signoff-row">
+                <div class="signoff-group">
+                  <label>Prepared By</label>
+                  <input type="text" class="form-control" value="ADMIN" readonly />
+                </div>
+                <div class="signoff-group">
+                  <label>Verified By</label>
+                  <input type="text" class="form-control" value="ADMIN" readonly />
+                </div>
+                <div class="signoff-">
+                  <label>Approved By</label>
+                  <input type="text" class="form-control" placeholder="Enter approved by" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+              <button class="approve-btn">
+                <i class="fas fa-check"></i>
+                Approve
+              </button>
+              <button class="exit-btn">
+                <i class="fas fa-times"></i>
+                Exit
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" *ngIf="isStockModalOpen" (click)="closeStockModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>Stock List</h3>
+        <button type="button" class="close-btn" (click)="closeStockModal()" aria-label="Close">
+          ✖
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="materials-section">
+          <h4>Stocks ({{ stockList.length || 0 }} items)</h4>
+          <div class="materials-grid">
+            <table class="materials-table">
+              <thead>
+                <tr>
+                  <th>S.No</th>
+                  <th>Item Name</th>
+                  <th>Unit</th>
+                  <th>Stock Qty</th>
+                  <th>Project Name</th>
+                  <th>Site Name</th>
+                  <th>Last Trans Date</th>
+                  <th>Idle Days</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let stock of stockList; let idx = index">
+                  <td>{{ idx + 1 }}</td>
+                  <td>{{ stock.itemName }}</td>
+                  <td>{{ stock.unit }}</td>
+                  <td>{{ stock.stockQty }}</td>
+                  <td>{{ stock.projectName }}</td>
+                  <td>{{ stock.siteName }}</td>
+                  <td>{{ stock.lastTransDate || 'No Usage' }}</td>
+                  <td>{{ stock.idleDays || 'Dead Stock' }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

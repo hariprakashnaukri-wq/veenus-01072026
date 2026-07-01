@@ -1,0 +1,741 @@
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<!-- BOQ Item Selection Modal -->
+<div
+  class="fixed inset-0 bg-black/20 flex items-center justify-center z-[9999] backdrop-blur-md"
+  *ngIf="showBoqModal"
+  (click)="closeBoqModal()"
+>
+  <div
+    class="bg-white rounded-2xl shadow-xl w-[90%] max-w-3xl max-h-[85vh] flex flex-col relative"
+    (click)="$event.stopPropagation()"
+  >
+    <div class="bg-blue-600 text-white px-6 py-3 rounded-t-2xl flex items-center justify-between">
+      <h5 class="text-base font-semibold">Select BOQ Item</h5>
+      <button type="button" class="text-white hover:text-gray-200" (click)="closeBoqModal()">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-4">
+      <div class="mb-3 sticky top-0 bg-white py-1">
+        <input
+          type="text"
+          class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          [(ngModel)]="boqModalSearchText"
+          placeholder="Search items..."
+        />
+      </div>
+      <div *ngIf="boqModalLoading" class="text-center py-10">
+        <div class="inline-block animate-spin border-full h-8 w-8 border-4 border-blue-600 border-t-transparent"></div>
+        <p class="text-gray-500 mt-2 text-sm">Loading items...</p>
+      </div>
+      <div class="overflow-x-auto" *ngIf="!boqModalLoading">
+        <table class="w-full border-collapse text-sm">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              <th class="px-3 py-2 text-center font-semibold border w-[10%]">Item Code</th>
+              <th class="px-3 py-2 text-left font-semibold border">Item Description</th>
+              <th class="px-3 py-2 text-center font-semibold border w-[9%]">Unit</th>
+              <th class="px-3 py-2 text-right font-semibold border w-[9%]">Rate</th>
+              <th class="px-3 py-2 text-right font-semibold border w-[9%]">BOQ Qty</th>
+              <th class="px-3 py-2 text-right font-semibold border w-[10%]">Completed</th>
+              <th class="px-3 py-2 text-right font-semibold border w-[9%]">Bal Qty</th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let item of filteredBoqModalItems">
+              <!-- Group header row -->
+              <tr *ngIf="item.isLevel2" class="bg-gray-100">
+                <td class="px-3 py-1.5 border text-gray-700 font-medium" colspan="7">
+                  {{ item.seqno }}. {{ item.subItem }}
+                </td>
+              </tr>
+              <!-- Selectable row -->
+              <tr
+                *ngIf="!item.isLevel2"
+                class="hover:bg-blue-50 cursor-pointer transition"
+                (click)="selectBoqItem(item)"
+              >
+                <td class="px-3 py-1.5 border text-center text-gray-700 font-medium">{{ item.itemCode || '—' }}</td>
+                <td class="px-3 py-1.5 border text-gray-700 pl-8">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg class="w-3 h-3 text-blue-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                    {{ item.level3Name }}
+                  </span>
+                </td>
+                <td class="px-3 py-1.5 border text-center text-gray-700">{{ item.scaleName || '—' }}</td>
+                <td class="px-3 py-1.5 border text-right text-gray-700">{{ formatIndian(item.rate || 0) }}</td>
+                <td class="px-3 py-1.5 border text-right text-gray-700">{{ (item.boqQty || 0).toFixed(3) }}</td>
+                <td class="px-3 py-1.5 border text-right text-gray-700">{{ (item.completedQty || 0).toFixed(3) }}</td>
+                <td class="px-3 py-1.5 border text-right text-gray-700">{{ (item.balQty || 0).toFixed(3) }}</td>
+              </tr>
+            </ng-container>
+            <tr *ngIf="filteredBoqModalItems.length === 0 && !boqModalLoading">
+              <td colspan="7" class="px-4 py-8 text-center text-gray-500 border">No items found</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<app-smart-container [config]="containerConfig">
+
+  <!-- ── Tab Navigation ───────────────────────────────────────────────── -->
+  <div class="mb-5">
+    <div class="bg-gray-50 border-full p-1 inline-flex gap-1">
+
+      <button
+        type="button"
+        (click)="activeTab = 'work-details'"
+        [class]="activeTab === 'work-details'
+          ? 'bg-blue-600 text-white shadow-sm px-5 py-2 border-full font-semibold text-sm transition-all duration-200 flex items-center gap-2'
+          : 'text-gray-600 hover:text-gray-900 px-5 py-2 border-full font-medium text-sm transition-all duration-200 flex items-center gap-2 hover:bg-white/50'"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        Work Details
+      </button>
+
+      <button
+        type="button"
+        (click)="activeTab = 'labour-materials'"
+        [class]="activeTab === 'labour-materials'
+          ? 'bg-blue-600 text-white shadow-sm px-5 py-2 border-full font-semibold text-sm transition-all duration-200 flex items-center gap-2'
+          : 'text-gray-600 hover:text-gray-900 px-5 py-2 border-full font-medium text-sm transition-all duration-200 flex items-center gap-2 hover:bg-white/50'"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        Labour &amp; Materials
+      </button>
+
+      <button
+        type="button"
+        (click)="activeTab = 'measurements'"
+        [class]="activeTab === 'measurements'
+          ? 'bg-blue-600 text-white shadow-sm px-5 py-2 border-full font-semibold text-sm transition-all duration-200 flex items-center gap-2'
+          : 'text-gray-600 hover:text-gray-900 px-5 py-2 border-full font-medium text-sm transition-all duration-200 flex items-center gap-2 hover:bg-white/50'"
+      >
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+        </svg>
+        Measurements &amp; Summary
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- TAB 1: Work Details                                                   -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="activeTab === 'work-details'">
+
+    <!-- Row 1: Order No | Entry Date | Project Name | Site Name -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-3">
+      <app-form-input
+        label="Order No"
+        type="text"
+        [(ngModel)]="orderNo"
+        [ngModelOptions]="{ standalone: true }"
+        [readonly]="true"
+        placeholder="Auto Generated"
+      ></app-form-input>
+
+      <app-form-input
+        label="Entry Date"
+        type="date"
+        [(ngModel)]="entryDate"
+        [ngModelOptions]="{ standalone: true }"
+        [max]="maxDate"
+        [required]="true"
+        [showRequired]="fieldValidationErrors['entryDate']"
+        [validation]="!!validationErrors['entryDate']"
+        [validationError]="validationErrors['entryDate']"
+        (valueChange)="clearFieldError('entryDate')"
+        [readonly]="isViewMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Name"
+        type="dropdown"
+        [(ngModel)]="projectId"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="--SELECT--"
+        [required]="true"
+        [options]="projectOptions"
+        [disabled]="projectsLoading || isViewMode || isApproveMode || isRevertMode || isEditMode"
+        [showRequired]="fieldValidationErrors['projectName']"
+        [validation]="!!validationErrors['projectName']"
+        [validationError]="validationErrors['projectName']"
+        [searchable]="true"
+        (valueChange)="onProjectChange($event)"
+      ></app-form-input>
+
+      <app-form-input
+        label="Site Name"
+        type="dropdown"
+        [(ngModel)]="siteId"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="--SELECT--"
+        [required]="true"
+        [options]="siteOptions"
+        [disabled]="sitesLoading || !projectId || isViewMode || isApproveMode || isRevertMode || isEditMode"
+        [showRequired]="fieldValidationErrors['siteName']"
+        [validation]="!!validationErrors['siteName']"
+        [validationError]="validationErrors['siteName']"
+        [searchable]="true"
+        (valueChange)="onSiteChange($event)"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 2: Sub-Contractor Name | Type | Head Name | Show -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="Type"
+        type="dropdown"
+        [(ngModel)]="type"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="--SELECT--"
+        [required]="true"
+        [uppercase]="true"
+        [options]="typeOptions"
+        [disabled]="isViewMode || isApproveMode || isRevertMode || isEditMode"
+        [showRequired]="fieldValidationErrors['type']"
+        [validation]="!!validationErrors['type']"
+        [validationError]="validationErrors['type']"
+        (valueChange)="onTypeChange($event)"
+      ></app-form-input>
+
+      <app-form-input
+        label="Sub-Contractor Name"
+        type="dropdown"
+        [(ngModel)]="subContractorId"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="--SELECT--"
+        [required]="true"
+        [options]="subContractorOptions"
+        [disabled]="subContractorsLoading || !projectId || !siteId || !type || isViewMode || isApproveMode || isRevertMode || isEditMode"
+        [showRequired]="fieldValidationErrors['subContractorName']"
+        [validation]="!!validationErrors['subContractorName']"
+        [validationError]="validationErrors['subContractorName']"
+        [searchable]="true"
+        (valueChange)="onSubContractorChange($event)"
+      ></app-form-input>
+
+      <app-form-input
+        label="Head Name"
+        type="dropdown"
+        [(ngModel)]="headItemId"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="--SELECT--"
+        [required]="true"
+        [options]="headItemOptions"
+        [disabled]="headItemsLoading || !siteId || isViewMode"
+        [showRequired]="fieldValidationErrors['headItemId']"
+        [validation]="!!validationErrors['headItemId']"
+        [validationError]="validationErrors['headItemId']"
+        [searchable]="true"
+        (valueChange)="onHeadItemChange($event)"
+      ></app-form-input>
+
+      <div class="flex items-end">
+        <button
+          *ngIf="!isViewMode"
+          type="button"
+          class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded hover:bg-blue-700 transition whitespace-nowrap flex items-center gap-1.5 disabled:opacity-50"
+          [disabled]="!headItemId"
+          (click)="onShowClick()"
+        >
+          <i class="fa-solid fa-eye text-xs"></i>
+          Show
+        </button>
+      </div>
+    </div>
+
+    <!-- BOQ Details -->
+    <div class="border border-gray-300 rounded-lg p-4">
+      <legend class="px-2 text-sm font-semibold text-gray-600">BOQ Details</legend>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-3">
+        <app-form-input
+          label="BOQ Code"
+          type="text"
+          [(ngModel)]="boqDetail.boqCode"
+          [ngModelOptions]="{ standalone: true }"
+          [readonly]="true"
+        ></app-form-input>
+
+        <div class="md:col-span-2">
+          <app-form-input
+            label="Description"
+            type="textarea"
+            [(ngModel)]="boqDetail.description"
+            [ngModelOptions]="{ standalone: true }"
+            [readonly]="true"
+            [rows]="2"
+          ></app-form-input>
+        </div>
+
+        <app-form-input
+          label="Unit"
+          type="text"
+          [(ngModel)]="boqDetail.unit"
+          [ngModelOptions]="{ standalone: true }"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <app-form-input
+          label="Rate"
+          type="text"
+          [ngModel]="(boqDetail.rate || 0).toFixed(2)"
+          [ngModelOptions]="{ standalone: true }"
+          [readonly]="true"
+        ></app-form-input>
+
+        <app-form-input
+          label="BOQ Qty"
+          type="text"
+          [ngModel]="(boqDetail.boqQty || 0).toFixed(3)"
+          [ngModelOptions]="{ standalone: true }"
+          [readonly]="true"
+        ></app-form-input>
+
+        <app-form-input
+          label="Completed Qty"
+          type="text"
+          [ngModel]="(boqDetail.completedQty || 0).toFixed(3)"
+          [ngModelOptions]="{ standalone: true }"
+          [readonly]="true"
+        ></app-form-input>
+
+        <app-form-input
+          label="Bal Qty"
+          type="text"
+          [ngModel]="(boqDetail.balQty || 0).toFixed(3)"
+          [ngModelOptions]="{ standalone: true }"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- Next button -->
+    <div class="flex justify-end mt-4">
+      <button
+        type="button"
+        class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded hover:bg-blue-700 transition flex items-center gap-2"
+        (click)="activeTab = 'labour-materials'"
+      >
+        Next
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- TAB 2: Labour & Materials                                             -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="activeTab === 'labour-materials'">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+
+      <!-- Labour Attendance -->
+      <fieldset class="border border-gray-300 rounded-lg p-3">
+        <legend class="px-2 text-sm font-semibold text-gray-600">Labour Attendance</legend>
+        <div class="overflow-x-auto overflow-y-auto max-h-[320px]">
+          <table class="w-full border-collapse text-sm" style="min-width: 480px;">
+            <thead class="bg-blue-600 text-white sticky top-0 z-10">
+              <tr>
+                <th class="px-2 py-1.5 text-center font-semibold border w-[6%]">S.No</th>
+                <th class="px-2 py-1.5 text-left font-semibold border">Category Name</th>
+                <th class="px-2 py-1.5 text-right font-semibold border w-[9%]">NOS</th>
+                <th class="px-2 py-1.5 text-right font-semibold border w-[11%]">Wages</th>
+                <th class="px-2 py-1.5 text-right font-semibold border w-[9%]">Hrs</th>
+                <th class="px-2 py-1.5 text-right font-semibold border w-[11%]">Amt</th>
+                <th class="px-2 py-1.5 text-right font-semibold border w-[12%]">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of labourRows; let i = index" class="border-b hover:bg-gray-50">
+                <td class="px-2 py-1 border text-center text-gray-700 text-xs">{{ row.sno }}</td>
+                <td class="px-1 py-1 border">
+                  <input type="text" [value]="row.categoryName" [readonly]="true"
+                    class="w-full px-1 py-1 text-xs border-0 bg-transparent text-gray-700 focus:outline-none" />
+                </td>
+                <td class="px-1 py-1 border">
+                  <input type="text" [(ngModel)]="row.nos" [ngModelOptions]="{ standalone: true }"
+                    (focus)="onNumFocus($event)" (blur)="onNumBlur($event, 0); recalcLabourRow(row)"
+                    (ngModelChange)="recalcLabourRow(row)" (keydown)="blockNonNumeric($event)" [readonly]="isViewMode"
+                    class="w-full px-1 py-1 text-xs border border-gray-300 rounded text-right focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                </td>
+                <td class="px-2 py-1 border text-right text-xs text-gray-700">{{ (row.wages || 0).toFixed(2) }}</td>
+                <td class="px-1 py-1 border">
+                  <input type="text" [(ngModel)]="row.hrs" [ngModelOptions]="{ standalone: true }"
+                    (focus)="onNumFocus($event)" (blur)="onNumBlur($event, 2); recalcLabourRow(row)"
+                    (ngModelChange)="recalcLabourRow(row)" (keydown)="blockNonNumeric($event)" [readonly]="isViewMode"
+                    class="w-full px-1 py-1 text-xs border border-gray-300 rounded text-right focus:outline-none focus:ring-1 focus:ring-blue-500" />
+                </td>
+                <td class="px-2 py-1 border text-right text-xs text-gray-700">{{ (row.amt || 0).toFixed(2) }}</td>
+                <td class="px-2 py-1 border text-right text-xs text-gray-700">{{ (row.amount || 0).toFixed(2) }}</td>
+              </tr>
+              <tr *ngIf="labourRows.length === 0">
+                <td colspan="7" class="px-3 py-4 text-center text-gray-400 text-xs border">
+                  Select a Sub-Contractor to load labour rows
+                </td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="6" class="px-2 py-1 border text-right text-xs font-semibold text-gray-700">Total</td>
+                <td class="px-2 py-1 border text-right text-xs font-semibold text-gray-800">{{ formatIndian(labourTotal) }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </fieldset>
+
+      <!-- Material Consumed -->
+      <fieldset class="border border-gray-300 rounded-lg p-3">
+        <legend class="px-2 text-sm font-semibold text-gray-600">Material Consumed</legend>
+
+        <div class="flex items-end gap-2 mb-3" *ngIf="!isViewMode">
+          <div class="flex-1">
+            <label class="block text-xs text-gray-500 mb-1">Material Name</label>
+            <select
+              class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+              [(ngModel)]="materialInputId" [ngModelOptions]="{ standalone: true }"
+              (change)="onMaterialInputChange(materialInputId)"
+            >
+              <option value="">--Select--</option>
+              <option *ngFor="let opt of materialOptions" [value]="opt.value">{{ opt.label }}</option>
+            </select>
+          </div>
+          <div class="w-20">
+            <label class="block text-xs text-gray-500 mb-1">Qty</label>
+            <input type="text" [(ngModel)]="materialInputQty" [ngModelOptions]="{ standalone: true }"
+              (keydown)="blockNonNumeric($event)"
+              class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-right"
+              placeholder="0" />
+          </div>
+          <div class="w-20">
+            <label class="block text-xs text-gray-500 mb-1">UOM</label>
+            <input type="text" [(ngModel)]="materialInputScaleName" [ngModelOptions]="{ standalone: true }"
+              [readonly]="true"
+              class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-50 text-gray-700" />
+          </div>
+          <button type="button"
+            class="px-3 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded hover:bg-blue-700 transition whitespace-nowrap"
+            (click)="addMaterialRow()">
+            Add
+          </button>
+        </div>
+
+        <div class="overflow-y-auto max-h-[260px]">
+          <table class="w-full border-collapse text-sm">
+            <thead class="bg-blue-600 text-white sticky top-0 z-10">
+              <tr>
+                <th class="px-2 py-1.5 text-center font-semibold border w-[10%]">S.No</th>
+                <th class="px-2 py-1.5 text-left font-semibold border">Material</th>
+                <th class="px-2 py-1.5 text-right font-semibold border w-[15%]">Qty</th>
+                <th class="px-2 py-1.5 text-center font-semibold border w-[15%]">UOM</th>
+                <th class="px-2 py-1.5 text-center font-semibold border w-[12%]" *ngIf="!isViewMode">Remove</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let row of materialRows; let i = index" class="border-b hover:bg-gray-50">
+                <td class="px-2 py-1.5 border text-center text-xs text-gray-700">{{ row.sno }}</td>
+                <td class="px-2 py-1.5 border text-xs text-gray-700">{{ row.materialName }}</td>
+                <td class="px-2 py-1.5 border text-right text-xs text-gray-700">{{ (row.qty || 0).toFixed(1) }}</td>
+                <td class="px-2 py-1.5 border text-center text-xs text-gray-700">{{ row.scaleName || '—' }}</td>
+                <td class="px-2 py-1.5 border text-center" *ngIf="!isViewMode">
+                  <button type="button" class="p-1 text-red-600 hover:bg-red-50 rounded transition-colors" title="Delete" (click)="removeMaterialRow(i)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-8 0h8" />
+                      <path d="M5 6h14l-1.5 14.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 6z" />
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+              <tr *ngIf="materialRows.length === 0">
+                <td [attr.colspan]="isViewMode ? 4 : 5" class="px-3 py-4 text-center text-gray-400 text-xs border">
+                  No materials added
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </fieldset>
+    </div>
+
+    <!-- Prev / Next -->
+    <div class="flex justify-between mt-4">
+      <button type="button"
+        class="px-4 py-2 border border-gray-300 text-gray-700 text-sm font-semibold rounded hover:bg-gray-50 transition flex items-center gap-2"
+        (click)="activeTab = 'work-details'">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Previous
+      </button>
+      <button type="button"
+        class="px-4 py-2 bg-blue-600 text-white text-sm font-semibold rounded hover:bg-blue-700 transition flex items-center gap-2"
+        (click)="activeTab = 'measurements'">
+        Next
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <!-- TAB 3: Measurements & Summary                                         -->
+  <!-- ══════════════════════════════════════════════════════════════════════ -->
+  <div *ngIf="activeTab === 'measurements'">
+
+    <!-- Measurement Entries -->
+    <div class="mb-4">
+      <h3 class="text-sm font-semibold text-gray-700 mb-2">Measurement Entries</h3>
+
+      <div class="flex flex-wrap items-end gap-2 mb-3" *ngIf="!isViewMode">
+        <div class="flex-1 min-w-[160px]">
+          <label class="block text-xs mb-1" [class.text-red-500]="measDescError" [class.text-gray-500]="!measDescError">
+            Description of Work <span *ngIf="measDescError" class="text-red-500">*</span>
+          </label>
+          <input type="text" [(ngModel)]="measInputDesc" [ngModelOptions]="{ standalone: true }"
+            (input)="measDescError = false"
+            [class.border-red-500]="measDescError"
+            [class.ring-1]="measDescError"
+            [class.ring-red-400]="measDescError"
+            [class.border-gray-300]="!measDescError"
+            class="w-full px-2 py-1.5 text-xs border rounded focus:outline-none"
+            placeholder="Enter Description of Work" />
+        </div>
+        <div class="w-16">
+          <label class="block text-xs text-gray-500 mb-1">No</label>
+          <input type="text" [(ngModel)]="measInputNo" [ngModelOptions]="{ standalone: true }"
+            (keydown)="blockNonNumeric($event)" (focus)="onNumFocus($event)"
+            (blur)="onMeasInputBlur($event, 'measInputNo')"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-right" />
+        </div>
+        <div class="w-16">
+          <label class="block text-xs text-gray-500 mb-1">L</label>
+          <input type="text" [(ngModel)]="measInputL" [ngModelOptions]="{ standalone: true }"
+            (keydown)="blockNonNumeric($event)" (focus)="onNumFocus($event)"
+            (blur)="onMeasInputBlur($event, 'measInputL')"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-right" />
+        </div>
+        <div class="w-16">
+          <label class="block text-xs text-gray-500 mb-1">B</label>
+          <input type="text" [(ngModel)]="measInputB" [ngModelOptions]="{ standalone: true }"
+            (keydown)="blockNonNumeric($event)" (focus)="onNumFocus($event)"
+            (blur)="onMeasInputBlur($event, 'measInputB')"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-right" />
+        </div>
+        <div class="w-16">
+          <label class="block text-xs text-gray-500 mb-1">D</label>
+          <input type="text" [(ngModel)]="measInputD" [ngModelOptions]="{ standalone: true }"
+            (keydown)="blockNonNumeric($event)" (focus)="onNumFocus($event)"
+            (blur)="onMeasInputBlur($event, 'measInputD')"
+            class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500 text-right" />
+        </div>
+        <div class="w-20">
+          <label class="block text-xs mb-1" [class.text-red-500]="measQtyExceeded" [class.text-gray-500]="!measQtyExceeded">Qty</label>
+          <input type="text" [value]="measInputQty.toFixed(3)" [readonly]="true"
+            [ngClass]="measQtyExceeded ? 'border-red-500 bg-red-50 text-red-600' : 'border-gray-300 bg-gray-50 text-gray-700'"
+            class="w-full px-2 py-1.5 text-xs border rounded text-right" />
+        </div>
+        <button type="button"
+          class="px-4 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded hover:bg-blue-700 transition whitespace-nowrap"
+          (click)="addMeasurementRow()">
+          ADD
+        </button>
+      </div>
+
+      <div class="overflow-x-auto overflow-y-auto rounded max-h-[280px]">
+        <table class="w-full border-collapse text-sm" style="min-width: 650px;">
+          <thead class="bg-blue-600 text-white sticky top-0 z-10">
+            <tr>
+              <th class="px-2 py-1.5 text-center font-semibold border w-[6%]">S.No</th>
+              <th class="px-2 py-1.5 text-left font-semibold border">Description of Work</th>
+              <th class="px-2 py-1.5 text-right font-semibold border w-[8%]">No</th>
+              <th class="px-2 py-1.5 text-right font-semibold border w-[8%]">L</th>
+              <th class="px-2 py-1.5 text-right font-semibold border w-[8%]">B</th>
+              <th class="px-2 py-1.5 text-right font-semibold border w-[8%]">D</th>
+              <th class="px-2 py-1.5 text-right font-semibold border w-[10%]">Qty</th>
+              <th class="px-2 py-1.5 text-center font-semibold border w-[5%]" *ngIf="!isViewMode">Remove</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let row of measurementRows; let i = index" class="border-b hover:bg-gray-50">
+              <td class="px-2 py-1.5 border text-center text-xs text-gray-700">{{ row.sno }}</td>
+              <td class="px-1 py-1 border">
+                <input type="text" [(ngModel)]="row.descriptionOfWork" [ngModelOptions]="{ standalone: true }"
+                  [readonly]="isViewMode"
+                  class="w-full px-1 py-1 text-xs border border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 rounded" />
+              </td>
+              <td class="px-1 py-1 border">
+                <input type="text" [(ngModel)]="row.no" [ngModelOptions]="{ standalone: true }"
+                  (focus)="onNumFocus($event)" (blur)="onMeasBlur($event, row, 'no', 1); recalcMeasRow(row)"
+                  (keydown)="blockNonNumeric($event)" [readonly]="isViewMode"
+                  class="w-full px-1 py-1 text-xs border border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 rounded text-right" />
+              </td>
+              <td class="px-1 py-1 border">
+                <input type="text" [(ngModel)]="row.l" [ngModelOptions]="{ standalone: true }"
+                  (focus)="onNumFocus($event)" (blur)="onMeasBlur($event, row, 'l', 2); recalcMeasRow(row)"
+                  (keydown)="blockNonNumeric($event)" [readonly]="isViewMode"
+                  class="w-full px-1 py-1 text-xs border border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 rounded text-right" />
+              </td>
+              <td class="px-1 py-1 border">
+                <input type="text" [(ngModel)]="row.b" [ngModelOptions]="{ standalone: true }"
+                  (focus)="onNumFocus($event)" (blur)="onMeasBlur($event, row, 'b', 2); recalcMeasRow(row)"
+                  (keydown)="blockNonNumeric($event)" [readonly]="isViewMode"
+                  class="w-full px-1 py-1 text-xs border border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 rounded text-right" />
+              </td>
+              <td class="px-1 py-1 border">
+                <input type="text" [(ngModel)]="row.d" [ngModelOptions]="{ standalone: true }"
+                  (focus)="onNumFocus($event)" (blur)="onMeasBlur($event, row, 'd', 2); recalcMeasRow(row)"
+                  (keydown)="blockNonNumeric($event)" [readonly]="isViewMode"
+                  class="w-full px-1 py-1 text-xs border border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500 rounded text-right" />
+              </td>
+              <td class="px-2 py-1.5 border text-right text-xs text-gray-700">{{ (row.qty || 0).toFixed(3) }}</td>
+              <td class="px-2 py-1.5 border text-center" *ngIf="!isViewMode">
+                <button type="button" class="p-1 text-red-600 hover:bg-red-50 rounded transition-colors" title="Delete" (click)="removeMeasurementRow(i)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m-8 0h8" />
+                    <path d="M5 6h14l-1.5 14.5a2 2 0 0 1-2 1.5H8.5a2 2 0 0 1-2-1.5L5 6z" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="measurementRows.length === 0">
+              <td [attr.colspan]="isViewMode ? 7 : 8" class="px-3 py-4 text-center text-gray-400 text-xs border">
+                No measurement entries added
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td [attr.colspan]="isViewMode ? 6 : 7" class="px-2 py-1 border text-right text-xs font-semibold text-gray-700">Total</td>
+              <td class="px-2 py-1 border text-right text-xs font-semibold text-gray-800">{{ measurementTotal.toFixed(3) }}</td>
+              <td *ngIf="!isViewMode" class="border-0"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- Summary row -->
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-3">
+        <label class="text-sm font-medium text-gray-700 whitespace-nowrap">Net Amount:</label>
+        <input type="text" [value]="formatIndian(netAmount)" [readonly]="true"
+          class="w-36 px-2 py-1.5 text-sm border border-gray-300 rounded bg-gray-50 text-right text-gray-700 font-semibold" />
+      </div>
+      <div class="w-64">
+        <app-form-input
+          label="Prepared By"
+          type="text"
+          [(ngModel)]="preparedBy"
+          [ngModelOptions]="{ standalone: true }"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <div class="w-1/2 mb-4">
+      <app-form-input
+        label="Remarks"
+        type="textarea"
+        [(ngModel)]="remarks"
+        [ngModelOptions]="{ standalone: true }"
+        placeholder="Remarks"
+        [rows]="3"
+        [readonly]="isViewMode"
+        (valueChange)="onRemarksChange($event)"
+      ></app-form-input>
+    </div>
+
+    <!-- Prev + Action Buttons -->
+    <div class="flex items-center justify-between mt-2">
+
+      <button type="button"
+        class="px-4 py-2 border border-gray-300 text-gray-700 text-sm font-semibold rounded hover:bg-gray-50 transition flex items-center gap-2"
+        (click)="activeTab = 'labour-materials'">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        Previous
+      </button>
+
+      <!-- Entry / Edit actions -->
+      <div class="flex items-center gap-3" *ngIf="!isViewMode && !isApproveMode && !isRevertMode">
+        <button type="button"
+          class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+          (click)="isEditMode ? onCancel() : onClearClick()">
+          <i class="fa-solid" [ngClass]="isEditMode ? 'fa-arrow-left' : 'fa-eraser'"></i>
+          {{ isEditMode ? 'Back' : 'Clear' }}
+        </button>
+        <button type="button"
+          class="px-3 py-2 bg-blue-600 text-white font-medium border-full hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 flex items-center gap-2"
+          [disabled]="isSaving || isUpdating"
+          (click)="isEditMode ? onUpdate() : onSave()">
+          <i class="fa-solid" [ngClass]="isEditMode ? 'fa-rotate' : 'fa-floppy-disk'"></i>
+          {{ isEditMode ? (isUpdating ? 'Updating...' : 'Update') : (isSaving ? 'Saving...' : 'Save') }}
+        </button>
+      </div>
+
+      <!-- View / Approve / Revert actions -->
+      <div class="flex items-center gap-3" *ngIf="isViewMode || isApproveMode || isRevertMode">
+        <button type="button"
+          class="px-3 py-2 border border-gray-300 text-gray-700 font-medium border-full hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2"
+          (click)="isApproveMode ? onBackFromApprove() : isRevertMode ? onBackFromRevert() : onCancel()">
+          <i class="fa-solid fa-arrow-left"></i>
+          Back
+        </button>
+        <button *ngIf="isApproveMode" type="button"
+          class="px-3 py-2 bg-green-600 text-white font-medium border-full hover:bg-green-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          [disabled]="isApproving" (click)="onApprove()">
+          <i class="fa-solid" [ngClass]="isApproving ? 'fa-spinner fa-spin' : 'fa-check-circle'"></i>
+          {{ isApproving ? 'Approving...' : 'Approve' }}
+        </button>
+        <button *ngIf="isRevertMode" type="button"
+          class="px-3 py-2 bg-orange-600 text-white font-medium border-full hover:bg-orange-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-orange-500 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+          [disabled]="isReverting" (click)="onRevert()">
+          <i class="fa-solid" [ngClass]="isReverting ? 'fa-spinner fa-spin' : 'fa-rotate-left'"></i>
+          {{ isReverting ? 'Reverting...' : 'Revert' }}
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+</app-smart-container>
+
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data?"
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

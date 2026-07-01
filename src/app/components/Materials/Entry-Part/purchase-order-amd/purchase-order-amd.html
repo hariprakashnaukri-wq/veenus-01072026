@@ -1,0 +1,222 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container [config]="containerConfig">
+  <form [formGroup]="amendmentForm" (ngSubmit)="onSave()">
+    <!-- Row 1: Amendment No, Project Name, Site Name, Supplier Name -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="Amendment No"
+        type="text"
+        formControlName="amendmentNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Name"
+        type="text"
+        formControlName="projectName"
+        [readonly]="true"
+        [options]="[]"
+      ></app-form-input>
+
+      <app-form-input
+        label="Site Name"
+        type="text"
+        formControlName="siteName"
+        [readonly]="true"
+        [options]="[]"
+      ></app-form-input>
+
+      <app-form-input
+        label="Supplier Name"
+        type="text"
+        formControlName="supplierName"
+        [readonly]="true"
+        [options]="[]"
+      ></app-form-input>
+    </div>
+
+    <!-- Row 2: PO No, PO Date, Amendment Date, Amendment Type -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+      <app-form-input
+        label="PO No"
+        type="text"
+        formControlName="poNo"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="PO Date"
+        type="date"
+        formControlName="poDate"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Amendment Date"
+        type="date"
+        formControlName="amendmentDate"
+        [required]="true"
+        [max]="maxDate"
+      ></app-form-input>
+
+      <app-form-input
+        label="Amendment Type"
+        type="text"
+        formControlName="amendmentType"
+        [readonly]="true"
+      ></app-form-input>
+    </div>
+
+    <!-- Materials Table -->
+    <div class="bg-gray-50 p-4 rounded-lg mb-4">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse">
+          <thead class="bg-blue-600 text-white">
+            <tr>
+              <th class="px-2 py-2 text-center text-sm! font-semibold border">Snd</th>
+              <th class="px-4 py-2 text-left text-sm! font-semibold border">Item Name</th>
+              <th class="px-2 py-2 text-center text-sm! font-semibold border">Po Qty</th>
+              <th class="px-2 py-2 text-center text-sm! font-semibold border">Unit</th>
+              <th class="px-2 py-2 text-center text-sm! font-semibold border">Inw Qty</th>
+              <th class="px-2 py-2 text-right! text-sm! font-semibold border">Qty++</th>
+              <th class="px-2 py-2 text-right! text-sm! font-semibold border">Qty--</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let material of materials; let i = index" class="hover:bg-gray-50">
+              <td class="px-2 py-2 text-sm! text-gray-700 border text-center">
+                {{ material.sno }}
+              </td>
+              <td class="px-4 py-2 text-sm! text-gray-700 border">
+                {{ material.materialName }}
+              </td>
+              <!-- PO QTY -->
+              <td class="px-2 py-2 text-sm! text-gray-700 border text-center">
+                {{ formatQty(material.poQty) }}
+              </td>
+              <td class="px-2 py-2 text-sm! text-gray-700 border text-center">
+                {{ material.unit }}
+              </td>
+
+              <!-- INW QTY -->
+              <td class="px-2 py-2 text-sm! text-gray-700 border text-center">
+                {{ formatQty(material.inwQty) }}
+              </td>
+              <!-- QTY++ -->
+              <td class="px-2 py-2 text-sm! text-gray-700 border text-right">
+                {{ formatQty(material.qtyPlusPlus) }}
+              </td>
+
+              <!-- QTY-- -->
+              <td class="px-2 py-2 text-sm! text-gray-700 border text-right">
+                {{ formatQty(material.qtyMinusMinus) }}
+              </td>
+            </tr>
+            <tr *ngIf="materials.length === 0">
+              <td colspan="7" class="px-4 py-8 text-center text-gray-500 border">
+                <svg
+                  class="w-12 h-12 text-gray-300 mx-auto"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"
+                  />
+                </svg>
+                No materials available
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Row 3: Remarks and Prepared By -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="w-[75%] justify-self-start">
+        <app-form-input
+          label="Remarks"
+          type="textarea"
+          formControlName="remarks"
+          placeholder="Please Enter Remarks"
+          [rows]="3"
+        ></app-form-input>
+      </div>
+
+      <div class="w-[50%] justify-self-end">
+        <app-form-input
+          label="Prepared By"
+          type="text"
+          formControlName="preparedBy"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3 justify-end">
+      <!-- Revert & Delete -->
+      <button
+      *ngIf="!fromAmdApproval"
+        type="button"
+        class="px-6 py-2 border border-gray-300 text-red-700 font-medium hover:bg-red-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 flex items-center gap-2 rounded-md border-full"
+        (click)="openRevertDeleteModal()"
+        [disabled]="!amdId || deleteStatus === 'deleting'"
+      >
+        <i class="fa-solid fa-undo-alt text-red-600"></i>
+        Revert & Delete
+      </button>
+
+      <!-- Back -->
+      <button
+        type="button"
+        class="px-6 py-2 border border-gray-300 text-gray-700 font-medium hover:bg-gray-50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 flex items-center gap-2 rounded-md border-full"
+        (click)="goBack()"
+      >
+        <i class="fa-solid fa-arrow-left"></i>
+        Back
+      </button>
+
+      <!-- Save / Approve / Update / Revert -->
+      <button
+        type="submit"
+        class="px-6 py-2 font-medium border transition-all text-white duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 flex items-center gap-2 rounded-md border-full"
+        [ngClass]="{
+          'bg-blue-600 hover:bg-blue-700 focus:ring-blue-500': !isRevertMode,
+          'bg-red-600 hover:bg-red-700 focus:ring-red-500': isRevertMode,
+        }"
+        [disabled]="amendmentForm.invalid || deleteStatus === 'deleting'"
+      >
+        <i class="fa-solid fa-floppy-disk"></i>
+        {{
+          isRevertMode ? 'Revert' : isApproveMode ? 'Approve' : mode === 'edit' ? 'Update' : 'Save'
+        }}
+      </button>
+    </div>
+  </form>
+</app-smart-container>
+
+<app-delete-modal
+  [isOpen]="deleteModalOpen"
+  [title]="'Confirm Revert & Delete'"
+  [message]="'Are you sure you want to revert and delete this amendment?'"
+  [warningText]="'This action cannot be undone. The amendment will be permanently removed.'"
+  [confirmButtonText]="'Delete'"
+  [cancelButtonText]="'Cancel'"
+  [itemDetails]="deleteItemDetails"
+  [deleteStatus]="deleteStatus"
+  [errorMessage]="deleteErrorMessage"
+  (confirm)="confirmRevertDelete()"
+  (cancel)="closeDeleteModal()"
+></app-delete-modal>

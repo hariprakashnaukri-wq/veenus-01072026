@@ -1,0 +1,81 @@
+<app-smart-container [config]="containerConfig">
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
+      <p class="mt-4 text-gray-600">Loading pending approvals...</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error && !loading" class="bg-red-50 border border-red-200 p-4 rounded-lg mb-4">
+    <p class="text-red-700">{{ error }}</p>
+  </div>
+
+  <!-- Main Content -->
+  <div *ngIf="!loading && !error">
+
+    <!-- Approve Selected Button -->
+    <div class="mb-4" *ngIf="menuRights.allowEdit">
+      <button
+        (click)="approveSelected()"
+        [disabled]="selectedRows.length === 0"
+        class="flex items-center gap-2 px-6 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-white border-full font-medium transition-colors shadow-sm"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 01-18 0 9 9 0 0118 0z" />
+        </svg>
+        Approve Selected ({{ selectedRows.length }})
+      </button>
+    </div>
+
+    <!-- Reusable Data Table -->
+    <app-data-table
+      [columns]="tableColumns"
+      [data]="pendingData"
+      [showCheckboxColumn]="true"
+      [selectedRows]="selectedRows"
+      [showActionColumn]="true"
+      [customActions]="customActions"
+      [actionOrder]="actionOrder"
+      [visibleActions]="visibleActions"
+      [showPagination]="true"
+      [showTotalRow]="true"
+      [totalColumnKey]="'NetAmount'"
+      [showFilterRow]="false"
+      
+      (selectedRowsChange)="selectedRows = $event"
+      (view)="handleView($event)"
+      (delete)="handleDelete($event)"
+      (customAction)="onCustomAction($event)"
+    >
+    </app-data-table>
+  </div>
+</app-smart-container>
+
+<!-- Delete Modal -->
+<app-delete-modal
+  [isOpen]="showDeleteModal"
+  [message]="deleteModalMessage"
+  [deleteStatus]="deleteStatus"
+  [errorMessage]="deleteErrorMessage"
+  [itemDetails]="deleteItemDetails"
+  (confirm)="confirmDelete()"
+  (cancel)="cancelDelete()"
+/>
+
+<!-- Confirm Modal -->
+<app-confirm-modal
+  [isOpen]="showConfirmModal"
+  type="confirm"
+  [title]="confirmModalTitle"
+  [message]="confirmModalMessage"
+  confirmLabel="Yes, Approve"
+  cancelLabel="Cancel"
+  [actionStatus]="confirmActionStatus"
+  [successMessage]="confirmSuccessMessage"
+  [errorMessage]="confirmErrorMessage"
+  (confirmed)="confirmApproveAction()"
+  (cancelled)="hideConfirmModal()"
+/>

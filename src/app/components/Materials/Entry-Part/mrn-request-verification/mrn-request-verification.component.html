@@ -1,0 +1,153 @@
+<app-smart-container
+  [config]="containerConfig"
+  [isPendingMode]="redircetedFromPending"
+  (onCancel)="onCancel()"
+>
+  <form [formGroup]="verificationForm">
+    <div class="bg-white rounded-lg shadow-sm p-6">
+      <!-- Row 1: Request No, Request Date, Request Type -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <app-form-input
+          label="Request No"
+          type="text"
+          formControlName="reqOrdNo"
+          [readonly]="true"
+        ></app-form-input>
+
+        <app-form-input
+          label="Request Date"
+          type="date"
+          formControlName="reqOrdDate"
+          [readonly]="true"
+        ></app-form-input>
+
+        <app-form-input
+          label="Request Type"
+          type="text"
+          formControlName="requestType"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+
+      <!-- Row 2: Due Date, Project Name, Site Name -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <app-form-input
+          label="Due Date"
+          type="date"
+          formControlName="reqdueDate"
+          [readonly]="isVerified"
+          [min]="requestDetails?.reqOrdDate"
+        ></app-form-input>
+
+        <app-form-input
+          label="Project Name"
+          type="text"
+          formControlName="projectName"
+          [readonly]="true"
+        ></app-form-input>
+
+        <app-form-input
+          label="Site Name"
+          type="text"
+          formControlName="siteName"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+
+      <!-- Material Items Section -->
+      <div class="mb-6">
+        <h5 class="text-lg font-semibold text-gray-700 mb-4">Material Items</h5>
+
+        <app-entry-table
+          #entryTableRef
+          [data]="requestDetails?.mMatReqMasLink || []"
+          [columns]="materialTableColumns"
+          [actions]="tableActions"
+          [paginationService]="paginationService"
+          [trackValidationBy]="'id'"
+          tableSize="normal"
+          [showSerialNo]="true"
+          [materialRequestService]="materialRequestService"
+          [isAsset]="isAsset"
+          (actionClick)="onTableAction($event)"
+          (materialUpdated)="handleMaterialUpdateFromTable($event)"
+        ></app-entry-table>
+      </div>
+
+      <div class="flex flex-row items-center justify-between mb-6">
+        <!-- Row 3: Verification Remarks (Full Width) -->
+        <div class="grid grid-cols-1 gap-3 w-[40%]">
+          <app-form-input
+            label="Remarks"
+            type="textarea"
+               [titleCase]="true"
+            formControlName="verificationRemarks"
+            placeholder="Enter verification remarks..."
+            [rows]="3"
+            [readonly]="isVerified"
+          ></app-form-input>
+        </div>
+
+        <!-- Row 4: Verified By, Prepared By, Verified Date -->
+        <div class="grid grid-cols-1 md:grid-cols-1 gap-3 w-[20%]">
+          <app-form-input
+            label="Verified By"
+            type="text"
+            formControlName="verifyBy"
+            [readonly]="true"
+          ></app-form-input>
+
+          <app-form-input
+            label="Prepared By"
+            type="text"
+            formControlName="createdBy"
+            [readonly]="true"
+          ></app-form-input>
+
+          <div *ngIf="isVerified" class="flex flex-col">
+            <label class="block text-sm font-medium text-gray-700 mb-1.5">Verified Date</label>
+            <input
+              type="text"
+              [value]="requestDetails?.verifyDate | date: 'dd-MM-yyyy HH:mm'"
+              readonly
+              class="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-50 text-gray-700 focus:outline-none"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex justify-end gap-3 pt-4 border-t border-gray-200">
+        <button
+          type="button"
+          class="px-6 py-2.5 text-sm font-medium text-gray-700 bg-gray-200 border-full hover:bg-gray-300 transition-colors duration-200"
+          (click)="onCancel()"
+        >
+          <i class="fa-solid fa-arrow-left"></i>
+          Back
+        </button>
+
+        <button
+          type="button"
+          class="px-6 py-2.5 text-sm font-medium text-white border-full transition-colors duration-200"
+          [ngClass]="{
+            'bg-green-600 hover:bg-green-700': !isVerified && !loading,
+            'bg-gray-400 cursor-not-allowed': isVerified || loading,
+          }"
+          (click)="onVerify()"
+          [disabled]="isVerified || loading"
+        >
+          <i class="fas fa-check-circle mr-2"></i>
+          {{ isVerified ? 'Already Verified' : 'Verify' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>

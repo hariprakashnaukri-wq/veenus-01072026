@@ -1,0 +1,994 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container
+  [config]="containerConfig"
+  [form]="inwardForm"
+  [isEditMode]="isEditMode"
+  [isPendingMode]="isFromPending"
+  (onSave)="onSave()"
+  (onClear)="onClearClick()"
+  (onCancel)="onCancel()"
+>
+  <!-- Main Form -->
+  <form
+    [formGroup]="inwardForm"
+    class="2xl:bg-gray-100 2xl:p-4 rounded mb-6 2xl:border 2xl:border-blue-200"
+  >
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 items-end gap-2 md:gap-4">
+      <app-form-input
+        label="GRN No"
+        [formControl]="getControl('grnNo')"
+        [readonly]="true"
+        placeholder="Auto Generated"
+      ></app-form-input>
+
+      <app-form-input
+        label="Project Name"
+        type="dropdown"
+        [options]="projects"
+        formControlName="projectName"
+        (valueChange)="onProjectChange($event)"
+        [required]="true"
+        [showRequired]="fieldValidationErrors['projectName']"
+        [validation]="!!validationErrors['projectName']"
+        [validationError]="validationErrors['projectName']"
+        [disabled]="isFromPending || isEditMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Type"
+        type="dropdown"
+        [options]="typeOptions"
+        formControlName="type"
+        (valueChange)="onTypeChange($event)"
+        placeholder="--select--"
+        [required]="true"
+        [showRequired]="fieldValidationErrors['type']"
+        [validation]="!!validationErrors['type']"
+        [validationError]="validationErrors['type']"
+        [disabled]="isFromPending || isEditMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Dc No"
+        formControlName="dcNo"
+        (valueChange)="clearFieldError('dcNo')"
+        [required]="isDcNoRequired()"
+        [showRequired]="fieldValidationErrors['dcNo']"
+        [validation]="!!validationErrors['dcNo']"
+        [validationError]="validationErrors['dcNo']"
+        (focusEvent)="onDcNoFocus($event)"
+        (blurEvent)="onDcNoBlur($event)"
+      >
+      </app-form-input>
+
+      <app-form-input
+        label="Invoice No"
+        formControlName="invoiceNo"
+        (valueChange)="clearFieldError('invoiceNo')"
+        [required]="true"
+        [showRequired]="fieldValidationErrors['invoiceNo']"
+        [validation]="!!validationErrors['invoiceNo']"
+        [required]="isInvoiceNoRequired()"
+        [validationError]="validationErrors['invoiceNo']"
+        (focusEvent)="onInvoiceNoFocus($event)"
+        (blurEvent)="onInvoiceNoBlur($event)"
+      ></app-form-input>
+
+      <app-form-input
+        label="GRN Date"
+        type="date"
+        [formControl]="getControl('grnDate')"
+        [max]="maxDate"
+      ></app-form-input>
+
+      <app-form-input
+        label="Site Name"
+        type="dropdown"
+        [options]="sites"
+        formControlName="siteName"
+        (valueChange)="onSiteChange($event)"
+        [required]="true"
+        [showRequired]="fieldValidationErrors['siteName']"
+        [validation]="!!validationErrors['siteName']"
+        [validationError]="validationErrors['siteName']"
+        [disabled]="isFromPending || isEditMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Po No"
+        type="dropdown"
+        [options]="refNoOptions"
+        [formControl]="getControl('refNo')"
+        [showRequired]="fieldValidationErrors['refNo'] && !isEditMode"
+        [validation]="!!validationErrors['refNo'] && !isEditMode"
+        [required]="!isEditMode"
+        [validationError]="validationErrors['refNo']"
+        (valueChange)="onRefNoChange($event)"
+        [preserveCase]="true"
+        [selectedLabelClass]="'text-xs'"
+        [disabled]="isFromPending || isEditMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Dc Date"
+        type="date"
+        [formControl]="getControl('dcDate')"
+        [required]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Invoice Date"
+        type="date"
+        [formControl]="getControl('invoiceDate')"
+        [required]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="GRN Time"
+        [formControl]="getControl('grnTime')"
+        [readonly]="true"
+      ></app-form-input>
+
+      <app-form-input
+        label="Supplier Name"
+        type="dropdown"
+        [options]="supplierOptions"
+        formControlName="supplierName"
+        (valueChange)="onSupplierChange($event)"
+        [required]="true"
+        [showRequired]="fieldValidationErrors['supplierName']"
+        [validation]="!!validationErrors['supplierName']"
+        [validationError]="validationErrors['supplierName']"
+        [disabled]="isFromPending || isEditMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Manual Inward no"
+        [formControl]="getControl('manualInwardNo')"
+        (focusEvent)="onManualInwardNoFocus($event)"
+        (blurEvent)="onManualInwardNoBlur($event)"
+        [disabled]="isEditMode"
+      ></app-form-input>
+
+      <app-form-input
+        label="Purchase Type"
+        type="dropdown"
+        [options]="purchaseTypeOptions"
+        [formControl]="getControl('purchaseType')"
+        [required]="true"
+        [hideSelectOption]="true"
+        [disabled]="isEditMode"
+      ></app-form-input>
+
+      <!-- Image Uploader + View Button Row -->
+      <div class="flex items-end gap-2 lg:col-span-2 xl:col-span-1 mt-3">
+        <!-- Upload Button -->
+        <div class="relative">
+          <input
+            type="file"
+            #imageFileInput
+            accept="image/*"
+            multiple
+            class="hidden"
+            (change)="onImageFilesSelected($event)"
+          />
+          <button
+            type="button"
+            (click)="imageFileInput.click()"
+            title="Upload Images"
+            class="flex items-center gap-1.5 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white md:text-xs lg:text-[10px] font-medium rounded-md! transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-1 whitespace-nowrap"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+            Upload
+            <span
+              *ngIf="newUploadedFiles.length > 0"
+              class="bg-white text-emerald-700 text-xs font-bold px-1.5 py-0 rounded-full leading-5 min-w-[18px] text-center"
+              >{{ newUploadedFiles.length }}</span
+            >
+          </button>
+        </div>
+
+        <!-- View Images Button -->
+        <button
+          type="button"
+          (click)="openInwardImageModal()"
+          title="View Inward Images"
+          class="flex items-center gap-1.5 px-2.5 py-1 bg-blue-600 hover:bg-blue-700 text-white md:text-xs lg:text-[10px] font-medium rounded-md! transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 whitespace-nowrap"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
+          </svg>
+          Images
+        </button>
+      </div>
+
+      <!-- Uploaded Image Previews (new files only) -->
+      <div *ngIf="newUploadedFiles.length > 0" class="flex flex-wrap gap-2 pt-1">
+        <div
+          *ngFor="let preview of newUploadPreviews; let i = index"
+          class="relative w-14 h-14 rounded-md overflow-hidden border border-gray-300 group shadow-sm"
+          [title]="newUploadedFiles[i].name"
+        >
+          <img [src]="preview" class="w-full h-full object-cover" alt="preview" />
+          <!-- Remove button -->
+          <button
+            type="button"
+            (click)="removeNewUploadedFile(i)"
+            class="absolute top-0.5 right-0.5 z-10 bg-red-500 hover:bg-red-600 text-white rounded-full w-5 h-5 flex items-center justify-center shadow transition-colors focus:outline-none"
+            title="Remove"
+          >
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+          </button>
+          <!-- Index badge -->
+          <span
+            class="absolute bottom-0 left-0 bg-black/50 text-white text-[10px] px-1 leading-4 rounded-tr-md"
+          >
+            {{ i + 1 }}
+          </span>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <!-- Materials Table -->
+  <div class="overflow-x-auto mb-4 bg-white">
+    <table class="w-full text-sm text-left border-collapse">
+      <thead class="bg-blue-600 text-white text-xs">
+        <tr>
+          <!-- Mobile Header -->
+          <th
+            class="md:hidden bg-blue-600 text-white px-4 py-2 text-left text-sm font-semibold"
+            colspan="10"
+          >
+            <div class="flex items-center justify-between">
+              <span>Material List</span>
+              <span class="text-xs bg-blue-700 px-2 py-1 rounded">
+                {{ materials.length }} Item{{ materials.length !== 1 ? 's' : '' }}
+              </span>
+            </div>
+          </th>
+
+          <!-- Desktop Headers -->
+          <th
+            class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[50px] whitespace-nowrap"
+          >
+            S.No
+          </th>
+          <th
+            class="hidden md:table-cell px-2 py-2 border border-blue-500 min-w-[200px] whitespace-nowrap"
+          >
+            Material Name
+          </th>
+          <th
+            class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[60px] whitespace-nowrap"
+          >
+            Unit
+          </th>
+          <th
+            class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[80px] text-right whitespace-nowrap"
+          >
+            PO Qty
+          </th>
+          <th
+            class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[80px] text-right whitespace-nowrap"
+          >
+            Bal Qty
+          </th>
+          <th
+            class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[80px] text-right whitespace-nowrap"
+          >
+            Rate
+          </th>
+          <th
+            class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[100px] text-right whitespace-nowrap"
+          >
+            Inward Qty
+          </th>
+          <th
+            class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[80px] text-right whitespace-nowrap"
+          >
+            Amount
+          </th>
+          <th
+            class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[90px] text-center whitespace-nowrap"
+          >
+            Qty +
+          </th>
+          <th
+            class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[90px] text-center whitespace-nowrap"
+          >
+            Qty −
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let item of materials; let i = index">
+          <!-- Desktop Row -->
+          <tr class="hidden md:table-row hover:bg-gray-50">
+            <td class="px-2 py-2 border border-gray-300 text-center">{{ i + 1 }}</td>
+            <td class="px-2 py-2 border border-gray-300 whitespace-normal break-words">
+              {{ item.itemName }}
+            </td>
+            <td class="px-2 py-2 border border-gray-300">{{ item.unit }}</td>
+            <td class="px-2 py-2 border border-gray-300 text-right">
+              {{ formatCurrency(item.poQty) }}
+            </td>
+            <td class="px-2 py-2 border border-gray-300 text-right">
+              {{ formatCurrency(item.balQty) }}
+            </td>
+            <td class="px-2 py-2 border border-gray-300 text-right">
+              {{ formatCurrency(item.rate) }}
+            </td>
+            <td class="px-1 py-1 border border-gray-300">
+              <input
+                type="text"
+                placeholder="0.00"
+                (keypress)="allowNumbersOnly($event)"
+                [(ngModel)]="item.inwardQty"
+                (input)="calculateItemAmount(item); onInwardQtyInput(item, i)"
+                (focus)="onInwardQtyFocus($event, item)"
+                (blur)="onInwardQtyBlur($event, item, i)"
+                [ngClass]="{
+                  'border-red-500 ring-2 ring-red-500': hasMaterialError(i),
+                  'border-gray-300 focus:ring-blue-500': !hasMaterialError(i),
+                }"
+                class="w-full px-1.5 py-1 border rounded text-right text-xs focus:ring-1 focus:outline-none"
+              />
+            </td>
+            <td class="px-2 py-2 border border-gray-300 text-right">
+              {{ formatCurrency(item.amount) }}
+            </td>
+            <td class="px-1 py-1 border border-gray-300">
+              <input
+                type="number"
+                [(ngModel)]="item.qtyPlus"
+                readonly
+                class="w-full px-1.5 py-1 border border-gray-300 rounded text-right text-xs bg-gray-100 cursor-not-allowed focus:outline-none"
+              />
+            </td>
+            <td class="px-1 py-1 border border-gray-300">
+              <input
+                type="number"
+                [(ngModel)]="item.qtyMinus"
+                readonly
+                class="w-full px-1.5 py-1 border border-gray-300 rounded text-right text-xs bg-gray-100 cursor-not-allowed focus:outline-none"
+              />
+            </td>
+          </tr>
+
+          <!-- Mobile Card Row -->
+          <tr
+            class="md:hidden border-b border-gray-200"
+            [ngClass]="i % 2 === 0 ? 'bg-white' : 'bg-gray-50'"
+          >
+            <td colspan="10" class="px-3 py-2">
+              <!-- Card Header -->
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span
+                    class="text-xs font-bold text-white px-2 py-1 rounded min-w-[32px] text-center flex-shrink-0"
+                    [ngClass]="i % 2 === 0 ? 'bg-blue-600' : 'bg-blue-400'"
+                  >
+                    {{ i + 1 }}
+                  </span>
+                  <span
+                    class="text-sm font-semibold text-gray-800 truncate max-w-[200px]"
+                    [title]="item.itemName"
+                  >
+                    {{ item.itemName || 'New Material' }}
+                  </span>
+                </div>
+                <!-- Expand/Collapse -->
+                <button
+                  type="button"
+                  (click)="toggleMaterialExpand(item)"
+                  class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors"
+                >
+                  <svg
+                    class="w-5 h-5 transition-transform duration-200"
+                    [class.rotate-180]="isMaterialExpanded(item)"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M19 9l-7 7-7-7"
+                    />
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Collapsible Content -->
+              <div
+                [class.hidden]="!isMaterialExpanded(item)"
+                class="mt-3 pt-3 border-t border-gray-200 space-y-3"
+              >
+                <!-- Unit + PO Qty + Bal Qty -->
+                <div class="grid grid-cols-3 gap-2">
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Unit</label>
+                    <input
+                      type="text"
+                      class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none"
+                      [value]="item.unit"
+                      readonly
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">PO Qty</label>
+                    <input
+                      type="text"
+                      class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none text-right"
+                      [value]="formatCurrency(item.poQty)"
+                      readonly
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Bal Qty</label>
+                    <input
+                      type="text"
+                      class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none text-right"
+                      [value]="formatCurrency(item.balQty)"
+                      readonly
+                    />
+                  </div>
+                </div>
+
+                <!-- Rate + Inward Qty -->
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Rate</label>
+                    <input
+                      type="text"
+                      class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none text-right"
+                      [value]="formatCurrency(item.rate)"
+                      readonly
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">
+                      Inward Qty <span class="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      placeholder="0.00"
+                      (keypress)="allowNumbersOnly($event)"
+                      [(ngModel)]="item.inwardQty"
+                      (input)="calculateItemAmount(item); onInwardQtyInput(item, i)"
+                      (focus)="onInwardQtyFocus($event, item)"
+                      (blur)="onInwardQtyBlur($event, item, i)"
+                      [ngClass]="{
+                        'border-red-500 ring-2 ring-red-500': hasMaterialError(i),
+                        'border-gray-300 focus:ring-blue-500': !hasMaterialError(i),
+                      }"
+                      class="w-full px-2 py-1.5 text-xs border rounded text-right focus:ring-2 focus:outline-none placeholder:text-gray-400"
+                    />
+                  </div>
+                </div>
+
+                <!-- Amount (readonly) -->
+                <div>
+                  <label class="block text-xs font-medium text-gray-600 mb-1">Amount</label>
+                  <input
+                    type="text"
+                    class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none text-right"
+                    [value]="formatCurrency(item.amount)"
+                    readonly
+                  />
+                </div>
+
+                <!-- Qty + and Qty - -->
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Qty +</label>
+                    <input
+                      type="number"
+                      [(ngModel)]="item.qtyPlus"
+                      readonly
+                      class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded text-right bg-gray-100 cursor-not-allowed focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Qty −</label>
+                    <input
+                      type="number"
+                      [(ngModel)]="item.qtyMinus"
+                      readonly
+                      class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded text-right bg-gray-100 cursor-not-allowed focus:outline-none"
+                    />
+                  </div>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </ng-container>
+
+        <!-- Empty State -->
+        <tr *ngIf="materials.length === 0">
+          <td colspan="10" class="px-6 py-4 border border-gray-300 text-center text-gray-500">
+            No items available. Select a type and reference number to load items.
+          </td>
+        </tr>
+
+        <!-- Total Row -->
+        <tr *ngIf="materials.length > 0" class="bg-gray-50 font-bold">
+          <td colspan="6" class="hidden md:table-cell px-2 py-2 border border-gray-300 text-right">
+            Total
+          </td>
+          <td class="hidden md:table-cell px-2 py-2 border border-gray-300 text-right">
+            {{ formatCurrency(getTotalInwardQty()) }}
+          </td>
+          <td class="hidden md:table-cell px-2 py-2 border border-gray-300 text-right">
+            {{ formatCurrency(getTotalAmount()) }}
+          </td>
+          <td colspan="2" class="hidden md:table-cell border border-gray-300"></td>
+
+          <!-- Mobile Total -->
+          <td colspan="10" class="md:hidden px-4 py-3 border-t-2 border-gray-300">
+            <div class="flex justify-between items-center">
+              <span class="text-sm font-semibold text-gray-700">Total Inward Qty:</span>
+              <span class="text-base font-bold text-blue-600">{{
+                formatCurrency(getTotalInwardQty())
+              }}</span>
+            </div>
+            <div class="flex justify-between items-center mt-2">
+              <span class="text-sm font-semibold text-gray-700">Total Amount:</span>
+              <span class="text-base font-bold text-blue-600">{{
+                formatCurrency(getTotalAmount())
+              }}</span>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Logistics and Footer Section -->
+  <div class="bg-gray-100 rounded-md p-2 mb-4 border border-blue-200 w-full xl:w-[80%] mx-auto">
+    <form [formGroup]="inwardForm">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Left Column -->
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <label class="w-28 text-sm font-semibold text-slate-700 shrink-0 whitespace-nowrap">
+              Vehicle No <span class="text-red-500">*</span></label
+            >
+            <input
+              type="text"
+              formControlName="vehicleNo"
+              placeholder="-"
+              class="w-full px-2 h-7 border border-gray-300 rounded-md text-left placeholder-gray-500 focus:ring-2 focus:ring-blue-200 focus:border-blue-500 outline-none text-sm bg-white"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="w-28 text-sm font-semibold text-slate-700 shrink-0 whitespace-nowrap"
+              >Driver Name</label
+            >
+            <input
+              type="text"
+              formControlName="driverName"
+              placeholder="-"
+              class="w-full px-2 h-7 border border-gray-300 rounded-md text-left placeholder-gray-500 focus:ring-2 focus:ring-blue-200 focus:border-blue-500 outline-none text-sm bg-white"
+            />
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="text-sm font-semibold text-slate-700 shrink-0 whitespace-nowrap"
+              >Test Reports Attached</label
+            >
+            <div class="flex-1 flex items-center h-7">
+              <label class="inline-flex items-center cursor-pointer">
+                <input type="checkbox" formControlName="testReportsAttached" class="sr-only peer" />
+                <div
+                  class="relative w-9 h-5 bg-gray-200 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600 shrink-0"
+                ></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Middle Column -->
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <label class="w-28 text-sm font-semibold text-slate-700 shrink-0 whitespace-nowrap"
+              >Freight Charges</label
+            >
+            <div class="flex-1 min-w-0 relative">
+              <input
+                type="text"
+                formControlName="freightCharges"
+                (input)="calculatenetAmount()"
+                placeholder="0.00"
+                (focus)="onFreightChargesFocus($event)"
+                (blur)="onFreightChargesBlur($event)"
+                (keypress)="allowNumbersOnly($event)"
+                class="w-full px-2 h-7 border border-gray-200 rounded text-right focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none text-xs bg-white"
+              />
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="w-28 text-sm font-semibold text-slate-700 shrink-0 whitespace-nowrap"
+              >Labour Charges</label
+            >
+            <div class="flex-1 min-w-0 relative">
+              <input
+                type="text"
+                formControlName="labourCharges"
+                (input)="calculatenetAmount()"
+                placeholder="0.00"
+                (focus)="onLabourChargesFocus($event)"
+                (blur)="onLabourChargesBlur($event)"
+                (keypress)="allowNumbersOnly($event)"
+                class="w-full px-2 h-7 border border-gray-200 rounded text-right focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none text-xs bg-white"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <label class="w-24 text-sm font-semibold text-slate-700 shrink-0 whitespace-nowrap"
+              >Round Off</label
+            >
+            <!-- <input
+              type="text"
+              formControlName="roundOff"
+              (input)="calculatenetAmount()"
+              placeholder="0.00"
+              (focus)="onRoundOffFocus($event)"
+              (blur)="onRoundOffBlur($event)"
+              (keypress)="allowNumbersOnly($event)"
+              class="flex-1 min-w-0 px-2 h-7 border border-gray-200 rounded text-right focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none text-xs bg-white"
+            /> -->
+            <input
+  type="text"
+  formControlName="roundOff"
+  (input)="calculatenetAmount()"
+  placeholder="0.00"
+  (focus)="onRoundOffFocus($event)"
+  (blur)="onRoundOffBlur($event)"
+  (keypress)="allowSignedNumbersOnly($event)"
+  class="flex-1 min-w-0 px-2 h-7 border border-gray-200 rounded text-right focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none text-xs bg-white"
+/>
+          </div>
+          <div class="flex items-center gap-2">
+            <label class="w-24 text-sm font-semibold text-slate-700 shrink-0 whitespace-nowrap"
+              >Net Amount</label
+            >
+            <div
+              class="flex-1 min-w-0 px-2 h-7 border border-gray-200 rounded focus:ring-2 focus:ring-blue-100 focus:border-blue-500 outline-none text-xs bg-white flex items-center justify-end"
+            >
+              <span class="text-slate-700 font-semibold text-sm tracking-wide">
+                {{ formattedNetAmount }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Bottom Section: Remarks & Received By -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="md:col-span-2">
+      <app-form-input
+        label="Remarks"
+        type="textarea"
+        [titleCase]="true"
+        [formControl]="getControl('remarks')"
+        placeholder="Please Enter Remarks"
+        [rows]="3"
+      ></app-form-input>
+    </div>
+    <div class="md:col-span-1 md:col-start-4">
+      <app-form-input
+        label="Received By"
+        type="text"
+        [formControl]="getControl('receivedBy')"
+        [readonly]="true"
+      ></app-form-input>
+    </div>
+  </div>
+</app-smart-container>
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>
+
+<!-- ============================================================ -->
+<!-- INWARD IMAGE LIST MODAL                                      -->
+<!-- ============================================================ -->
+<div
+  *ngIf="showInwardImageModal"
+  class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black bg-opacity-50 backdrop-blur-sm transition-opacity duration-200"
+  (click)="closeInwardImageModal()"
+>
+  <div
+    class="relative bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden transform transition-all duration-300"
+    (click)="$event.stopPropagation()"
+  >
+    <!-- Header -->
+    <div
+      class="bg-gradient-to-r from-blue-500 to-blue-600 px-6 py-2 flex items-center justify-between"
+    >
+      <div class="flex items-center gap-3">
+        <svg
+          class="w-5 h-5 text-white shrink-0"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+          />
+        </svg>
+        <span class="text-lg font-bold text-white">Inward Images</span>
+        <span
+          *ngIf="!inwardImagesLoading && inwardImages.length > 0"
+          class="bg-white/20 text-white text-xs font-medium px-2 py-0.5 rounded-full"
+        >
+          {{ inwardImages.length }} {{ inwardImages.length === 1 ? 'image' : 'images' }}
+        </span>
+      </div>
+      <button
+        type="button"
+        class="text-white hover:bg-blue-400 hover:bg-opacity-20 p-2 rounded transition-all duration-200 focus:outline-none"
+        (click)="closeInwardImageModal()"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M6 18L18 6M6 6l12 12"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="overflow-y-auto flex-1 px-6 py-4">
+      <!-- Loading -->
+      <div
+        *ngIf="inwardImagesLoading"
+        class="flex flex-col items-center justify-center py-12 gap-3"
+      >
+        <div
+          class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"
+        ></div>
+        <p class="mt-2 text-gray-600 font-medium">Loading images...</p>
+      </div>
+
+      <!-- Error -->
+      <div
+        *ngIf="!inwardImagesLoading && inwardImagesError"
+        class="flex flex-col items-center justify-center py-12 gap-2"
+      >
+        <svg
+          class="w-16 h-16 text-red-300 mb-1"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+            d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+          />
+        </svg>
+        <p class="text-sm text-red-500 font-medium">{{ inwardImagesError }}</p>
+        <button
+          type="button"
+          class="mt-2 px-4 py-1.5 bg-blue-600 text-white text-xs rounded-lg hover:bg-blue-700 transition-colors"
+          (click)="openInwardImageModal()"
+        >
+          Retry
+        </button>
+      </div>
+
+      <!-- Empty -->
+      <div
+        *ngIf="!inwardImagesLoading && !inwardImagesError && inwardImages.length === 0"
+        class="flex flex-col items-center justify-center py-12 gap-2"
+      >
+        <svg
+          class="w-20 h-20 text-gray-300 mb-2"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="1.5"
+            d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+          />
+        </svg>
+        <p class="text-gray-500 text-lg font-medium">No images found</p>
+        <p class="text-xs text-gray-400">No images have been uploaded for this inward entry.</p>
+      </div>
+
+      <!-- Image Grid -->
+      <div
+        *ngIf="!inwardImagesLoading && !inwardImagesError && inwardImages.length > 0"
+        class="grid grid-cols-2 sm:grid-cols-3 gap-3"
+      >
+        <div
+          *ngFor="let img of inwardImages; let idx = index"
+          class="group relative rounded-lg overflow-hidden border border-gray-200 bg-gray-50 cursor-pointer hover:border-blue-400 hover:shadow-md transition-all"
+          (click)="openImageViewer(img)"
+          title="Click to view image"
+        >
+          <div class="aspect-square">
+            <img
+              [src]="img.url"
+              [alt]="img.name"
+              class="w-full h-full object-cover"
+              (error)="onImageError($event)"
+            />
+          </div>
+          <div
+            class="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all flex items-center justify-center"
+          >
+            <div
+              class="opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 rounded-full p-2 shadow"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Index badge -->
+          <div
+            class="absolute top-1.5 left-1.5 bg-black/50 text-white text-xs px-1.5 py-0.5 rounded font-medium"
+          >
+            {{ idx + 1 }}
+          </div>
+
+          <!-- Delete button — edit mode only -->
+          <button
+            *ngIf="isEditMode"
+            type="button"
+            class="absolute top-1.5 right-1.5 z-10 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center shadow transition-colors"
+            [class.opacity-50]="deletingImageId === img.id"
+            [disabled]="deletingImageId === img.id"
+            (click)="deleteInwardImage(img, $event)"
+            title="Delete image"
+          >
+            <svg
+              *ngIf="deletingImageId !== img.id"
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2.5"
+                d="M6 18L18 6M6 6l12 12"
+              />
+            </svg>
+            <svg
+              *ngIf="deletingImageId === img.id"
+              class="w-3.5 h-3.5 animate-spin"
+              fill="none"
+              viewBox="0 0 24 24"
+            >
+              <circle
+                class="opacity-25"
+                cx="12"
+                cy="12"
+                r="10"
+                stroke="currentColor"
+                stroke-width="4"
+              />
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div
+      *ngIf="!inwardImagesLoading && inwardImages.length > 0"
+      class="px-6 py-3 border-t bg-gray-50"
+    >
+      <p class="text-xs text-gray-400 text-center">
+        <svg
+          class="inline-block w-3 h-3 mr-1 mb-0.5"
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+          />
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+          />
+        </svg>
+        Click on any image to view it
+      </p>
+    </div>
+  </div>
+</div>
+
+<app-confirm-modal
+  [isOpen]="showDeleteImageConfirm"
+  [type]="'delete'"
+  [title]="'Delete Image'"
+  [message]="'Are you sure you want to delete this image?'"
+  [confirmLabel]="'Delete'"
+  [cancelLabel]="'Cancel'"
+  [actionStatus]="deleteImageConfirmStatus"
+  [errorMessage]="deleteImageErrorMessage"
+  [successMessage]="'Image deleted successfully.'"
+  (confirmed)="confirmDeleteImage()"
+  (cancelled)="cancelDeleteImage()"
+></app-confirm-modal>

@@ -1,0 +1,38 @@
+<app-smart-container [config]="containerConfig">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="d-flex justify-content-center align-items-center" style="min-height: 400px">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="!loading && error" class="alert alert-danger" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        {{ error }}
+    </div>
+
+    <!-- Data Table -->
+    <app-data-table
+        *ngIf="!loading && !error"
+        [columns]="columns"
+        [data]="transferRequestData"
+        [showFilterRow]="false"
+        [showPagination]="true"
+        [pageSize]="10"
+        [showViewButton]="true"
+        [showEditButton]="false"
+        [showDeleteButton]="false"
+        [externalModalControl]="true"
+        (view)="handleView($event)">
+    </app-data-table>
+</app-smart-container>
+
+<!-- Transfer Request Pending View Modal -->
+<app-pending-transferrequestview-model
+    [isOpen]="viewModalOpen"
+    [reqId]="selectedReqId"
+    [reqData]="selectedReqData"
+    (closeModal)="closeViewModal()"
+    (refreshList)="loadData()">
+</app-pending-transferrequestview-model>

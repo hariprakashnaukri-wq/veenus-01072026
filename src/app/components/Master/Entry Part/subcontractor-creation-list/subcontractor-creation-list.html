@@ -1,0 +1,8 @@
+<app-smart-container [config]="containerConfig">
+  <div class="container mx-auto p-6">
+    <app-data-table *ngIf="!loading" [columns]="columns" [data]="subContractorList" [showEditButton]="true"
+      [showViewButton]="true" [showFilterable]="false" [showDeleteButton]="true" [showPagination]="true"
+      [showFilterableColumns]="false" [pageSize]="10" [showFilterRow]="false" (view)="handleView($event)"
+      (edit)="handleEdit($event)" (delete)="handleDelete($event)"></app-data-table>
+  </div>
+</app-smart-container>

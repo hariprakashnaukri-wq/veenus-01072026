@@ -1,0 +1,239 @@
+Top Header Bar
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary dark:bg-slate-900 sticky-top shadow-sm">
+  <div class="container-fluid">
+    <!-- Logo -->
+    <a class="navbar-brand fw-bold" routerLink="#">CMS UI</a>
+
+    <!-- Search Bar -->
+    <form class="d-flex mx-auto" style="max-width: 500px; flex: 1;" role="search">
+      <input class="form-control me-2" type="search" placeholder="Search..." aria-label="Search">
+      <button class="btn btn-light" type="submit">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+    </form>
+
+    <!-- Right Icons -->
+    <div class="d-flex align-items-center gap-3">
+      <!-- Dark Mode Toggle -->
+      <button class="btn btn-link text-white" (click)="toggleDarkMode()" title="Toggle Dark Mode">
+        <fa-icon [icon]="isDark ? faSun : faMoon" size="lg"></fa-icon>
+      </button>
+
+      <!-- Notifications -->
+      <button class="btn btn-link text-white position-relative" data-bs-toggle="offcanvas"
+        data-bs-target="#notificationsOffcanvas" title="Notifications">
+        <i class="fa-solid fa-bell fa-lg"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+          3
+        </span>
+      </button>
+
+      <!-- Messages -->
+      <button class="btn btn-link text-white" title="Messages">
+        <i class="fa-solid fa-envelope fa-lg"></i>
+      </button>
+
+      <!-- Profile -->
+      <button class="btn btn-link text-white" data-bs-toggle="offcanvas" data-bs-target="#profileOffcanvas"
+        title="Profile">
+        <i class="fa-solid fa-user fa-lg"></i>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<!-- Horizontal Navigation Menu -->
+<nav
+  class="navbar navbar-expand-lg navbar-light bg-light dark:bg-slate-800 dark:text-white dark:border-slate-700 border-bottom sticky-menu">
+  <div class="container-fluid">
+    <!-- Mobile toggle button -->
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation"
+      aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navigation Menu -->
+    <div class="collapse navbar-collapse" id="mainNavigation">
+      <ul class="navbar-nav mx-auto">
+        <!-- Loading State navbar-nav mx-auto -->
+        <li *ngIf="isMenuLoading" class="nav-item">
+        <li *ngIf="isMenuLoading" class="nav-item">
+          <span class="nav-link text-muted">Loading menu...</span>
+        </li>
+
+        <!-- Dynamic Menu Items -->
+        <ng-container *ngIf="!isMenuLoading">
+          <li *ngFor="let module of modules" class="nav-item" [class.dropdown]="hasDropdown(module)">
+
+            <!-- Menu Item without Dropdown -->
+            <a *ngIf="!hasDropdown(module)" class="nav-link" routerLink="#" (click)="doSomething($event)">
+              <mat-icon class="align-middle me-1" style="font-size: 18px; width: 18px; height: 18px;">
+                {{getModuleIcon(module.moduleName)}}
+              </mat-icon>
+              {{module.moduleName}}
+            </a>
+
+            <!-- Menu Item with Dropdown -->
+            <a *ngIf="hasDropdown(module)" class="nav-link dropdown-toggle" routerLink="#" role="button"
+              aria-expanded="false">
+              <mat-icon class="align-middle me-1" style="font-size: 18px; width: 18px; height: 18px;">
+                {{getModuleIcon(module.moduleName)}}
+              </mat-icon>
+              {{module.moduleName}}
+            </a>
+
+            <!-- Dropdown Menu -->
+            <ul *ngIf="hasDropdown(module)" class="dropdown-menu">
+              <!-- Simple Dropdown (No Sections) -->
+              <ng-container *ngIf="isSimpleDropdown(module)">
+                <ng-container *ngFor="let subModule of module.subModules">
+                  <ng-container *ngFor="let menuType of subModule.menuTypes">
+                    <li *ngFor="let menu of menuType.menus">
+                      <a class="dropdown-item" [routerLink]="menu.route">
+                        <mat-icon>{{getMenuIcon(menu.menuName)}}</mat-icon>
+                        {{menu.menuName}}
+                      </a>
+                    </li>
+                  </ng-container>
+                </ng-container>
+              </ng-container>
+
+              <!-- Grouped Dropdown (With Sections) -->
+              <ng-container *ngIf="!isSimpleDropdown(module)">
+                <li *ngFor="let subModule of module.subModules">
+                  <h6 class="dropdown-header">{{subModule.subModuleName}}</h6>
+                  <ng-container *ngFor="let menuType of subModule.menuTypes">
+                    <a *ngFor="let menu of menuType.menus" class="dropdown-item" [routerLink]="menu.route">
+                      <mat-icon>{{getMenuIcon(menu.menuName)}}</mat-icon>
+                      {{menu.menuName}}
+                    </a>
+                  </ng-container>
+                </li>
+              </ng-container>
+            </ul>
+          </li>
+        </ng-container>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Profile Offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="profileOffcanvas">
+  <div class="offcanvas-header bg-primary text-white">
+    <div class="d-flex align-items-center gap-2">
+      <span>Username</span>
+      <span>|</span>
+      <span>Admin</span>
+    </div>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <div class="list-group list-group-flush">
+      <a routerLink="#" class="list-group-item list-group-item-action">
+        <i class="fa-solid fa-user me-2"></i> My Profile
+      </a>
+      <a routerLink="#" class="list-group-item list-group-item-action">
+        <i class="fa-solid fa-gear me-2"></i> Settings
+      </a>
+      <a routerLink="/login" class="list-group-item list-group-item-action">
+        <i class="fa-solid fa-right-from-bracket me-2"></i> Login
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Notifications Offcanvas -->
+<div class="offcanvas offcanvas-end" tabindex="-1" id="notificationsOffcanvas" style="width: 400px;">
+  <div class="offcanvas-header bg-primary text-white">
+    <div class="d-flex justify-content-between align-items-center w-100">
+      <h5 class="mb-0">Notifications</h5>
+      <span class="badge bg-light text-primary">3 New</span>
+    </div>
+    <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="offcanvas"></button>
+  </div>
+  <div class="offcanvas-body p-0">
+    <!-- Accordion for Notifications -->
+    <div class="accordion accordion-flush" id="notificationsAccordion">
+      <!-- Approvals Section -->
+      <div class="accordion-item">
+        <h2 class="accordion-header">
+          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+            data-bs-target="#approvalsSection" aria-expanded="false">
+            <i class="fa-solid fa-check-circle me-2"></i> Approvals
+          </button>
+        </h2>
+        <div id="approvalsSection" class="accordion-collapse collapse" data-bs-parent="#notificationsAccordion">
+          <div class="accordion-body p-0">
+            <!-- MD Part Nested Accordion -->
+            <div class="accordion accordion-flush" id="mdPartAccordion">
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button class="accordion-button collapsed ps-4" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#mdPartSection" aria-expanded="false">
+                    MD Part
+                  </button>
+                </h2>
+                <div id="mdPartSection" class="accordion-collapse collapse" data-bs-parent="#mdPartAccordion">
+                  <div class="list-group list-group-flush">
+                    <a routerLink="#"
+                      class="list-group-item list-group-item-action ps-5 d-flex justify-content-between align-items-center">
+                      <span><i class="fa-solid fa-file-invoice me-2 text-muted"></i> MRN Final Approval Pending</span>
+                      <span class="badge bg-danger rounded-pill">1</span>
+                    </a>
+                    <a routerLink="#" class="list-group-item list-group-item-action ps-5">
+                      <i class="fa-solid fa-exchange-alt me-2 text-muted"></i> Material Transfer Adjustment
+                    </a>
+                    <a routerLink="#" class="list-group-item list-group-item-action ps-5">
+                      <i class="fa-solid fa-laptop me-2 text-muted"></i> User Device Approval Pending
+                    </a>
+                    <a routerLink="#"
+                      class="list-group-item list-group-item-action ps-5 d-flex justify-content-between align-items-center">
+                      <span><i class="fa-solid fa-file-contract me-2 text-muted"></i> BOQ Revised Approval</span>
+                      <span class="badge bg-danger rounded-pill">1</span>
+                    </a>
+                    <a routerLink="#" class="list-group-item list-group-item-action ps-5">
+                      <i class="fa-solid fa-briefcase me-2 text-muted"></i> Work Order Approval Pending
+                    </a>
+                    <a routerLink="#" class="list-group-item list-group-item-action ps-5">
+                      <i class="fa-solid fa-file-invoice-dollar me-2 text-muted"></i> SubContractor Bill - BOQ
+                    </a>
+                    <a routerLink="#"
+                      class="list-group-item list-group-item-action ps-5 d-flex justify-content-between align-items-center">
+                      <span><i class="fa-solid fa-receipt me-2 text-muted"></i> SubContractor Bill - Direct</span>
+                      <span class="badge bg-danger rounded-pill">1</span>
+                    </a>
+                    <a routerLink="#"
+                      class="list-group-item list-group-item-action ps-5 d-flex justify-content-between align-items-center">
+                      <span><i class="fa-solid fa-clipboard-check me-2 text-muted"></i> Advance Requisition</span>
+                      <span class="badge bg-danger rounded-pill">1</span>
+                    </a>
+                    <a routerLink="#" class="list-group-item list-group-item-action ps-5">
+                      <i class="fa-solid fa-paper-plane me-2 text-muted"></i> Transfer Request Approval
+                    </a>
+                    <a routerLink="#" class="list-group-item list-group-item-action ps-5">
+                      <i class="fa-solid fa-user-check me-2 text-muted"></i> Staff L & P Approval
+                    </a>
+                    <a routerLink="#" class="list-group-item list-group-item-action ps-5">
+                      <i class="fa-solid fa-file-alt me-2 text-muted"></i> Office Voucher Verification
+                    </a>
+                    <a routerLink="#"
+                      class="list-group-item list-group-item-action ps-5 d-flex justify-content-between align-items-center">
+                      <span><i class="fa-solid fa-box me-2 text-muted"></i> DC Qty Confirmation</span>
+                      <span class="badge bg-danger rounded-pill">1</span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="p-3 border-top mt-auto">
+      <a routerLink="#" class="btn btn-primary w-100">View All Notifications</a>
+    </div>
+  </div>
+</div>

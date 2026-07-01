@@ -1,0 +1,140 @@
+<!-- TOP SIDE BORDER -->
+<div [@fadeSlideIn] class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+
+  <!-- Total PO Value -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-t-4 border-blue-500 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Total PO Value</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['poTotalValue'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">{{ dashboardData.result.activeprojectCounts }} active projects</p>
+    </div>
+    <div class="inline-flex items-center gap-1 bg-blue-100 rounded-full py-0.5 pl-1.5 pr-2.5">
+      <svg width="10" height="10" viewBox="0 0 20 20" class="fill-blue-500">
+        <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+      </svg>
+      <span class="text-[10px] sm:text-xs font-semibold text-blue-500">14% YoY</span>
+    </div>
+  </div>
+
+  <!-- Total Billed -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-t-4 border-blue-500 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Total Billed</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['totalBilledAmount'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">Bills received</p>
+    </div>
+    <div class="inline-flex text-[10px] sm:text-[11px] text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full font-medium">Of PO</div>
+  </div>
+
+  <!-- Unbilled Amount -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-t-4 border-blue-500 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Unbilled Amount</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['unBilledAmount'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">Yet to be billed</p>
+    </div>
+    <div class="inline-flex text-[10px] sm:text-[11px] text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full font-medium">Pending</div>
+  </div>
+
+  <!-- Over-Billed -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-t-4 border-blue-500 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Over-Billed</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['overBilledAmount'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">Bills exceed PO</p>
+    </div>
+    <div class="inline-flex text-[10px] sm:text-[11px] text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full font-medium">{{ cardValues['overBilledProjects'] }} projects</div>
+  </div>
+
+  <!-- Bills Approved -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-t-4 border-blue-500 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Bills Approved</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['totalBillApproved'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">Ready for payment</p>
+    </div>
+    <div class="inline-flex text-[10px] sm:text-[11px] text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full font-medium">Approved</div>
+  </div>
+
+  <!-- Bills Pending -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-t-4 border-blue-500 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Bills Pending</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['totalBillPending'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">Under review</p>
+    </div>
+    <div class="inline-flex text-[10px] sm:text-[11px] text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full font-medium">Review</div>
+  </div>
+
+</div>
+
+
+<!-- FULL SIDE BORDER -->
+<div [@fadeSlideIn] class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
+
+  <!-- Total PO Value -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-2 border-blue-400 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Total PO Value</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['poTotalValue'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">{{ dashboardData.result.activeprojectCounts }} active projects</p>
+    </div>
+    <div class="inline-flex items-center gap-1 bg-blue-100 rounded-full py-0.5 pl-1.5 pr-2.5">
+      <svg width="10" height="10" viewBox="0 0 20 20" class="fill-blue-500">
+        <path fill-rule="evenodd" d="M5.293 9.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 7.414V15a1 1 0 11-2 0V7.414L6.707 9.707a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+      </svg>
+      <span class="text-[10px] sm:text-xs font-semibold text-blue-500">14% YoY</span>
+    </div>
+  </div>
+
+  <!-- Total Billed -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-2 border-blue-400 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Total Billed</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['totalBilledAmount'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">Bills received</p>
+    </div>
+    <div class="inline-flex text-[10px] sm:text-[11px] text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full font-medium">Of PO</div>
+  </div>
+
+  <!-- Unbilled Amount -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-2 border-blue-400 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Unbilled Amount</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['unBilledAmount'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">Yet to be billed</p>
+    </div>
+    <div class="inline-flex text-[10px] sm:text-[11px] text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full font-medium">Pending</div>
+  </div>
+
+  <!-- Over-Billed -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-2 border-blue-400 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Over-Billed</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['overBilledAmount'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">Bills exceed PO</p>
+    </div>
+    <div class="inline-flex text-[10px] sm:text-[11px] text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full font-medium">{{ cardValues['overBilledProjects'] }} projects</div>
+  </div>
+
+  <!-- Bills Approved -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-2 border-blue-400 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Bills Approved</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['totalBillApproved'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">Ready for payment</p>
+    </div>
+    <div class="inline-flex text-[10px] sm:text-[11px] text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full font-medium">Approved</div>
+  </div>
+
+  <!-- Bills Pending -->
+  <div class="relative overflow-hidden rounded-xl! bg-blue-50 border-2 border-blue-400 p-3 flex items-center justify-between">
+    <div>
+      <p class="text-[10px] sm:text-[11px] font-semibold tracking-[0.08em] uppercase text-blue-400 mb-2.5">Bills Pending</p>
+      <p class="text-lg sm:text-xl lg:text-[26px] font-bold text-gray-900 leading-tight tracking-[-0.5px] mb-1">₹ {{ cardValues['totalBillPending'] }} Cr</p>
+      <p class="text-[10px] sm:text-xs text-blue-400 mb-3">Under review</p>
+    </div>
+    <div class="inline-flex text-[10px] sm:text-[11px] text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full font-medium">Review</div>
+  </div>
+
+</div>

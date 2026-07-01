@@ -1,0 +1,342 @@
+<div *ngIf="isOpen" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-[9999] p-2"
+  (click)="closeModal()">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl max-h-[95vh] flex flex-col overflow-hidden"
+    (click)="$event.stopPropagation()">
+    <!-- Modal Header -->
+    <div class="bg-linear-to-r from-blue-500 to-blue-600 px-6 py-3 flex items-center justify-between">
+
+
+      <div class="flex flex-col gap-1">
+        <div class="text-lg font-semibold text-white tracking-wide flex items-center gap-2">
+          <i class="fa-solid fa-handshake text-blue-300 text-sm"></i>
+          <span>SubContractor Details</span>
+        </div>
+        <div class="flex items-center gap-2 text-sm text-blue-100">
+          <span class="font-medium">{{ subcontractorData?.subcontractName || 'N/A' }}</span>
+          <span class="text-blue-300">•</span>
+          <span class="font-medium">{{ subcontractorData?.subcontractNo || 'N/A' }}</span>
+        </div>
+      </div>
+
+
+      <button type="button" (click)="closeModal()"
+        class="text-white hover:bg-blue-400 hover:bg-opacity-20 rounded-full p-2 transition-all duration-200 focus:outline-none">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="flex border-b border-gray-200 px-4 bg-white">
+      <button type="button" (click)="switchTab('info')" [class.border-blue-600]="activeTab === 'info'"
+        [class.text-blue-600]="activeTab === 'info'" [class.border-transparent]="activeTab !== 'info'"
+        [class.text-gray-600]="activeTab !== 'info'"
+        class="py-2.5 px-4 font-medium text-sm border-b-2 hover:text-blue-600 transition-colors">
+        SubContractor Info
+      </button>
+      <button type="button" (click)="switchTab('financial')" [class.border-blue-600]="activeTab === 'financial'"
+        [class.text-blue-600]="activeTab === 'financial'" [class.border-transparent]="activeTab !== 'financial'"
+        [class.text-gray-600]="activeTab !== 'financial'"
+        class="py-2.5 px-4 font-medium text-sm border-b-2 hover:text-blue-600 transition-colors">
+        Financial
+      </button>
+      <button type="button" (click)="switchTab('work')" [class.border-blue-600]="activeTab === 'work'"
+        [class.text-blue-600]="activeTab === 'work'" [class.border-transparent]="activeTab !== 'work'"
+        [class.text-gray-600]="activeTab !== 'work'"
+        class="py-2.5 px-4 font-medium text-sm border-b-2 hover:text-blue-600 transition-colors">
+        Work & Labor Wages
+      </button>
+      <button type="button" (click)="switchTab('bank')" [class.border-blue-600]="activeTab === 'bank'"
+        [class.text-blue-600]="activeTab === 'bank'" [class.border-transparent]="activeTab !== 'bank'"
+        [class.text-gray-600]="activeTab !== 'bank'"
+        class="py-2.5 px-4 font-medium text-sm border-b-2 hover:text-blue-600 transition-colors">
+        Bank Details
+      </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="flex-1 overflow-y-auto p-4">
+      <!-- SubContractor Info Tab -->
+      <div *ngIf="activeTab === 'info'" class="space-y-2">
+        <div class="mb-2">
+          <span
+            class="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-sm font-bold uppercase tracking-wider border border-blue-100">Basic
+            Information</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2">
+          <!-- SubContractor No -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">SubContractor No</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.subcontractNo) }}</p>
+          </div>
+
+          <!-- SubContractor Name -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">SubContractor Name</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.subcontractName) }}</p>
+          </div>
+
+          <!-- Contact Person -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Contact Person</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.contactPerson) }}</p>
+          </div>
+
+          <!-- Contact No -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Contact No</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.contactNo) }}</p>
+          </div>
+
+          <!-- Email -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Email</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.email) }}</p>
+          </div>
+
+          <!-- City -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">City</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.cityName) }}</p>
+          </div>
+
+          <!-- Pincode -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Pincode</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.pincode) }}</p>
+          </div>
+
+          <!-- Status -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Status</p>
+            <p class="text-sm font-semibold" [class.text-green-600]="subcontractorData?.active === 'Y'"
+              [class.text-red-600]="subcontractorData?.active === 'N'">
+              {{ formatStatus(subcontractorData?.active) }}
+            </p>
+          </div>
+
+
+          <!-- GST Number -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">GST Number</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.gstno) }}</p>
+          </div>
+
+          <!-- PAN Number -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">PAN Number</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.panNo) }}</p>
+          </div>
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50" *ngIf="subcontractorData?.addressLine1">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Address</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.addressLine1) }}</p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Financial & Compliance Tab -->
+      <div *ngIf="activeTab === 'financial'" class="space-y-2">
+        <div class="mb-2">
+          <span
+            class="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-sm font-bold uppercase tracking-wider border border-blue-100">Financial
+            Details</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+          <!-- Opening Balance Amount -->
+          <div class="border border-blue-300 bg-blue-50 p-1.5 rounded-lg">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Opening Balance</p>
+            <p class="text-base font-bold text-blue-600">₹ {{ formatCurrency(subcontractorData?.opBalAmt) }}</p>
+            <p class="text-sm text-gray-600">{{ formatMode(subcontractorData?.opBalType) }}</p>
+          </div>
+
+          <!-- Credit Days -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Credit Days</p>
+            <p class="text-sm font-semibold text-gray-900">{{ subcontractorData?.crDays || '0' }} days</p>
+          </div>
+
+          <!-- Payment Status -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Payment Status</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.payStatusName) }}</p>
+          </div>
+        </div>
+
+        <!-- Compliance Section -->
+        <div class="pt-3">
+          <!-- <div class="mb-2">
+            <span
+              class="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-sm font-bold uppercase tracking-wider border border-blue-100">Tax
+              & Compliance</span>
+          </div> -->
+
+        </div>
+
+        <!-- Additional/Less Charges -->
+        <div class="pt-3" *ngIf="subcontractorData?.mSubAddLess && subcontractorData?.mSubAddLess.length > 0">
+          <div class="mb-2">
+            <span
+              class="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-sm font-bold uppercase tracking-wider border border-blue-100">Additional/Less
+              Charges</span>
+          </div>
+          <div class="space-y-2">
+            <div *ngFor="let charge of subcontractorData.mSubAddLess; let i = index"
+              class="border border-gray-200 rounded-lg p-3 bg-gray-50">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                <div>
+                  <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Type</p>
+                  <p class="text-sm font-semibold text-gray-900">{{ charge.addLessType === '+' ? 'Addition' :
+                    'Deduction' }}</p>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Percent Value</p>
+                  <p class="text-sm font-semibold text-gray-900">{{ charge.percentValue || '0' }}%</p>
+                </div>
+                <div>
+                  <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Status</p>
+                  <p class="text-sm font-semibold"
+                    [class.text-green-600]="charge.active === 'y' || charge.active === 'Y'"
+                    [class.text-red-600]="charge.active === 'n' || charge.active === 'N'">
+                    {{ formatStatus(charge.active) }}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Work & Labor Tab -->
+      <div *ngIf="activeTab === 'work'" class="space-y-2">
+        <div class="mb-2">
+          <span
+            class="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-sm font-bold uppercase tracking-wider border border-blue-100">Work
+            Categories</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <!-- Main Category -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Main Category</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.mainCategoryName) }}</p>
+          </div>
+
+          <!-- Work Category -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Work Category</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.workCatogaryName) }}</p>
+          </div>
+
+          <!-- SubContract Work Type -->
+          <div class="border border-gray-200 rounded-md p-1.5 bg-gray-50">
+            <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">SubContract Work Type</p>
+            <p class="text-sm font-semibold text-gray-900">{{ getValue(subcontractorData?.subContWorkTypeName) }}</p>
+          </div>
+        </div>
+
+        <!-- Labor Categories -->
+        <div class="pt-3" *ngIf="subcontractorData?.mSubLabCategory && subcontractorData?.mSubLabCategory.length > 0">
+          <div class="mb-2">
+            <span
+              class="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-sm font-bold uppercase tracking-wider border border-blue-100">Wages</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <div *ngFor="let labor of subcontractorData.mSubLabCategory; let i = index"
+              class="border border-green-200 rounded-lg p-3 bg-green-50">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <!-- <div>
+                  <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Labor Category ID</p>
+                  <p class="text-sm font-semibold text-gray-900">{{ labor.labCategoryID }}</p>
+                </div> -->
+                <div>
+                  <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Wages</p>
+                  <p class="text-sm font-semibold text-green-600">₹ {{ formatCurrency(labor.wages) }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bank Details Tab -->
+      <div *ngIf="activeTab === 'bank'" class="space-y-2">
+        <div class="mb-2">
+          <span
+            class="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-700 text-sm font-bold uppercase tracking-wider border border-blue-100">Bank
+            Account Details</span>
+        </div>
+
+        <div *ngIf="subcontractorData?.mSubBankMasLink && subcontractorData?.mSubBankMasLink.length > 0">
+          <div class="space-y-2">
+            <div *ngFor="let bank of subcontractorData.mSubBankMasLink; let i = index"
+              class="border border-gray-200 rounded-lg p-3 bg-gray-50 hover:shadow-md transition-shadow">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-semibold text-gray-800">Account #{{ i + 1 }}</h4>
+                <span class="px-3 py-1 rounded-full text-sm font-medium"
+                  [class.bg-green-100]="bank.active === 'y' || bank.active === 'Y'"
+                  [class.text-green-800]="bank.active === 'y' || bank.active === 'Y'"
+                  [class.bg-red-100]="bank.active === 'n' || bank.active === 'N'"
+                  [class.text-red-800]="bank.active === 'n' || bank.active === 'N'">
+                  {{ formatStatus(bank.active) }}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                <!-- Branch Name -->
+                <div class="border border-gray-200 rounded-md p-1.5 bg-white">
+                  <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Branch Name</p>
+                  <p class="text-sm font-semibold text-gray-900">{{ getValue(bank.branchName) }}</p>
+                </div>
+
+                <!-- Account Type -->
+                <div class="border border-gray-200 rounded-md p-1.5 bg-white">
+                  <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Account Type</p>
+                  <p class="text-sm font-semibold text-gray-900">{{ getValue(bank.accountType) }}</p>
+                </div>
+
+                <!-- Account Number -->
+                <div class="border border-gray-200 rounded-md p-1.5 bg-white">
+                  <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Account Number</p>
+                  <p class="text-sm font-semibold text-gray-900">{{ getValue(bank.accountNo) }}</p>
+                </div>
+
+                <!-- Account Name -->
+                <div class="border border-gray-200 rounded-md p-1.5 bg-white">
+                  <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">Account Holder Name</p>
+                  <p class="text-sm font-semibold text-gray-900">{{ getValue(bank.accountName) }}</p>
+                </div>
+
+                <!-- IFSC Code -->
+                <div class="border border-gray-200 rounded-md p-1.5 bg-white">
+                  <p class="text-sm font-medium text-gray-500 uppercase tracking-wide mb-1">IFSC Code</p>
+                  <p class="text-sm font-semibold text-gray-900">{{ getValue(bank.ifsccode) }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="!subcontractorData?.mSubBankMasLink || subcontractorData?.mSubBankMasLink.length === 0"
+          class="text-center py-8 text-gray-500">
+          <svg class="w-12 h-12 mx-auto mb-2 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+          </svg>
+          <p class="text-sm">No bank details available</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> <!-- Modal Footer -->
+<!-- Modal Footer -->
+<!-- <div class="flex items-center justify-end gap-2 px-4 py-2.5 border-t border-gray-200 bg-gray-50">
+      <button type="button" (click)="closeModal()"
+        class="px-4 py-1.5 bg-gray-600 text-white text-sm font-medium rounded hover:bg-gray-700 transition-colors">
+        Close
+      </button>
+    </div> -->

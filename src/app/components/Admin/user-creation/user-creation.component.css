@@ -1,0 +1,285 @@
+.expand-form{
+    padding: 15px;
+}
+
+.info-page {
+      display: grid;
+    grid-template-columns: 1fr auto 0fr;
+    align-items: center;
+    gap: 12px;
+        margin-bottom: 18px;
+}
+
+.inf-left{
+        display: flex;
+    align-items: center;
+    gap: 10px;
+    justify-self: start;
+}
+
+.form-grid{
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(33, 150, 243, 0.2);
+        border-radius: 16px;
+        padding: 25px;
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: 20px;
+}
+
+.form-grid h2 {
+    grid-column: 1 / -1;
+    color: #715fe7;
+    font-size: 20px;
+    margin-bottom: 0;
+    position: relative;
+    padding-left: 15px;
+}
+
+.form-grid h2::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 24px;
+    background: linear-gradient(180deg, #007bff, #0056b3);
+    border-radius: 2px;
+    box-shadow: 0 0 8px rgba(0, 123, 255, 0.4);
+}
+
+.top-controls {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(33, 150, 243, 0.2);
+    border-radius: 16px;
+    padding: 15px;
+}
+
+.top-controls select {
+    padding: 5px 40px;
+}
+
+.top-controls .delete-btn {
+    background-color: #e74c3c;
+    box-shadow: 0 1px 3px rgba(231, 76, 60, 0.2);
+}
+
+.top-controls .delete-btn:hover {
+    background-color: #c0392b;
+    box-shadow: 0 2px 6px rgba(231, 76, 60, 0.3);
+    transform: translateY(-1px);
+}
+
+.top-controls .delete-btn a,
+.top-controls .delete-btn a:hover {
+    color: #fff;
+}
+
+.form-section {
+    /* background-color: #f1f1ff; */
+        background: rgba(236, 238, 249, 0.9);
+    padding: 15px;
+    border-radius: 6px;
+}
+
+.form-section h3 {
+    background-color: #007bff;
+    color: #fff;
+    padding: 10px 15px;
+    border-radius: 4px;
+    margin: -15px -15px 15px -15px;
+    font-size: 16px !important;
+    font-weight: 500;
+}
+
+.form-group {
+    margin-bottom: 12px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    color: #333;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.form-section input,
+.form-section select {
+    width: 100%;
+    padding: 8px;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 35px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #666;
+}
+
+.checkbox-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.checkbox-group input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+.checkbox-group label {
+    margin: 0;
+    cursor: pointer;
+}
+
+.form-section table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid #ddd;
+}
+
+.form-section table th,
+.form-section table td {
+    text-align: left;
+    padding: 8px;
+    border: 1px solid #ddd;
+}
+
+.form-section table thead th {
+    background-color: #007bff;
+    color: #fff;
+    font-weight: 500;
+}
+
+.form-section table tbody tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.checkbox-cell {
+    text-align: center;
+    width: 50px;
+}
+
+.form-section table th input[type="checkbox"],
+.checkbox-cell input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+}
+
+.form-actions {
+    margin-top: 15px;
+    display: flex;
+    gap: 6px;                                                                                           
+    justify-content: flex-end;
+}
+
+.form-actions .sub-btn:first-child {
+    background: #6c757d;
+    box-shadow: 0 1px 3px rgba(108, 117, 125, 0.2);
+}
+
+.form-actions .sub-btn:first-child:hover {
+    background: #5a6268;
+    box-shadow: 0 2px 6px rgba(108, 117, 125, 0.3);
+    transform: translateY(-1px);
+}
+
+.form-actions .sub-btn:first-child a,
+.form-actions .sub-btn:first-child a:hover {
+    color: #fff;
+}
+
+
+/* Toggle Switch */
+.toggle-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toggle-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 0 !important;
+}
+
+.toggle-switch-wrapper {
+    position: relative;
+    width: 100px;
+    height: 34px;
+}
+
+.toggle-checkbox {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #dc3545;
+    transition: 0.3s;
+    border-radius: 34px;
+}
+
+.toggle-slider:before {
+    content: "";
+    position: absolute;
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: white;
+    transition: 0.3s;
+    border-radius: 50%;
+}
+
+.toggle-text {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: white;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.toggle-checkbox:checked + .toggle-slider {
+    background: #28a745;
+}
+
+.toggle-checkbox:checked + .toggle-slider:before {
+    transform: translate(66px, -50%);
+}
+
+.toggle-checkbox:checked + .toggle-slider .toggle-text {
+    left: 10px;
+    right: auto;
+}

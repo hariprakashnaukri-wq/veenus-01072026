@@ -1,0 +1,183 @@
+<app-alert-modal [isOpen]="showAlertModal" [message]="alertModalMessage" [type]="'error'" (close)="hideAlert()"></app-alert-modal>
+<!-- Passbook Viewer Modal -->
+<app-image-modal
+  [isOpen]="showPassbookViewer"
+  [imageUrl]="passbookImageUrl"
+  [heading]="'Bank Passbook'"
+  [fileName]="passbookImageName"
+  [headingIcon]="'fa-solid fa-book'"
+  (close)="closePassbookViewer()"
+></app-image-modal>
+
+<form [formGroup]="bankForm" (ngSubmit)="onSave(bankForm.value)">
+  <app-smart-container [config]="containerConfig" [form]="bankForm" [validationConfig]="validationConfig"
+    [isEditMode]="isEditMode" (onSave)="onSave($event)" (onClear)="onClearClick()" (onCancel)="onCancel()" #smartContainer>
+    <!-- Row 1: Company Name, Bank Prefix, Bank Name -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-2">
+      <app-form-input label="Company Name" type="dropdown" formControlName="companyID" placeholder="--Select--"
+        [required]="true" [options]="companyOptions" [searchable]="true"
+        [showRequired]="smartContainer.fieldValidationErrors['companyID']"
+        [validation]="!!smartContainer.validationErrors['companyID']"
+        [validationError]="smartContainer.validationErrors['companyID']"
+        (valueChange)="clearFieldError('companyID')"></app-form-input>
+
+      <app-form-input label="Bank Prefix" type="text" labelHelper="(Only alphabets & numbers)" [maxlength]="8"
+        formControlName="bankPrefix" placeholder="Enter bank prefix" [required]="true" 
+        [uppercase]="true" [showRequired]="smartContainer.fieldValidationErrors['bankPrefix']"
+        [validation]="!!smartContainer.validationErrors['bankPrefix']"
+        [validationError]="smartContainer.validationErrors['bankPrefix']"
+        (valueChange)="clearFieldError('bankPrefix')"></app-form-input>
+
+      <app-form-input label="Bank Name" type="dropdown" formControlName="bankID" placeholder="--Select--"
+        [required]="true" [options]="bankOptions" [searchable]="true"
+        [showRequired]="smartContainer.fieldValidationErrors['bankID']"
+        [validation]="!!smartContainer.validationErrors['bankID']"
+        [validationError]="smartContainer.validationErrors['bankID']"
+        (valueChange)="clearFieldError('bankID')"></app-form-input>
+    </div>
+
+    <!-- Row 2: Date, Account Name, Account No -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-2">
+      <app-form-input label="Start Date" type="date" formControlName="date"
+        [showRequired]="smartContainer.fieldValidationErrors['date']"
+        [validation]="!!smartContainer.validationErrors['date']"
+        [validationError]="smartContainer.validationErrors['date']"
+        (valueChange)="clearFieldError('date')"></app-form-input>
+
+      <app-form-input label="Account Holder Name" type="text" formControlName="accountName"
+        placeholder="Enter account name" [required]="true" [titleCase]="true"
+        [showRequired]="smartContainer.fieldValidationErrors['accountName']"
+        [validation]="!!smartContainer.validationErrors['accountName']"
+        [validationError]="smartContainer.validationErrors['accountName']"
+        (valueChange)="clearFieldError('accountName')"></app-form-input>
+
+      <app-form-input label="Account No" type="text" labelHelper="(5–18 Digits)" formControlName="accountNo"
+        placeholder="Enter account number" [required]="true" [minlength]="5" [maxlength]="18" [numericOnly]="true"
+        [showRequired]="smartContainer.fieldValidationErrors['accountNo']"
+        [validation]="!!smartContainer.validationErrors['accountNo']"
+        [validationError]="smartContainer.validationErrors['accountNo']"
+        (valueChange)="clearFieldError('accountNo')"></app-form-input>
+    </div>
+
+    <!-- Row 3: Branch Name, Branch Address, IFSC Code -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-2">
+      <app-form-input label="Branch Name" type="text" [customPattern]="'[a-zA-Z -]'" formControlName="branchName"
+        placeholder="Enter branch name" [required]="true" [titleCase]="true"
+        [showRequired]="smartContainer.fieldValidationErrors['branchName']"
+        [validation]="!!smartContainer.validationErrors['branchName']"
+        [validationError]="smartContainer.validationErrors['branchName']"
+        (valueChange)="clearFieldError('branchName')"></app-form-input>
+
+      <app-form-input label="Branch Address" type="textarea" formControlName="branchAddress" [titleCase]="true"
+        placeholder="Enter branch address" [required]="true" [rows]="1"
+        [showRequired]="smartContainer.fieldValidationErrors['branchAddress']"
+        [validation]="!!smartContainer.validationErrors['branchAddress']"
+        [validationError]="smartContainer.validationErrors['branchAddress']"
+        (valueChange)="clearFieldError('branchAddress')"></app-form-input>
+
+      <app-form-input label="IFSC Code"  type="text" formControlName="ifscCode"
+        placeholder="Enter IFSC code" [required]="true" [maxlength]="11"
+        [showRequired]="smartContainer.fieldValidationErrors['ifscCode']"
+        [validation]="!!smartContainer.validationErrors['ifscCode']"
+        [validationError]="smartContainer.validationErrors['ifscCode']"
+        (valueChange)="clearFieldError('ifscCode')"></app-form-input>
+    </div>
+
+    <!-- Row 4: Opening Balance, Account Type, Status & Passbook -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-4">
+      <app-form-input label="Opening Balance" type="text" formControlName="opBalance" placeholder="0.00"
+        [indiaCurrencyFormat]="true" [numericOnly]="true"
+        [showRequired]="smartContainer.fieldValidationErrors['opBalance']"
+        [validation]="!!smartContainer.validationErrors['opBalance']"
+        [validationError]="smartContainer.validationErrors['opBalance']"
+        (valueChange)="clearFieldError('opBalance')"></app-form-input>
+
+      <app-form-input label="Account Type" type="dropdown" formControlName="accountType" placeholder="--Select--"
+        [required]="true" [options]="accountTypeOptions"
+        [showRequired]="smartContainer.fieldValidationErrors['accountType']"
+        [validation]="!!smartContainer.validationErrors['accountType']"
+        [validationError]="smartContainer.validationErrors['accountType']"
+        (valueChange)="clearFieldError('accountType')"></app-form-input>
+
+      <!-- Combined Status & Passbook -->
+      <div class="flex items-end gap-6">
+        <!-- Bank Passbook Upload (Compact) -->
+        <div class="form-field flex flex-col justify-end">
+          <!-- Upload Button (shown when no passbook) -->
+          <div *ngIf="!hasUploadedPassbook">
+            <input type="file" id="bankLogoInput" class="hidden"
+              accept="image/jpeg,image/jpg,image/png,image/webp,image/avif" (change)="onPassbookImageChange($event)"
+              #bankFileInput />
+         <label for="bankLogoInput" title="Bank Passbook"
+  class="cursor-pointer px-3 py-2 border border-[#4318FF] rounded-md hover:bg-gray-50 transition-all duration-200 flex flex-row flex-nowrap items-center gap-x-32 text-sm w-fit h-[38px]">
+  <i class="fa-solid fa-cloud-arrow-up text-[#155DFC] text-base mr-2"></i>
+  <span class="text-[#155DFC] font-medium whitespace-nowrap">Upload Passbook</span>
+</label>
+          </div>
+
+<!-- Passbook Preview (Compact) -->
+<div *ngIf="hasUploadedPassbook"
+  class="flex items-center gap-2 border border-green-200 rounded-md bg-green-10 px-2 h-[38px] w-fit shadow-sm">
+
+  <div class="w-5 h-5 rounded-full bg-blue-500 flex items-center justify-center shrink-0">
+    <i class="fa-solid fa-check text-white text-[8px]"></i>
+  </div>
+
+  <!-- Filename with custom tooltip -->
+  <span class="text-xs font-medium text-blue-700 max-w-[90px] truncate relative group cursor-default"  title="{{ passbookImageName }}">
+    {{ passbookImageName }}
+    <span class="absolute -top-8 left-1/2 -translate-x-1/2 z-50 px-2.5 py-1 rounded-md
+                 bg-gray-800 text-white text-[10px] font-medium whitespace-nowrap shadow-lg
+                 opacity-0 scale-95 group-hover:opacity-100 group-hover:scale-100
+                 transition-all duration-200 pointer-events-none">
+      {{ passbookImageName }}
+      <span class="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-gray-800"></span>
+    </span>
+  </span>
+
+  <div class="w-px h-9 bg-green-200"></div>
+  <button type="button" (click)="viewPassbook()" title="View"
+    class="w-[24px] h-[24px] flex items-center justify-center rounded bg-white border border-blue-200 text-blue-600 hover:bg-blue-50 transition-all duration-200">
+    <i class="fa-solid fa-eye text-[10px]"></i>
+  </button>
+  <button type="button" (click)="removePassbookImage()" title="Remove"
+    class="w-[24px] h-[24px] flex items-center justify-center rounded bg-white border border-red-200 text-red-600 hover:bg-red-50 transition-all duration-200">
+    <i class="fa-solid fa-trash-can text-[10px]"></i>
+  </button>
+</div>
+        </div>
+
+        <!-- Status -->
+        <div class="toggle-container flex flex-col">
+          <label class="block text-sm font-medium text-gray-700 mb-0.5">Status:</label>
+          <button type="button" (click)="toggleActive()" [class.bg-green-500]="bankForm.get('active')?.value"
+            [class.bg-red-500]="!bankForm.get('active')?.value"
+            class="toggle-switch relative inline-flex items-center h-9.5 rounded-full w-[87px] transition-colors duration-300">
+            <span class="sr-only">Toggle active status</span>
+            <span [class.translate-x-[52px]]="bankForm.get('active')?.value"
+              [class.translate-x-1]="!bankForm.get('active')?.value"
+              class="inline-block h-8 w-8 transform rounded-full bg-white shadow-lg transition-transform duration-300"></span>
+            <span class="absolute left-2 text-[10px] font-semibold text-white"
+              [class.opacity-100]="bankForm.get('active')?.value"
+              [class.opacity-0]="!bankForm.get('active')?.value">Active</span>
+            <span class="absolute right-2 text-[10px] font-semibold text-white"
+              [class.opacity-100]="!bankForm.get('active')?.value"
+              [class.opacity-0]="bankForm.get('active')?.value">Inactive</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </app-smart-container>
+</form>
+
+
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>
+

@@ -1,0 +1,375 @@
+<!-- Alert Modal -->
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  [type]="'error'"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-smart-container
+  [config]="containerConfig"
+  [form]="ackForm"
+  [isEditMode]="isEditMode"
+  [isPendingMode]="isPendingMode"
+  (onSave)="isEditMode ? onUpdate() : onSave()"
+  (onClear)="onClearClick()"
+  (onCancel)="onCancel()"
+>
+  <form [formGroup]="ackForm">
+    <div class="md:p-2 mb-3">
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-2 md:gap-4">
+        <!-- Row 1 -->
+        <app-form-input
+          label="Ack No"
+          type="text"
+          formControlName="ackNo"
+          [readonly]="true"
+          placeholder="Auto Generated"
+        ></app-form-input>
+
+        <app-form-input
+          label="Transfer No"
+          type="dropdown"
+          formControlName="transferNo"
+          [options]="transferNoOptions"
+          [preserveCase]="true"
+          [selectedLabelClass]="'text-xs'"
+          [disabled]="isEditMode || transferNosLoading"
+          [readonly]="isEditMode"
+          [searchable]="true"
+          [required]="true"
+          [showRequired]="fieldValidationErrors['transferNo']"
+          [validation]="!!validationErrors['transferNo']"
+          [validationError]="validationErrors['transferNo']"
+          (valueChange)="clearFieldError('transferNo')"
+        ></app-form-input>
+
+        <app-form-input
+          label="From Project Name"
+          type="dropdown"
+          formControlName="fromProjectName"
+          [required]="true"
+          [options]="fromProjectOptions"
+          [disabled]="true"
+          [searchable]="false"
+          [showRequired]="fieldValidationErrors['fromProjectName']"
+          [validation]="!!validationErrors['fromProjectName']"
+          [validationError]="validationErrors['fromProjectName']"
+          (valueChange)="clearFieldError('fromProjectName')"
+        ></app-form-input>
+
+        <app-form-input
+          label="To Project Name"
+          type="dropdown"
+          formControlName="toProjectName"
+          [required]="true"
+          [options]="toProjectOptions"
+          [disabled]="true"
+          [searchable]="false"
+          [showRequired]="fieldValidationErrors['toProjectName']"
+          [validation]="!!validationErrors['toProjectName']"
+          [validationError]="validationErrors['toProjectName']"
+          (valueChange)="clearFieldError('toProjectName')"
+        ></app-form-input>
+
+        <!-- Row 2 -->
+        <app-form-input
+          label="Date"
+          type="date"
+          formControlName="date"
+          [max]="maxDate"
+          (valueChange)="clearFieldError('date')"
+        ></app-form-input>
+
+        <app-form-input
+          label="To Site Name"
+          type="dropdown"
+          formControlName="toSiteName"
+          [required]="true"
+          [options]="siteOptions"
+          [disabled]="isEditMode"
+          [searchable]="false"
+          [showRequired]="fieldValidationErrors['toSiteName']"
+          [validation]="!!validationErrors['toSiteName']"
+          [validationError]="validationErrors['toSiteName']"
+          (valueChange)="clearFieldError('toSiteName')"
+        ></app-form-input>
+
+        <app-form-input
+          label="DC No"
+          type="text"
+          formControlName="dcNo"
+          [required]="true"
+          [readonly]="true"
+          [showRequired]="fieldValidationErrors['dcNo']"
+          [validation]="!!validationErrors['dcNo']"
+          [validationError]="validationErrors['dcNo']"
+          (valueChange)="clearFieldError('dcNo')"
+          (focusEvent)="onDcNoFocus($event)"
+          (blurEvent)="onDcNoBlur($event)"
+        ></app-form-input>
+
+        <app-form-input
+          label="Vehicle No"
+          type="text"
+          formControlName="vehicleNo"
+          [readonly]="true"
+          (focusEvent)="onVehicleNoFocus($event)"
+          (blurEvent)="onVehicleNoBlur($event)"
+        ></app-form-input>
+      </div>
+    </div>
+
+    <!-- Materials Table -->
+    <div class="lg:bg-gray-50 lg:p-4 lg:pb-2 rounded-lg mb-4 ">
+      <!-- Materials Table -->
+      <div class="overflow-x-auto mb-4 bg-white">
+        <table class="w-full text-sm text-left ">
+          <thead class="bg-blue-600 text-white text-xs">
+            <tr>
+              <!-- Mobile Header -->
+              <th
+                class="md:hidden bg-blue-600 text-white px-4 py-2 text-left text-sm font-semibold"
+                colspan="6"
+              >
+                <div class="flex items-center justify-between">
+                  <span>Material List</span>
+                  <span class="text-xs bg-blue-700 px-2 py-1 rounded">
+                    {{ materials.length }} Item{{ materials.length !== 1 ? 's' : '' }}
+                  </span>
+                </div>
+              </th>
+
+              <!-- Desktop Headers -->
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[4%] text-center whitespace-nowrap"
+              >
+                S.No
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[28%] text-left whitespace-nowrap"
+              >
+                Material Name
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[8%] text-center whitespace-nowrap"
+              >
+                Scale
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[12%] text-right whitespace-nowrap"
+              >
+                Tfr Qty
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[12%] text-right whitespace-nowrap"
+              >
+                Ack Qty
+              </th>
+              <th
+                class="hidden md:table-cell px-2 py-2 border border-blue-500 w-[36%] text-left whitespace-nowrap"
+              >
+                Ack Remarks
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <ng-container *ngFor="let item of materials; let i = index">
+              <!-- Desktop Row -->
+              <tr class="hidden md:table-row bg-white border-b hover:bg-gray-50">
+                <td class="px-2 py-2 text-sm text-gray-700 border text-center">
+                  {{ i + 1 }}
+                </td>
+                <td class="px-2 py-2 text-sm text-gray-700 border">
+                  {{ item.materialName }}
+                </td>
+                <td class="px-2 py-2 text-sm text-gray-700 border text-center">
+                  {{ item.materialUnit }}
+                </td>
+                <td class="px-2 py-2 text-sm text-gray-700 border text-right">
+                  {{ item.displayTransferQty }}
+                </td>
+                <td class="px-1 py-1 text-sm text-gray-700 border text-right">
+                  <input
+                    type="text"
+                    inputmode="decimal"
+                    [(ngModel)]="item.displayAckQty"
+                    [ngModelOptions]="{ standalone: true }"
+                    (blur)="onAckQtyBlur(item, i)"
+                    (keydown)="blockNonNumeric($event)"
+                    (input)="sanitizeDecimalInput($event, item, i)"
+                    class="w-full px-1.5 py-1 rounded focus:outline-none text-right text-xs placeholder-gray-400"
+                    [ngClass]="{
+                      'border-0 border-red-500 ring-2 ring-red-500': isAckQtyInvalid(i),
+                      'border border-gray-300 focus:ring-2 focus:ring-blue-500':
+                        !isAckQtyInvalid(i),
+                    }"
+                    placeholder="0.00"
+                    autocomplete="off"
+                  />
+                </td>
+                <td class="px-1 py-1 text-sm text-gray-700 border">
+                  <input
+                    type="text"
+                    [(ngModel)]="item.ackRemarks"
+                    [ngModelOptions]="{ standalone: true }"
+                    class="w-full px-1.5 py-1 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-xs placeholder-gray-400"
+                    placeholder="Remarks"
+                  />
+                </td>
+              </tr>
+
+              <!-- Mobile Card Row -->
+              <tr
+                class="md:hidden border-b border-gray-200"
+                [ngClass]="i % 2 === 0 ? 'bg-white' : 'bg-gray-50'"
+              >
+                <td colspan="6" class="px-3 py-2">
+                  <!-- Card Header -->
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                      <span
+                        class="text-xs font-bold text-white px-2 py-1 rounded min-w-[32px] text-center flex-shrink-0"
+                        [ngClass]="i % 2 === 0 ? 'bg-blue-600' : 'bg-blue-400'"
+                      >
+                        {{ i + 1 }}
+                      </span>
+                      <span
+                        class="text-sm font-semibold text-gray-800 truncate max-w-[200px]"
+                        [title]="item.materialName"
+                      >
+                        {{ item.materialName || 'Material' }}
+                      </span>
+                    </div>
+                    <!-- Expand/Collapse -->
+                    <button
+                      type="button"
+                      (click)="toggleMaterialExpand(item)"
+                      class="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition-colors"
+                    >
+                      <svg
+                        class="w-5 h-5 transition-transform duration-200"
+                        [class.rotate-180]="isMaterialExpanded(item)"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M19 9l-7 7-7-7"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <!-- Collapsible Content -->
+                  <div
+                    [class.hidden]="!isMaterialExpanded(item)"
+                    class="mt-3 pt-3 border-t border-gray-200 space-y-3"
+                  >
+                    <!-- Scale + Transfer Qty -->
+                    <div class="grid grid-cols-2 gap-2">
+                      <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Scale</label>
+                        <input
+                          type="text"
+                          class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none text-center"
+                          [value]="item.materialUnit"
+                          readonly
+                        />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-medium text-gray-600 mb-1">Tfr Qty</label>
+                        <input
+                          type="text"
+                          class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded bg-gray-100 focus:outline-none text-right"
+                          [value]="item.displayTransferQty"
+                          readonly
+                        />
+                      </div>
+                    </div>
+
+                    <!-- Ack Qty -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1">Ack Qty</label>
+                      <input
+                        type="text"
+                        inputmode="decimal"
+                        [(ngModel)]="item.displayAckQty"
+                        [ngModelOptions]="{ standalone: true }"
+                        (blur)="onAckQtyBlur(item, i)"
+                        (keydown)="blockNonNumeric($event)"
+                        (input)="sanitizeDecimalInput($event, item, i)"
+                        class="w-full px-2 py-1.5 text-xs border rounded focus:outline-none text-right placeholder-gray-400"
+                        [ngClass]="{
+                          'border-red-500 ring-2 ring-red-500': isAckQtyInvalid(i),
+                          'border-gray-300 focus:ring-2 focus:ring-blue-500': !isAckQtyInvalid(i),
+                        }"
+                        placeholder="0.00"
+                        autocomplete="off"
+                      />
+                    </div>
+
+                    <!-- Ack Remarks -->
+                    <div>
+                      <label class="block text-xs font-medium text-gray-600 mb-1"
+                        >Ack Remarks</label
+                      >
+                      <input
+                        type="text"
+                        [(ngModel)]="item.ackRemarks"
+                        [ngModelOptions]="{ standalone: true }"
+                        class="w-full px-2 py-1.5 text-xs border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-gray-400"
+                        placeholder="Remarks"
+                      />
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </ng-container>
+
+            <!-- Empty State -->
+            <tr *ngIf="materials.length === 0">
+              <td colspan="6" class="px-4 py-8 text-center text-gray-500 border">
+                No materials available
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div class="md:w-[75%] w-full justify-self-start">
+        <app-form-input
+          label="Remarks"
+          type="textarea"
+          [titleCase]="true"
+          formControlName="remarks"
+          placeholder="Remarks"
+          [rows]="3"
+        ></app-form-input>
+      </div>
+      <div class="w-[50%] justify-self-end">
+        <app-form-input
+          label="Prepared By"
+          type="text"
+          formControlName="preparedBy"
+          [readonly]="true"
+        ></app-form-input>
+      </div>
+    </div>
+  </form>
+</app-smart-container>
+
+<!-- Clear Confirmation Modal -->
+<app-clear-confirm-modal
+  [isOpen]="showClearConfirm"
+  title="Clear Form"
+  message="Are you sure you want to clear all the data? This action cannot be undone."
+  (confirmed)="onClearConfirmed()"
+  (cancelled)="onClearCancelled()"
+></app-clear-confirm-modal>

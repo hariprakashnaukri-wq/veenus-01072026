@@ -1,0 +1,201 @@
+<app-smart-container [config]="containerConfig">
+  <!-- Tab Navigation -->
+  <div class="mb-6">
+    <div class="bg-gray-50 rounded-lg p-1 inline-flex gap-1 w-full sm:w-auto">
+      <!-- To be Verified Tab -->
+      <button
+        (click)="switchTab('pending')"
+        [class]="
+          activeTab === 'pending'
+            ? 'bg-blue-600 text-white shadow-sm px-3 sm:px-6 py-2 border-full border font-semibold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:flex-initial'
+            : 'text-gray-600 hover:text-gray-900 px-3 sm:px-6 py-2 rounded-md font-medium text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 hover:bg-white/50 border border-full flex-1 sm:flex-initial'
+        "
+      >
+        <svg
+          class="h-4 w-4 sm:h-5 sm:w-5 shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <span class="truncate">To be Verified</span>
+        <span
+          *ngIf="pendingData.length > 0"
+          [class]="
+            activeTab === 'pending'
+              ? 'bg-blue-100 text-blue-600 px-1.5 sm:px-2.5 py-0.5 rounded-full text-xs font-semibold flex-shrink-0'
+              : 'bg-gray-200 text-gray-600 px-1.5 sm:px-2.5 py-0.5 rounded-full text-xs font-semibold flex-shrink-0'
+          "
+        >
+          {{ pendingData.length }}
+        </span>
+      </button>
+
+      <!-- Verified List Tab -->
+      <button
+        (click)="switchTab('verified')"
+        [class]="
+          activeTab === 'verified'
+            ? 'bg-blue-600 text-white shadow-sm px-3 sm:px-6 py-2 border-full border font-semibold text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 flex-1 sm:flex-initial'
+            : 'text-gray-600 hover:text-gray-900 px-3 sm:px-6 py-2 rounded-md font-medium text-xs sm:text-sm transition-all duration-200 flex items-center justify-center gap-1 sm:gap-2 hover:bg-white/50 border-full border flex-1 sm:flex-initial'
+        "
+      >
+        <svg
+          class="h-4 w-4 sm:h-5 sm:w-5 flex-shrink-0"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <span class="truncate">Verified List</span>
+        <span
+          *ngIf="verifiedData.length > 0"
+          [class]="
+            activeTab === 'verified'
+              ? 'bg-blue-100 text-blue-600 px-1.5 sm:px-2.5 py-0.5 rounded-full text-xs font-semibold flex-shrink-0'
+              : 'bg-gray-200 text-gray-600 px-1.5 sm:px-2.5 py-0.5 rounded-full text-xs font-semibold flex-shrink-0'
+          "
+        >
+          {{ verifiedData.length }}
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="currentLoading" class="flex justify-center items-center py-12">
+    <div class="text-center">
+      <div
+        class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"
+      ></div>
+      <p class="mt-4 text-gray-600">
+        Loading {{ activeTab === 'pending' ? 'pending verifications' : 'verified requests' }}...
+      </p>
+    </div>
+  </div>
+
+  <!-- Error State -->
+  <div
+    *ngIf="currentError && !currentLoading"
+    class="bg-red-50 border-l-4 border-red-500 p-4 mb-4 rounded"
+  >
+    <div class="flex items-start">
+      <div class="shrink-0">
+        <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </div>
+      <div class="ml-3 flex-1">
+        <p class="text-sm text-red-700">{{ currentError }}</p>
+      </div>
+      <button
+        (click)="activeTab === 'pending' ? loadPendingList() : loadVerifiedList()"
+        class="ml-auto text-red-400 hover:text-red-600"
+      >
+        <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+          <path
+            fill-rule="evenodd"
+            d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+            clip-rule="evenodd"
+          />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Data Table for To Be Verified -->
+  <app-data-table
+    *ngIf="!currentLoading && !currentError && activeTab === 'pending'"
+    [columns]="currentColumns"
+    [data]="currentData"
+    [customActions]="currentCustomActions"
+    [showPagination]="true"
+    [showDeleteButton]="true"
+    [showEditButton]="false"
+    [showViewButton]="true"
+    [showPrintButton]="true"
+    [pageSize]="10"
+    [filterableColumns]="['reqOrdNo', 'projectName', 'siteName', 'createdName']"
+    [actionOrder]="['view', 'custom', 'print', 'delete']"
+    [showFilterRow]="false"
+    [externalModalControl]="true"
+    (export)="handleExport($event)"
+    (delete)="handleDelete($event)"
+    (view)="handleView($event)"
+    (print)="handlePrint($event)"
+    (customAction)="handleCustomAction($event)"
+  ></app-data-table>
+
+<!-- Data Table for Verified List -->
+<app-data-table
+  *ngIf="!currentLoading && !currentError && activeTab === 'verified'"
+  [columns]="currentColumns"
+  [data]="currentData"
+  [customActions]="currentCustomActions"
+  [showPagination]="true"
+  [showDeleteButton]="false"
+  [showEditButton]="false"
+  [showPrintButton]="true"
+  [showViewButton]="true"
+  [pageSize]="10"
+  [filterableColumns]="['reqOrdNo', 'projectName', 'siteName', 'createdName', 'verifyName']"
+  [showFilterRow]="true"
+  [filterMode]="'external'"
+  [externalFromDate]="fromDate"
+  [externalToDate]="toDate"
+  [externalMaxDate]="maxDate"
+  [externalFilterDropdowns]="filterDropdowns"
+  (externalFromDateChange)="fromDate = $event; onFromDateChange()"
+  (externalToDateChange)="toDate = $event"
+  (externalFilterDropdownSelect)="handleFilterDropdownSelect($event)"
+  (externalFilterDropdownClear)="handleFilterDropdownClear($event)"
+  (filterSearch)="onSearch()"
+  [externalModalControl]="true"
+  (export)="handleExport($event)"
+  (view)="handleView($event)"
+  (print)="handlePrint($event)"
+  (customAction)="handleCustomAction($event)"
+></app-data-table>
+</app-smart-container>
+
+<app-alert-modal
+  [isOpen]="showAlertModal"
+  [message]="alertModalMessage"
+  type="error"
+  (close)="hideAlert()"
+></app-alert-modal>
+
+<app-view-modal
+  [isOpen]="viewModalOpen"
+  [rowData]="selectedRowForView"
+  [viewModalHeaderFields]="viewModalFirstRowConfig"
+  [tableConfig]="materialsTableConfig"
+  [modalTitle]="'MRN Verification Details'"
+  [isLoading]="loadingViewData"
+  (close)="closeViewModal()"
+></app-view-modal>
+
+<app-revert-modal
+  [isOpen]="showRevertModal"
+  [itemDetails]="revertDetails"
+  [status]="revertStatus"
+  [responseMessage]="revertMessage"
+  (confirm)="confirmVerify()"
+  (cancel)="closeRevertModal()"
+></app-revert-modal>

@@ -1,0 +1,25 @@
+/* project-wise-filter.scss — light theme */
+
+/* ── Table row enter animation ───────────────────────────── */
+@keyframes rowSlideIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+tbody tr {
+  animation: rowSlideIn 0.35s ease-out both;
+}
+
+/* ── Custom scrollbar — blue accent on white ─────────────── */
+.overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: #bfdbfe #f1f5f9; /* blue-200 on slate-100 */
+
+  &::-webkit-scrollbar       { height: 4px; }
+  &::-webkit-scrollbar-track { background: #f1f5f9; }
+  &::-webkit-scrollbar-thumb {
+    background    : #93c5fd; /* blue-300 */
+    border-radius : 2px;
+    &:hover { background: #3b82f6; /* blue-500 */ }
+  }
+}

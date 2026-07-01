@@ -1,0 +1,143 @@
+<app-smart-container [config]="containerConfig">
+  
+  <div class="mb-2 p-2 pb-3 bg-white rounded-lg border border-gray-200">
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_0.4fr] gap-4 w-[90%] mx-auto min-w-0">
+      <!-- From Date -->
+      <div class="min-w-0">
+        <label for="fromDate" class="block text-sm! font-medium text-gray-700 mb-1"
+          >From Date</label
+        >
+        <input
+          type="date"
+          id="fromDate"
+          class="w-full px-3 py-2 border text-sm! border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+          [(ngModel)]="fromDate"
+          [max]="toDate"
+        />
+      </div>
+
+      <!-- To Date -->
+      <div class="min-w-0">
+        <label for="toDate" class="block text-sm! font-medium text-gray-700 mb-1">To Date</label>
+        <input
+          type="date"
+          id="toDate"
+          [(ngModel)]="toDate"
+          [min]="fromDate || ''"
+          [max]="maxDate"
+          class="w-full px-3 py-2 border text-sm! border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <div class="min-w-0">
+        <label class="block text-sm! font-medium text-gray-700 mb-1">User</label>
+        <div class="relative" [class.z-50]="userDropdownOpen" (click)="$event.stopPropagation()">
+          <button
+            type="button"
+            class="w-full px-3 py-2 text-left border text-sm! border-gray-300 border-five bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 flex justify-between items-center"
+            (click)="toggleUserDropdown($event)"
+          >
+            <span class="truncate">{{ attendanceFilter.userName || '--ALL--' }}</span>
+            <svg
+              class="w-5 h-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M19 9l-7 7-7-7"
+              />
+            </svg>
+          </button>
+
+          <div
+            *ngIf="userDropdownOpen"
+            class="absolute z-50 w-full mt-1 bg-white border border-gray-300 rounded-md shadow-lg max-h-60 overflow-hidden"
+          >
+            <!-- Search Input -->
+            <div class="sticky top-0 bg-white p-2 border-b border-gray-200">
+              <input
+                type="text"
+                class="w-full px-3 py-1.5 text-sm! border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                [(ngModel)]="userSearchText"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="Search..."
+                autocomplete="off"
+                (click)="$event.stopPropagation()"
+              />
+            </div>
+
+            <div class="overflow-y-auto max-h-48">
+              <!-- SELECT ALL -->
+              <button
+                type="button"
+                class="w-full px-3 py-2 text-left hover:bg-blue-50 text-sm! focus:bg-blue-50 focus:outline-none flex items-center gap-2 font-medium"
+                [class.bg-blue-100]="!attendanceFilter.userId"
+                (click)="clearUserSelection()"
+              >
+                <span class="text-gray-600">--ALL--</span>
+              </button>
+
+              <!-- User List -->
+              <button
+                *ngFor="let user of users | filter: userSearchText : 'label'"
+                type="button"
+                class="w-full px-3 py-2 text-left text-sm! hover:bg-blue-50 focus:bg-blue-50 focus:outline-none"
+                [class.bg-blue-100]="attendanceFilter.userName === user.label"
+                (click)="selectUser(user.label, user.value)"
+              >
+                {{ user.label }}
+              </button>
+
+              <!-- No Results -->
+              <div
+                *ngIf="(users | filter: userSearchText : 'label').length === 0"
+                class="px-3 py-2 text-sm! text-gray-500 text-center"
+              >
+                No results
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search Button -->
+      <div class="flex items-end">
+        <button
+          type="button"
+          class="w-full px-3 py-2 bg-blue-600 text-white border-full hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center justify-center gap-2"
+          (click)="onSearch()"
+        >
+          <!-- Search Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M21 21l-4.35-4.35m1.85-5.4a7.25 7.25 0 11-14.5 0 7.25 7.25 0 0114.5 0z"
+            />
+          </svg>
+          Search
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data table -->
+  <app-data-table
+    [columns]="columns"
+    [data]="logData"
+    [showViewButton]="false"
+    [showEditButton]="false"
+    [showDeleteButton]="false"
+    [showPagination]="true"
+    [pageSize]="10"
+    [filterableColumns]="[]"
+    [showFilterRow]="false"
+    [externalModalControl]="true"
+    [showActionColumn]="false"
+  ></app-data-table>
+</app-smart-container>

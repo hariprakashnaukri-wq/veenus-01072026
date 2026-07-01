@@ -1,0 +1,184 @@
+<div class="relative hidden md:block ">
+  <!-- Left Scroll Button -->
+  <button
+    *ngIf="canScrollMainLeft"
+    class="absolute border-10 left-0 top-0 bottom-0 z-10 bg-blue-400 w-8 flex items-center justify-center cursor-pointer border-none hover:from-gray-50"
+    (click)="scrollMainLeft()"
+  >
+    <span class="text-white text-2xl font-bold">
+      <svg
+        width="12"
+        height="24"
+        viewBox="0 0 12 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          d="M1.84306 12.7111L7.50006 18.3681L8.91406 16.9541L3.96406 12.0041L8.91406 7.05414L7.50006 5.64014L1.84306 11.2971C1.65559 11.4847 1.55028 11.739 1.55028 12.0041C1.55028 12.2693 1.65559 12.5236 1.84306 12.7111Z"
+          fill="white"
+        />
+      </svg>
+    </span>
+  </button>
+
+  <!-- Right Scroll Button -->
+  <button
+    *ngIf="canScrollMainRight"
+    class="absolute border-10 right-0 top-0 bottom-0 z-10 bg-blue-400 w-8 flex items-center justify-center cursor-pointer border-none hover:from-gray-50"
+    (click)="scrollMainRight()"
+  >
+    <span class="text-white text-2xl font-bold">
+      <svg
+        width="12"
+        height="24"
+        viewBox="0 0 12 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          fill-rule="evenodd"
+          clip-rule="evenodd"
+          d="M10.1569 12.7111L4.49994 18.3681L3.08594 16.9541L8.03594 12.0041L3.08594 7.05414L4.49994 5.64014L10.1569 11.2971C10.3444 11.4847 10.4497 11.739 10.4497 12.0041C10.4497 12.2693 10.3444 12.5236 10.1569 12.7111Z"
+          fill="white"
+        />
+      </svg>
+    </span>
+  </button>
+
+  <nav class="w-full mx-auto bg-white border-b border-gray-200 border px-2 shadow-xs ">
+    <!-- Main Navigation Container -->
+    <div>
+      <!-- Scrollable Navigation Items -->
+      <div
+        #mainNavScroll
+        class="main-nav-scroll flex items-center py-1.5 gap-1 overflow-x-auto scrollbar-hide"
+        (scroll)="onMainNavScroll()"
+        style="scroll-behavior: smooth; -webkit-overflow-scrolling: touch"
+      >
+        <div
+          *ngFor="let module of visibleModules"
+          #moduleRef
+          class="main-nav-item px-4 py-1.5 cursor-pointer rounded-full text-center transition-colors hover:bg-gray-100 flex items-center whitespace-nowrap shrink-0 justify-center"
+          [ngClass]="{
+            'bg-gray-100 text-gray-900': hoveredModule === module,
+            'text-gray-800': hoveredModule !== module
+          }"
+          (mouseenter)="onMouseEnterModule(module, moduleRef)"
+          (mouseleave)="onMouseLeaveModule()"
+        >
+          <span class="font-medium pl-3 pr-1 py-1 rounded-full transition-colors text-sm">
+            {{ module.moduleName }}
+          </span>
+
+          <!-- Arrow indicator if module has menus -->
+          <span
+            *ngIf="hasMenus(module)"
+            class="text-gray-500 text-xs transition-transform duration-200 ease-in-out"
+            [class.arrow-down]="hoveredModule === module"
+            [class.arrow-right]="hoveredModule !== module"
+          >
+            <svg
+              width="16"
+              height="8"
+              viewBox="0 0 16 8"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <g clip-path="url(#clip0_407_1276)">
+                <path
+                  fill-rule="evenodd"
+                  clip-rule="evenodd"
+                  d="M8.47572 6.77113L12.2471 2.9998L11.3044 2.05713L8.00439 5.35713L4.70439 2.05713L3.76172 2.9998L7.53305 6.77113C7.65807 6.89611 7.82761 6.96632 8.00439 6.96632C8.18116 6.96632 8.3507 6.89611 8.47572 6.77113Z"
+                  fill="black"
+                />
+              </g>
+              <defs>
+                <clipPath id="clip0_407_1276">
+                  <rect width="8" height="16" fill="white" transform="matrix(0 1 1 0 0 0)" />
+                </clipPath>
+              </defs>
+            </svg>
+          </span>
+
+          <!-- Dropdown Menu with GSAP Animation Classes -->
+          <div
+            *ngIf="hoveredModule === module && hasMenus(module)"
+            class="dropdown-menu-container absolute top-full bg-white border border-gray-200 rounded-lg shadow-2xl z-1000 min-w-[500px] max-w-[95vw] pl-4 pr-2 py-4 mt-1"
+            [ngClass]="dropdownAlignClass"
+            (mouseenter)="onMouseEnterModule(module, moduleRef)"
+            (mouseleave)="onMouseLeaveModule()"
+          >
+            <div class="flex flex-row gap-8 max-h-[70vh] overflow-y-auto">
+              <div *ngFor="let group of getSubModuleColumns(module)">
+                <!-- Submodule header (spans all columns) -->
+                <div
+                  class="font-semibold text-white py-1.5 mb-3 px-4 rounded-full bg-blue-600 text-xs w-full"
+                >
+                  {{ group.subModule.subModuleName }}
+                </div>
+
+                <!-- Internal menu grid for this submodule -->
+                <div
+                  class="grid gap-6"
+                  [style.grid-template-columns]="
+                    'repeat(' + group.menuChunks.length + ', minmax(200px, 1fr))'
+                  "
+                >
+                  <div *ngFor="let chunk of group.menuChunks" class="flex flex-col gap-1">
+                    <div
+                      *ngFor="let menu of chunk"
+                      class="menu-item px-4 py-1.5 cursor-pointer rounded-md transition-colors flex justify-between items-center text-xs text-gray-600 hover:bg-blue-50 hover:text-blue-600"
+                      [class.bg-blue-100]="isActive(menu.menuId)"
+                      [class.text-blue-600]="isActive(menu.menuId)"
+                      [class.font-medium]="isActive(menu.menuId)"
+                      (click)="onMenuClick(menu)"
+                    >
+                      {{ menu.menuName }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>
+
+<!-- Custom scrollbar hide styles -->
+<style>
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  /* Arrow rotation classes */
+  .arrow-right {
+    transform: rotate(0deg);
+  }
+
+  .arrow-down {
+    transform: rotate(180deg);
+  }
+
+  /* Dropdown alignment classes */
+  .left-align-dropdown {
+    left: 0;
+  }
+
+  .center-align-dropdown {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  .right-align-dropdown {
+    right: 0;
+  }
+</style>
